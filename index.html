@@ -1298,6 +1298,16 @@ function decRes(a){
     team:a[16]&&m.tm&&m.tm[a[16]-1]?m.tm[a[16]-1][0]:"",teamCode:a[16]&&m.tm&&m.tm[a[16]-1]?m.tm[a[16]-1][1]||"":"",teamType:m.t||"C"};
 }
 const encMap=res=>{const o={};for(const k in res)o[shortRid(k)]=encRes(res[k]);return o};
+/* v233 relay lines: [meet, day, stroke, leg distance, course, round, place, team time, legs, leg, team, event no, relay letter] */
+function encRl(r){const a=[meetIdOf(r),dayDiff(r.meetStart||r.date,r.date),SCODE[r.stroke]||0,+r.distance||0,CCODE[r.course]||0,r.round||"",r.place||0,h100(r.time),r.legs||4,r.leg||0,teamIdx(r),r.eventNo||0,r.relayNo||""];
+  while(a.length>10&&(a[a.length-1]===0||a[a.length-1]===""))a.pop();return a}
+function decRl(a){const m=meetsById.get(a[0])||{n:"",s:"",e:""};
+  return{meet:m.n||"",meetStart:m.s||"",meetEnd:m.e||"",date:m.s?addDays(m.s,a[1]||0):"",stroke:SNAME[a[2]]||"",distance:a[3]||0,course:CNAME[a[4]]||"",round:a[5]||"",place:a[6]||null,
+    time:a[7]?a[7]/100:null,legs:a[8]||4,leg:a[9]||0,team:a[10]&&m.tm&&m.tm[a[10]-1]?m.tm[a[10]-1][0]:"",teamType:m.t||"C",eventNo:a[11]||null,relayNo:a[12]||""}}
+const encRlMap=rl=>{const o={};for(const k in rl||{})o[k]=encRl(rl[k]);return o};
+const rlMeetKey=a=>{const m=meetsById.get(a[0]);return m?m.s+"|"+m.n:""};
+const relOf=id=>(state.relBySw&&state.relBySw.get(id))||[];
+const relLabel=r=>`${r.legs||4}×${r.distance} m ${r.stroke==="IM"?"Medley":r.stroke} Relay`;
 function docResults(body){const out={};const old=body.results||{};for(const k in old)out[shortRid(k)]=old[k];const rs=body.rs||{};for(const k in rs)out[k]=decRes(rs[k]);if(body.del&&body.del.length){const D=new Set(body.del);for(const k in out)if(D.has(k))delete out[k]}return out}
 /* drop results staff deleted by hand, so uploading the same file again doesn't bring them back */
 const dropDeleted=(body,res)=>{if(!body||!body.del||!body.del.length||!res)return res;const D=new Set(body.del);for(const k in res)if(D.has(shortRid(k)))delete res[k];return res};
@@ -1314,6 +1324,8 @@ function setSwimmers(list){
   state.raw=list;state.legacy=list.filter(s=>s.results&&Object.keys(s.results).length).length;
   state.swimmers=list.map(s=>({...s,name:mainName(s)}));
   state.results=[];state.byId=new Map();state.bySw=new Map();
+  state.relBySw=new Map();state.relays=[];
+  state.swimmers.forEach(s=>{if(s.rl&&typeof s.rl==="object"){const L=Object.entries(s.rl).map(([lid,a])=>({...decRl(a),id:lid,swimmerId:s.id})).filter(r=>r.meet);if(L.length){state.relBySw.set(s.id,L);state.relays.push(...L)}}});
   state.swimmers.forEach(s=>{state.byId.set(s.id,s);const mine=[];Object.entries(docResults(s)).forEach(([rid,r])=>{const x={...r,id:rid,swimmerId:s.id};state.results.push(x);mine.push(x)});state.bySw.set(s.id,mine)});
 }
 
@@ -1472,6 +1484,8 @@ function idCard(s){
         return(cur.length?`<div style="grid-column:1/-1"><dt>Current records</dt><dd class="reclist">${cur.map(x=>line(x,x.cat==="NR"?"nr":"agr")).join("<br>")}</dd></div>`:"")+
           (old.length?`<div style="grid-column:1/-1"><dt>Former records</dt><dd class="reclist">${old.map(x=>line(x,"fmr")).join("<br>")}</dd></div>`:"")})()}
       ${(()=>{const rep=representation(s);return rep.length?`<div style="grid-column:1/-1"><dt>Represented</dt><dd>${rep.map(x=>`<div style="margin-top:2px">${ttEn(x.t)}: <b>${esc(x.team)}</b></div><ul class="qfact" style="margin:2px 0 6px;padding-left:20px">${x.list.map(m=>`<li>${esc(m.meet)} <small style="display:inline">· ${m.date?new Date(m.date+"T00:00:00").toLocaleDateString("en-GB",{month:"short",year:"numeric"}):""}</small></li>`).join("")}</ul>`).join("")}</dd></div>`:""})()}
+      ${(()=>{const L=relOf(s.id).slice().sort((a,b)=>b.date.localeCompare(a.date)||(a.eventNo||0)-(b.eventNo||0));if(!L.length)return"";const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+        return `<div style="grid-column:1/-1"><dt>Relays <small style="display:inline;text-transform:none;letter-spacing:0">· team time and place, not personal bests</small></dt><dd><ul class="qfact" style="margin:0;padding-left:18px">${L.map(r=>`<li>${r.place>0&&r.place<=3?["","🥇","🥈","🥉"][r.place]+" ":""}<b>${esc(relLabel(r))}</b> ${r.course} · ${r.place>0?ord(r.place)+" · ":""}${fmt(r.time)}${r.leg?` <small style="display:inline">(leg ${r.leg})</small>`:""} <small style="display:inline">· ${esc(r.meet)}${r.team&&r.teamType!=="C"?" · "+esc(r.team):""} · ${r.date?new Date(r.date+"T00:00:00").toLocaleDateString("en-GB",{month:"short",year:"numeric"}):""}</small></li>`).join("")}</ul></dd></div>`})()}
       ${(()=>{const Q=qualifiedFor(s);return Q.length?`<div style="grid-column:1/-1"><dt>Qualifying times</dt><dd><ul class="qfact" style="margin:0;padding-left:18px">${Q.map(q=>`<li><b>${esc(q.L.name)}</b>${q.age!=null?` <small style="display:inline">(age ${q.age})</small>`:""}: ${q.ok.length?`<span style="color:var(--good);font-weight:600">✓ qualified in ${q.ok.length} event${q.ok.length>1?"s":""}</span> · ${q.ok.map(x=>`${x.d}m ${SHORT[x.st]} ${x.c}${x.lv?` (${x.lv})`:""}`).join(", ")}`:"not qualified yet"}${q.close&&!q.ok.length?` · closest: ${q.close.d}m ${SHORT[q.close.st]} ${q.close.c}, ${q.close.gap.toFixed(2)} s to go`:""}</li>`).join("")}</ul></dd></div>`:""})()}
       ${fact("First meet",first?esc(first.meet||"—"):"",first?fdate(first.date):"")}
       ${fact("Latest meet",last?esc(last.meet||"—"):"",last?fdate(last.date):"")}
@@ -1571,6 +1585,7 @@ async function moveSwimmer(fromId,toId,overrides){
   let merged;
   if(ts.exists){const to=JSON.parse(JSON.stringify(ts.data()));merged={...to,results:{...moved,...docResults(to)}};PFIELDS.forEach(k=>{if((merged[k]==null||merged[k]==="")&&from[k])merged[k]=from[k]});merged.locked=[...new Set([...(to.locked||[]),...(from.locked||[])])]}
   else merged={...from,results:moved};
+  if(from.rl&&Object.keys(from.rl).length)merged.rl={...from.rl,...(merged.rl||{})};
   if(overrides){Object.assign(merged,overrides.fields);merged.locked=[...new Set([...(merged.locked||[]),...overrides.locked])]}
   merged.lastMeet=Object.values(merged.results).reduce((a,r)=>r.date>a?r.date:a,"");merged.updatedAt=new Date().toISOString();
   await ensureMeets(Object.values(merged.results));merged.rs=encMap(merged.results);delete merged.results;
@@ -3142,7 +3157,7 @@ function lenexResultRows(xmlText){
   const STK={FREE:"Freestyle",BACK:"Backstroke",BREAST:"Breaststroke",FLY:"Butterfly",MEDLEY:"Medley",IMRELAY:"Medley"};
   const head=["MEETNAME","MEETDATE","MEETENDDATE","SESSIONDATE","COURSE","EVENTNUMBER","STROKE","DISTANCE","RELAYCOUNT","ROUND","GENDER","CLUBNAME","CLUBCODE","CLUBNATION",
     "FIRSTNAME","LASTNAME","FIRSTNAMEEN","LASTNAMEEN","NAMEPREFIX","BIRTHDATE","NATION","LICENSE","PLACE","STATUS","SWIMTIME","ENTRYTIME","REACTIONTIME",
-    ...Array.from({length:30},(_,i)=>"SPLIT"+(i+1)*50),"FIRSTNAME1","LASTNAME1","FIRSTNAMEEN1","LASTNAMEEN1","BIRTHDATE1","LICENSE1","NATION1","GENDER1","RT1","XSID","XSID1"];
+    ...Array.from({length:30},(_,i)=>"SPLIT"+(i+1)*50),"FIRSTNAME1","LASTNAME1","FIRSTNAMEEN1","LASTNAMEEN1","BIRTHDATE1","LICENSE1","NATION1","GENDER1","RT1","XSID","XSID1",...[2,3,4].flatMap(k=>["FIRSTNAME","LASTNAME","FIRSTNAMEEN","LASTNAMEEN","BIRTHDATE","LICENSE","NATION","GENDER","XSID"].map(c=>c+k)),"RELAYNO"];
   const rows=[head];const idx=Object.fromEntries(head.map((h,i)=>[h,i]));
   const base={MEETNAME:A(meet,"name"),MEETDATE:dates[0]||"",MEETENDDATE:dates.length>1?dates[dates.length-1]:""};
   const rt=v=>{const n=parseInt(v,10);return n>0?(n/100).toFixed(2):""};   // Lenex reaction time is in 1/100 s, e.g. "+67"
@@ -3165,7 +3180,13 @@ function lenexResultRows(xmlText){
       put({...cl,...common(res,e),STROKE:(STK[e.stroke]||e.stroke)+" relay",DISTANCE:e.distance,RELAYCOUNT:e.legs,GENDER:e.gender,
         ...(()=>{const en=!A(a,"firstname.en")&&!A(a,"lastname.en")&&!/[\u0e00-\u0e7f]/.test(A(a,"firstname")+A(a,"lastname"));
           return{FIRSTNAME1:en?"":A(a,"firstname"),LASTNAME1:en?"":A(a,"lastname"),FIRSTNAMEEN1:en?A(a,"firstname"):A(a,"firstname.en"),LASTNAMEEN1:en?A(a,"lastname"):A(a,"lastname.en")}})(),BIRTHDATE1:A(a,"birthdate"),
-        LICENSE1:A(a,"license"),NATION1:A(a,"nation"),GENDER1:A(a,"gender"),RT1:rt(A(first,"reactiontime"))})}
+        LICENSE1:A(a,"license"),NATION1:A(a,"nation"),GENDER1:A(a,"gender"),RT1:rt(A(first,"reactiontime")),RELAYNO:A(rel,"number"),
+        /* v233: every relay swimmer (legs 2-4), so each of them gets a relay line */
+        ...Object.assign({},...[...res.querySelectorAll("RELAYPOSITIONS > RELAYPOSITION")].map(x=>{const k=+A(x,"number");if(!(k>=2&&k<=4))return{};
+          const b=byId.get(A(x,"athleteid"))||doc.querySelector(`ATHLETE[athleteid="${A(x,"athleteid")}"]`);if(!b)return{};
+          const en=!A(b,"firstname.en")&&!A(b,"lastname.en")&&!/[\u0e00-\u0e7f]/.test(A(b,"firstname")+A(b,"lastname"));
+          return{["FIRSTNAME"+k]:en?"":A(b,"firstname"),["LASTNAME"+k]:en?"":A(b,"lastname"),["FIRSTNAMEEN"+k]:en?A(b,"firstname"):A(b,"firstname.en"),["LASTNAMEEN"+k]:en?A(b,"lastname"):A(b,"lastname.en"),
+            ["BIRTHDATE"+k]:A(b,"birthdate"),["LICENSE"+k]:A(b,"license"),["NATION"+k]:A(b,"nation"),["GENDER"+k]:A(b,"gender")}}))})}
   }
   const clubs=[...doc.querySelectorAll("CLUBS > CLUB")].map(c=>({code:A(c,"code"),nation:A(c,"nation"),type:A(c,"type")}));
   return{rows,athletes,relays,clubs,meetName:base.MEETNAME,start:base.MEETDATE,end:base.MEETENDDATE};
@@ -3227,7 +3248,7 @@ function cl2Rows(text){
   const splitName=n=>{const[a,b]=String(n).split(",");return b?{first:enClean(b),last:enClean(a)}:{first:enClean(n),last:""}};
   const head=["MEETNAME","MEETDATE","MEETENDDATE","SESSIONDATE","COURSE","EVENTNUMBER","STROKE","DISTANCE","RELAYCOUNT","ROUND","GENDER","CLUBNAME","CLUBCODE","CLUBNATION",
     "FIRSTNAMEEN","LASTNAMEEN","BIRTHDATE","NATION","LICENSE","XSID","PLACE","STATUS","SWIMTIME","ENTRYTIME",...Array.from({length:30},(_,i)=>"SPLIT"+(i+1)*50),
-    "FIRSTNAMEEN1","LASTNAMEEN1","BIRTHDATE1","LICENSE1","NATION1","GENDER1","XSID1"];
+    "FIRSTNAMEEN1","LASTNAMEEN1","BIRTHDATE1","LICENSE1","NATION1","GENDER1","XSID1",...[2,3,4].flatMap(k=>["FIRSTNAME","LASTNAME","FIRSTNAMEEN","LASTNAMEEN","BIRTHDATE","LICENSE","NATION","GENDER","XSID"].map(c=>c+k)),"RELAYNO"];
   const idx=Object.fromEntries(head.map((h,i)=>[h,i]));const rows=[head];
   const put=o=>{const r=head.map(()=>"");Object.entries(o).forEach(([k,v])=>{if(k in idx)r[idx[k]]=v??""});rows.push(r)};
   let meet={name:"",start:"",end:"",course:""},team={code:"",name:""};const items=[];
@@ -3243,7 +3264,7 @@ function cl2Rows(text){
       for(let j=i+1;j<L.length&&/^(D3|G0)/.test(L[j]);j++){if(L[j].startsWith("G0")){const g=readG(L[j]);(it.G[g.round]||(it.G[g.round]=[])).push(g)}}
       items.push(it)}
     else if(t==="E0"){
-      const it={kind:"rel",team:{...team},dist:+cut(l,21,25),st:l[25],ev:cut(l,26,30),sex:l[20],date:md(cut(l,37,45)),pre:cut(l,54,62),fin:cut(l,72,80),finc:l[80],legs:[]};
+      const it={kind:"rel",team:{...team},dist:+cut(l,21,25),st:l[25],ev:cut(l,26,30),sex:l[20],date:md(cut(l,37,45)),pre:cut(l,54,62),fin:cut(l,72,80),finc:l[80],pp:cut(l,89,92),fp:cut(l,92,95),rno:cut(l,11,12),legs:[]};
       for(let j=i+1;j<L.length&&/^(F0|G0)/.test(L[j]);j++){const f=L[j];
         if(f.startsWith("F0")){const uss=cut(f,50,62);const fid=cut(f,92,105);it.legs.push({nm:splitName(cut(f,22,50)),uss,id:fullId(uss,/^\d{13}$/.test(fid)?fid:""),birth:md(cut(f,65,73)),sex:f[75],legF:f[78],legP:f[76],G:[]})}
         else if(it.legs.length)it.legs[it.legs.length-1].G.push(readG(f))}
@@ -3275,7 +3296,11 @@ function cl2Rows(text){
       const lead=it.legs.find(x=>x.legF==="1")||it.legs.find(x=>x.legP==="1")||it.legs[0];if(!lead||!it.dist)continue;
       const leg=it.dist/Math.max(1,it.legs.filter(x=>x.legF&&x.legF!==" ").length||4);const time=it.fin||it.pre;
       put({...base,...club,SESSIONDATE:it.date,COURSE:CRS[it.finc]||meet.course,EVENTNUMBER:it.ev,STROKE:STK[it.st]||"Freestyle relay",DISTANCE:leg,RELAYCOUNT:4,ROUND:hasPrelims?"FIN":"TIM",GENDER:it.sex,STATUS:STAT(time),
-        FIRSTNAMEEN1:lead.nm.first,LASTNAMEEN1:lead.nm.last,BIRTHDATE1:lead.birth,LICENSE1:lead.id,NATION1:club.CLUBNATION,GENDER1:lead.sex,XSID1:match(lead.nm,lead.birth,lead.sex,/^\d{13}$/.test(lead.id)?lead.id:"",isThaiTeam),...split(lead.G,leg)});
+        FIRSTNAMEEN1:lead.nm.first,LASTNAMEEN1:lead.nm.last,BIRTHDATE1:lead.birth,LICENSE1:lead.id,NATION1:club.CLUBNATION,GENDER1:lead.sex,XSID1:match(lead.nm,lead.birth,lead.sex,/^\d{13}$/.test(lead.id)?lead.id:"",isThaiTeam),...split(lead.G,leg),
+        /* v233: team time, place and legs 2-4 for the relay lines */
+        SWIMTIME:/\d/.test(time)&&!STAT(time)?time:"",PLACE:(v=>/^\d+$/.test(v)&&+v>0?v:"")(it.fin?it.fp:it.pp),RELAYNO:it.rno,
+        ...Object.assign({},...[2,3,4].map(k=>{const f=it.fin?"legF":"legP",x=it.legs.find(g=>g[f]===String(k));if(!x)return{};
+          return{["FIRSTNAMEEN"+k]:x.nm.first,["LASTNAMEEN"+k]:x.nm.last,["BIRTHDATE"+k]:x.birth,["LICENSE"+k]:x.id,["NATION"+k]:club.CLUBNATION,["GENDER"+k]:x.sex,["XSID"+k]:match(x.nm,x.birth,x.sex,/^\d{13}$/.test(x.id)?x.id:"",isThaiTeam)}}))});
     }
   }
   return{rows,meet,teams:[...new Set(real.map(x=>x.team.code))],unmatched:MM.unmatched,matchedId:MM.n.id,matchedName:MM.n.name,matchedCut:MM.n.cut,matchedLink:MM.n.link,madeUpIds,skippedCoaches:items.length-real.length,fakeHeats};
@@ -3297,7 +3322,7 @@ function hy3Rows(text){
       if(/^[1-8]\d{12}$/.test(raw))id=raw;else if(/^\d{11,12}$/.test(raw))shortIds++;else if(raw)madeUpIds++;
       people.set(cut(l,3,8),{team:{...team},sex:l[2],last:cut(l,8,28),first:cut(l,28,48),id,birth:md(cut(l,88,96))})}
     else if(t==="F1"){rl={team:{...team},dist:+cut(l,15,21),st:l[21],ev:cut(l,36,41).replace(/^0+/,""),sex:l[13],res:[],legs:[]};rels.push(rl);it=null;res=null;relays++}
-    else if(t==="F2"&&rl){const dm=l.slice(80).match(/(\d{8})/);res={round:l[2],time:cut(l,3,11),crs:l[11],code:l[12],date:dm?md(dm[1]):"",G:[]};rl.res.push(res)}
+    else if(t==="F2"&&rl){const dm=l.slice(80).match(/(\d{8})/);res={round:l[2],time:cut(l,3,11),crs:l[11],code:l[12],place:cut(l,29,33),date:dm?md(dm[1]):"",G:[]};rl.res.push(res)}
     else if(t==="F3"&&rl){for(let k=0;k<8;k++){const g=l.slice(2+13*k,15+13*k);if(g.length<13||!g.trim())break;rl.legs.push({hid:g.slice(1,6).trim(),round:g[11],leg:g[12]})}}
     else if(t==="E1"){rl=null;it={hid:cut(l,3,8),dist:+cut(l,15,21),st:l[21],ev:cut(l,36,41).replace(/^0+/,""),seed:cut(l,42,50),res:[]};items.push(it);res=null}
     else if(t==="E2"&&it){res={round:l[2],time:cut(l,3,11),crs:l[11],code:l[12],place:cut(l,29,33),date:md(cut(l,87,95)),G:[]};it.res.push(res)}
@@ -3305,7 +3330,7 @@ function hy3Rows(text){
   }
   const head=["MEETNAME","MEETDATE","MEETENDDATE","SESSIONDATE","COURSE","EVENTNUMBER","STROKE","DISTANCE","RELAYCOUNT","ROUND","GENDER","CLUBNAME","CLUBCODE","CLUBNATION",
     "FIRSTNAMEEN","LASTNAMEEN","BIRTHDATE","NATION","LICENSE","XSID","PLACE","STATUS","SWIMTIME","ENTRYTIME",...Array.from({length:30},(_,i)=>"SPLIT"+(i+1)*50),
-    "FIRSTNAMEEN1","LASTNAMEEN1","BIRTHDATE1","LICENSE1","NATION1","GENDER1","XSID1"];
+    "FIRSTNAMEEN1","LASTNAMEEN1","BIRTHDATE1","LICENSE1","NATION1","GENDER1","XSID1",...[2,3,4].flatMap(k=>["FIRSTNAME","LASTNAME","FIRSTNAMEEN","LASTNAMEEN","BIRTHDATE","LICENSE","NATION","GENDER","XSID"].map(c=>c+k)),"RELAYNO"];
   const idx=Object.fromEntries(head.map((h,i)=>[h,i]));const rows=[head];
   const put=o=>{const r=head.map(()=>"");Object.entries(o).forEach(([k,v])=>{if(k in idx)r[idx[k]]=v??""});rows.push(r)};
   const base={MEETNAME:meet.name,MEETDATE:meet.start,MEETENDDATE:meet.end&&meet.end!==meet.start?meet.end:""};
@@ -3335,9 +3360,13 @@ function hy3Rows(text){
       if(!xs.has(lead.hid))xs.set(lead.hid,match({first:p.first,last:p.last},p.birth,p.sex,p.id,/^THA$/i.test(tc.code)));
       const crs=CRS[r.crs]||"SCM",st=STAT(r.code),sp={};const maxN=Math.max(0,...r.G.map(g=>g[0])),u=maxN&&[12.5,25,50].includes(x.dist/maxN)?x.dist/maxN:PLEN[crs];
       r.G.forEach(([n,v])=>{const d=n*u;if(d%50===0&&d<=legD)sp["SPLIT"+d]=fmt(parseTime(v))});
-      if(!sp["SPLIT"+legD])continue;relayRowsN++;
+      if(sp["SPLIT"+legD])relayRowsN++;   /* v233: the row is kept without a split too, for the relay lines */
       put({...base,...club,SESSIONDATE:r.date,COURSE:crs,EVENTNUMBER:x.ev,STROKE:STK[x.st]||"Freestyle",DISTANCE:legD,RELAYCOUNT:legN,ROUND:r.round==="P"?"PRE":hasPrelims?"FIN":"TIM",GENDER:x.sex,STATUS:st,
-        FIRSTNAMEEN1:p.first,LASTNAMEEN1:p.last,BIRTHDATE1:p.birth,LICENSE1:p.id,NATION1:club.CLUBNATION,GENDER1:p.sex,XSID1:xs.get(lead.hid),...(st?{}:sp)})}}
+        FIRSTNAMEEN1:p.first,LASTNAMEEN1:p.last,BIRTHDATE1:p.birth,LICENSE1:p.id,NATION1:club.CLUBNATION,GENDER1:p.sex,XSID1:xs.get(lead.hid),...(st?{}:sp),
+        SWIMTIME:st||!parseTime(r.time)?"":fmt(parseTime(r.time)),PLACE:/^\d+$/.test(r.place)&&+r.place>0&&!st?String(+r.place):"",
+        ...Object.assign({},...[2,3,4].map(k=>{const g=x.legs.find(q=>q.round===r.round&&q.leg===String(k))||x.legs.find(q=>q.leg===String(k));const q=g&&people.get(g.hid);if(!q)return{};
+          if(!xs.has(g.hid))xs.set(g.hid,match({first:q.first,last:q.last},q.birth,q.sex,q.id,/^THA$/i.test(tc.code)));
+          return{["FIRSTNAMEEN"+k]:q.first,["LASTNAMEEN"+k]:q.last,["BIRTHDATE"+k]:q.birth,["LICENSE"+k]:q.id,["NATION"+k]:club.CLUBNATION,["GENDER"+k]:q.sex,["XSID"+k]:xs.get(g.hid)}}))})}}
   return{rows,meet,teams:[...codes],unmatched:MM.unmatched,matchedId:MM.n.id,matchedName:MM.n.name,matchedCut:MM.n.cut,matchedLink:MM.n.link,madeUpIds,shortIds,relays,relayRowsN};
 }
 let importNote="";
@@ -3421,7 +3450,7 @@ async function readFile(file,quiet){
     if(dateForm&&endForm&&endForm<dateForm){pv.innerHTML=`<div class="msg err">The end date is before the start date. Fix the meet period, then choose the file again.</div>`;return}
     const salt=db?await getSalt():"local";const linkedIds=new Set();
     const aliases=db?await loadAliases():new Map();
-    const recs=[],skipped=[],conflicts=[];const sw=new Map();const relayRows=[];let leadOffs=0;
+    const recs=[],skipped=[],conflicts=[];const sw=new Map();const relayRows=[];let leadOffs=0;const rls=[];
     /* every name each ID number is used with in this file, with the events, for the ID check */
     const idUse=new Map(),keySid=new Map();const useId=(cid,nameTh,nameEn,birth,club,ev)=>{if(!cid)return;const m=idUse.get(cid)||idUse.set(cid,new Map()).get(cid);const k=fold(nameEn||nameTh).replace(/\s+/g," ").trim();
       const o=m.get(k)||m.set(k,{nameTh,nameEn,birth:birth||"",club,events:[]}).get(k);o.events.push(ev)};
@@ -3432,7 +3461,7 @@ async function readFile(file,quiet){
     const sidOf=async key=>{let sid="s"+(await sha(salt+"|"+key)).slice(0,20);for(let n=0;n<6&&aliases.has(sid);n++)sid=aliases.get(sid);return sid};
     const nmKey=(n,dob)=>fold(norm(n))+"|"+(dob||"");
     const fileByName=new Map();   // name (English or Thai) + birth date -> swimmer, from individual rows
-    const addSw=(sid,cid,birthDate,profile,relayOnly)=>{if(!sw.has(sid))sw.set(sid,{names:new Set([fold(profile.nameEn||profile.nameTh)]),priv:{cid,dob:birthDate||""},profile,results:{},relayOnly})};
+    const addSw=(sid,cid,birthDate,profile,relayOnly)=>{if(!sw.has(sid))sw.set(sid,{names:new Set([fold(profile.nameEn||profile.nameTh)]),priv:{cid,dob:birthDate||""},profile,results:{},relays:{},relayOnly})};
     let meetMissing=false;const fileTeams=new Map();
     for(let i=hIdx+1;i<rows.length;i++){
       const row=rows[i];if(!row||row.every(c=>String(c).trim()===""))continue;
@@ -3491,7 +3520,7 @@ async function readFile(file,quiet){
       const status=norm(g.STATUS).toUpperCase();
       if(status&&status!=="OK"){skipped.push([line,`${label}: not counted (${status})`]);continue}
       const time=parseTime(g["SPLIT"+leg]);
-      if(!time){skipped.push([line,`${label}: no ${leg}m split for the lead-off swimmer`]);continue}
+      if(!time)continue;
       const f1=norm(g.FIRSTNAME1),l1=norm(g.LASTNAME1),full=norm(f1+" "+l1);
       const fEn=norm(norm(g.FIRSTNAMEEN1)+" "+norm(g.LASTNAMEEN1));
       if(!full&&!fEn){skipped.push([line,`${label}: no lead-off swimmer name`]);continue}
@@ -3514,6 +3543,35 @@ async function readFile(file,quiet){
       useId(cid,nameTh,nameEn,birthDate,rec.team,evLbl(parseInt(g.EVENTNUMBER,10),leg,rec.stroke,round,true));keySid.set(swKey,sid);
       sw.get(sid).results[rid]=rec;recs.push({sid,rid,rec});leadOffs++;
     }
+    /* v233 relay lines: every swimmer in a relay (all legs) gets one line with the team's time and place. They are kept apart from the
+       results, so they never count for PBs, rankings, points or records (only the lead-off split above counts, as before). */
+    for(const{g,line,relayCount}of relayRows){
+      const rs=String(g.STROKE??"");const relayStroke=/medley|ผสม|^5$/i.test(rs)?"IM":mapStroke(rs.replace(/relay|ผลัด/ig,""));
+      const dRaw=String(g.DISTANCE??"");const leg=parseInt(/x/i.test(dRaw)?dRaw.split(/x/i).pop():dRaw.replace(/[^\d]/g,""),10);
+      const n=relayCount||parseInt(/x/i.test(dRaw)?dRaw.split(/x/i)[0]:"",10)||4;
+      if(!relayStroke||relayStroke==="RELAY"||!leg)continue;
+      const status=norm(g.STATUS).toUpperCase(),time=parseTime(g.SWIMTIME);
+      if((status&&status!=="OK")||!time)continue;   /* DSQ / DNS / no time: no line */
+      const M=meetOf(g);if(!M.m||!M.st)continue;
+      const course=mapCourse(g.COURSE,defCourse),date=dayOf(g,M.st,M.en),round=norm(g.ROUND).toUpperCase(),tn=canonClub(norm(g.CLUBNAME));
+      for(let k=1;k<=Math.min(n,4);k++){
+        const f=norm(g["FIRSTNAME"+k]),l=norm(g["LASTNAME"+k]),full=norm(f+" "+l),fEn=norm(norm(g["FIRSTNAMEEN"+k])+" "+norm(g["LASTNAMEEN"+k]));
+        if(!full&&!fEn)continue;
+        if(thaiOnly){const nat=norm(g["NATION"+k])||norm(g.CLUBNATION)||norm(g.NATION);if(nat&&!isThai({nation:nat}))continue}
+        const nameEn=fEn||(thai(full)?"":full),nameTh=thai(full)?full:"";
+        if(skipSw.has(tn+"\u0001"+fold(norm(full)+"|"+fEn)))continue;
+        const birthDate=parseDate(g["BIRTHDATE"+k]),birthYear=birthDate?+birthDate.slice(0,4):null;
+        const idn=normId(g["CITIZENID"+k])||licId(g["LICENSE"+k]);let sid=null,cid=idn?idn.id:"";
+        if(norm(g["XSID"+k]))sid=norm(g["XSID"+k]);else if(idn){sid=await sidOf(idn.key);
+          if(/^\d{13}$/.test(idn.id)&&!state.demo&&!swimmerById(sid)&&!sw.has(sid)){const tw=noIdTwin(nameEn,birthDate,mapGender(g["GENDER"+k]||g.GENDER));if(tw)sid=tw}}
+        if(!sid){const hit=[nameEn,nameTh,full].map(x=>x&&fileByName.get(nmKey(x,birthDate))).find(Boolean);if(hit){sid=hit.sid;cid=cid||hit.cid}}
+        if(!sid&&!state.demo){const want=[nameEn,nameTh,full].filter(Boolean).map(fold);const ex=state.swimmers.filter(o=>want.some(w=>w===fold(o.nameEn)||w===fold(o.nameTh))&&(!birthYear||!o.birthYear||+o.birthYear===birthYear));if(ex.length===1)sid=ex[0].id}
+        if(!sid)sid=await sidOf("n:"+(nameEn||nameTh).toLowerCase()+"|"+(birthDate||""));
+        addSw(sid,cid,birthDate,{nameEn,nameTh,prefix:"",birthYear,gender:mapGender(g["GENDER"+k]||g.GENDER),club:tn,clubCode:norm(g.CLUBCODE),nation:norm(g["NATION"+k]||g.CLUBNATION||g.NATION)},true);
+        const lid="l"+(await sha(`${sid}|${M.m}|${M.st}|${relayStroke}|${leg}|${n}|${course}|${round}`)).slice(0,10);
+        const rec={team:tn,teamCode:norm(g.CLUBCODE),teamType,stroke:relayStroke,distance:leg,legs:n,leg:k,course,date,meet:M.m,meetStart:M.st,meetEnd:M.en,round,
+          place:parseInt(g.PLACE,10)>0?parseInt(g.PLACE,10):null,time,eventNo:parseInt(g.EVENTNUMBER,10)||null,relayNo:norm(g.RELAYNO).slice(0,2)};
+        sw.get(sid).relays[lid]=rec;rls.push({sid,lid,rec})}}
     if(teamType!=="C")sw.forEach(d=>{delete d.profile.club;delete d.profile.clubCode;d.fillOnly=true});   // a province/school/country is not the swimmer's club
     /* "Only swimmers already in the app": drop everyone this file would add as a new swimmer, with their results */
     let skipNew=0,skipNewRes=0;
@@ -3587,6 +3645,8 @@ async function readFile(file,quiet){
           if(JSON.stringify((r.splits||[]).map(x=>x==null?null:Math.round(x*100)))!==JSON.stringify((rec.splits||[]).map(x=>x==null?null:Math.round(x*100))))df.push("splits");
           if(df.length)lines.push(`${evL(rec)}: ${df.join(", ")}`)}
         if(replace)inMeet.filter(r=>r.swimmerId===sid&&!newRids.has(r.id)).forEach(r=>lines.push(`${evL(r)} ${tv(r)}: removed`));
+        for(const[lid,rec]of Object.entries(d.relays||{})){const r=relOf(sid).find(x=>x.id===lid),pl=x=>x.place?"place "+x.place+" · ":"";
+          if(!r)lines.push(`${relLabel(rec)}: relay line ${pl(rec)}${fmt(rec.time)}`);else if(Math.abs((r.time||0)-(rec.time||0))>.001||(r.place||null)!==(rec.place||null))lines.push(`${relLabel(rec)}: ${pl(r)}${fmt(r.time)} → ${pl(rec)}${fmt(rec.time)}`)}
         const latest=Object.values(d.results).reduce((a,r)=>r.date>a?r.date:a,"");
         if(teamType==="C"&&!d.relayOnly&&d.profile.club&&o.club!==d.profile.club&&!(o.locked||[]).includes("club")&&(!o.lastMeet||latest>=o.lastMeet))lines.push(`club ${o.club||"–"} → ${d.profile.club}`);
         if(lines.length)changes.push({sid,name:o.name,lines});else unchanged++}
@@ -3603,7 +3663,7 @@ async function readFile(file,quiet){
     const qcBox=qcIn.length?`<div class="panel" style="padding:10px 12px;margin:10px 0;border-color:${qcIn.some(x=>x.bad)?"var(--bad)":"var(--line)"}"><b style="color:${qcIn.some(x=>x.bad)?"var(--bad)":"inherit"}">${qcIn.length} result${qcIn.length>1?"s":""} to check</b> <span class="hint">· times that look too fast (${qcIn.filter(x=>x.bad).length} very likely wrong)</span>
       <div class="hint" style="margin:4px 0 6px">Ticked results are uploaded. Very likely wrong ones start unticked; tick them if the time is right. You can also fix a time after upload with ✎.</div>
       <div style="max-height:360px;overflow:auto">${qcIn.slice(0,200).map(x=>`<label class="chk" style="align-items:flex-start;margin:4px 0"><input type="checkbox" data-qx="${esc(x.sid+"|"+x.rid)}"${x.bad?"":" checked"}> <span><b>${esc(x.name)}</b> · ${esc(qcEv(x.rec))} · <span class="mono">${fmt(x.rec.time)}</span><br>${x.f.map(([l,t])=>`<span class="hint" style="${l==="bad"?"color:var(--bad)":""}">${esc(t)}</span>`).join(" · ")}</span></label>`).join("")}${qcIn.length>200?`<div class="hint">First 200 shown; the rest are uploaded.</div>`:""}</div></div>`:"";
-    pending={sw,recs,meetKeys,replace,reup,nChanges:changes.length,maybeDup,form:{m:meetForm,s:dateForm,e:endForm}};
+    pending={sw,recs,rls,meetKeys,replace,reup,nChanges:changes.length,maybeDup,form:{m:meetForm,s:dateForm,e:endForm}};
     const sample=[...recs.filter(r=>!r.rec.relay).slice(0,6),...recs.filter(r=>r.rec.relay).slice(0,3)];
     const firstOf=new Map();recs.forEach(r=>{const k=mKey(r.rec);if(!firstOf.has(k))firstOf.set(k,r.rec)});
     const meetLine=[...firstOf.values()].map(r=>`${esc(r.meet)} · ${meetPeriod(r)}`).join("; ");
@@ -3653,7 +3713,7 @@ async function readFile(file,quiet){
       <div class="stat"><span class="v">${sw.size}</span><span class="lbl">Swimmers</span></div>
       <div class="stat"><span class="v">${newSw}</span><span class="lbl">New swimmers</span></div>
       <div class="stat"><span class="v">${pbs}</span><span class="lbl">New PBs</span></div>
-      ${leadOffs?`<div class="stat"><span class="v">${leadOffs}</span><span class="lbl">Relay lead-offs</span></div>`:""}${skipNew?`<div class="stat"><span class="v">${skipNew}</span><span class="lbl">Not in app · skipped (${skipNewRes} result${skipNewRes===1?"":"s"})</span></div>`:""}${leadOff0?`<div class="stat"><span class="v">${leadOff0}</span><span class="lbl">Relay${leadOff0===1?"":"s"} not counted</span></div>`:""}
+      ${leadOffs?`<div class="stat"><span class="v">${leadOffs}</span><span class="lbl">Relay lead-offs</span></div>`:""}${skipNew?`<div class="stat"><span class="v">${skipNew}</span><span class="lbl">Not in app · skipped (${skipNewRes} result${skipNewRes===1?"":"s"})</span></div>`:""}${leadOff0?`<div class="stat"><span class="v">${leadOff0}</span><span class="lbl">Relay lead-off${leadOff0===1?"":"s"} not counted</span></div>`:""}${(n=>n?`<div class="stat"><span class="v">${n}</span><span class="lbl">Relay lines (team time · place)</span></div>`:"")(rls.filter(r=>sw.has(r.sid)).length)}
       ${dup?`<div class="stat"><span class="v">${dup}</span><span class="lbl">Already uploaded</span></div>`:""}
       ${toRemove?`<div class="stat"><span class="v down">${toRemove}</span><span class="lbl">Will be removed</span></div>`:""}</div>
       ${dup&&!reup?`<div class="hint">Results already in the app are updated, not added twice.</div>`:""}
@@ -3789,15 +3849,15 @@ $("#preview").addEventListener("click",async e=>{
     const moved=await rekey(d.results,to);
     ["nameEn","nameTh","prefix","birthYear","gender","nation"].forEach(k=>{if(o[k])delete d.profile[k]});   // the app's name and birth year stay as they are
     const op=priv.get(to)||{};d.priv={cid:op.cid||d.priv.cid||"",dob:op.dob||d.priv.dob||""};
-    const t=P.sw.get(to);if(t)Object.assign(t.results,moved);else P.sw.set(to,{...d,results:moved});
-    P.recs.forEach(r=>{if(r.sid===from)r.sid=to})}
+    const t=P.sw.get(to);if(t){Object.assign(t.results,moved);Object.assign(t.relays||(t.relays={}),d.relays||{})}else P.sw.set(to,{...d,results:moved});
+    P.recs.forEach(r=>{if(r.sid===from)r.sid=to});(P.rls||[]).forEach(r=>{if(r.sid===from)r.sid=to})}
   let jobs=[...P.sw.entries()].map(([sid,data])=>[sid,data]);
-  if(P.replace){const inFile=new Set(P.sw.keys());[...new Set(state.results.filter(r=>P.meetKeys.has(mKey(r))).map(r=>r.swimmerId))].forEach(sid=>{if(!inFile.has(sid))jobs.push([sid,null])})}
+  if(P.replace){const inFile=new Set(P.sw.keys());[...new Set([...state.results,...(state.relays||[])].filter(r=>P.meetKeys.has(mKey(r))).map(r=>r.swimmerId))].forEach(sid=>{if(!inFile.has(sid))jobs.push([sid,null])})}
   jobs=jobs.filter(([sid])=>!skip.has(sid));
   const privCh=new Map();P.sw.forEach((d,sid)=>{if(skip.has(sid)||(!d.priv.cid&&!d.priv.dob))return;const o=priv.get(sid)||{};const v={cid:d.priv.cid||o.cid||"",dob:d.priv.dob||o.dob||""};if(v.cid!==(o.cid||"")||v.dob!==(o.dob||""))privCh.set(sid,v)});
   const bySel=$("#iBy"),byVal=bySel.value==="__other"?norm($("#iByOther").value):bySel.value;
   const byArg=bySel.dataset.touched||!P.reup?byVal:undefined;   // re-uploads keep the meet's credit unless it was changed here
-  try{await ensureMeets(P.recs.map(r=>r.rec),byArg)}catch(err){msg(m,permErr(err),false);btn.disabled=false;return}
+  try{await ensureMeets([...P.recs.map(r=>r.rec),...(P.rls||[]).filter(r=>P.sw.has(r.sid)&&!skip.has(r.sid)).map(r=>r.rec)],byArg)}catch(err){msg(m,permErr(err),false);btn.disabled=false;return}
   const res=await runJobs(jobs,(sid,data)=>P.replace?rewriteSwimmer(sid,P.meetKeys,data):mergeSwimmer(sid,data),(n,t,eta)=>{bar.firstElementChild.style.width=(n/t*100)+"%";m.textContent=`Saving swimmer ${n} of ${t}${eta}`;m.className="msg"});
   if(res.denied){msg(m,permErr({code:"invalid_argument"}),false);btn.disabled=false;return}
   if(privCh.size){m.className="msg";m.textContent="Saving private IDs and birth dates…";if(!(await writePriv(privCh)))res.failed++}
@@ -3852,13 +3912,14 @@ function applyProfile(body,data){
 function mergeSwimmer(sid,data){
   const ref=db.collection("swimmers").doc(sid);
   return withRetry(async()=>{const snap=await readSwimmer(ref,sid);
-    if(!snap.exists){const body={rs:encMap(data.results),updatedAt:new Date().toISOString()};applyProfile(body,data);await ref.set(body);return}
+    if(!snap.exists){const body={rs:encMap(data.results),updatedAt:new Date().toISOString()};if(data.relays&&Object.keys(data.relays).length)body.rl=encRlMap(data.relays);applyProfile(body,data);await ref.set(body);return}
     const cur=JSON.parse(JSON.stringify(snap.data()));dropDeleted(cur,data.results);
-    if(cur.results&&Object.keys(cur.results).length){const all={...docResults(cur),...data.results};delete cur.results;applyProfile(cur,data);cur.rs=encMap(all);cur.updatedAt=new Date().toISOString();await ref.set(cur);return}
+    const newRl=encRlMap(data.relays);
+    if(cur.results&&Object.keys(cur.results).length){const all={...docResults(cur),...data.results};delete cur.results;applyProfile(cur,data);cur.rs=encMap(all);if(Object.keys(newRl).length)cur.rl={...(cur.rl||{}),...newRl};cur.updatedAt=new Date().toISOString();await ref.set(cur);return}
     const before=JSON.stringify({...cur,updatedAt:0});
-    const next=JSON.parse(JSON.stringify(cur));applyProfile(next,data);next.rs={...(cur.rs||{}),...encMap(data.results)};
+    const next=JSON.parse(JSON.stringify(cur));applyProfile(next,data);next.rs={...(cur.rs||{}),...encMap(data.results)};if(Object.keys(newRl).length)next.rl={...(cur.rl||{}),...newRl};
     if(JSON.stringify({...next,updatedAt:0})===before)return;   // same file uploaded again: nothing to save for this swimmer
-    const tmp=cur;delete tmp.rs;applyProfile(tmp,data);await ref.update({...tmp,rs:encMap(data.results),updatedAt:new Date().toISOString()})});
+    const tmp=cur;delete tmp.rs;delete tmp.rl;applyProfile(tmp,data);await ref.update({...tmp,rs:encMap(data.results),...(Object.keys(newRl).length?{rl:newRl}:{}),updatedAt:new Date().toISOString()})});
 }
 /* remove everything this swimmer has in the given meets, then add the new results (data may be null) */
 function rewriteSwimmer(sid,meetKeys,data){
@@ -3866,8 +3927,10 @@ function rewriteSwimmer(sid,meetKeys,data){
   return withRetry(async()=>{const snap=await readSwimmer(ref,sid);
     const body=snap.exists?JSON.parse(JSON.stringify(snap.data())):{};body.results=docResults(body);delete body.rs;
     Object.keys(body.results).forEach(rid=>{const r=body.results[rid];if(meetKeys.has(mKey(r)))delete body.results[rid]});
+    if(body.rl){Object.keys(body.rl).forEach(k=>{if(meetKeys.has(rlMeetKey(body.rl[k])))delete body.rl[k]});if(!Object.keys(body.rl).length)delete body.rl}
+    if(data&&data.relays&&Object.keys(data.relays).length)body.rl={...(body.rl||{}),...encRlMap(data.relays)};
     if(data){Object.assign(body.results,dropDeleted(body,data.results));applyProfile(body,data)}
-    else if(!Object.keys(body.results).length){if(snap.exists)await ref.delete();return}
+    else if(!Object.keys(body.results).length&&!body.rl){if(snap.exists)await ref.delete();return}
     else body.lastMeet=Object.values(body.results).reduce((a,r)=>r.date>a?r.date:a,"");
     body.rs=encMap(body.results);delete body.results;
     if(snap.exists&&JSON.stringify({...body,updatedAt:0})===JSON.stringify({...snap.data(),updatedAt:0}))return;   // unchanged
@@ -4002,7 +4065,7 @@ $("#meetTbl").onclick=async e=>{
   if(e.target.closest("[data-mkeep]")){confirmMeet=null;renderMeets();return}
   const del=e.target.closest("[data-mdel]");if(!del)return;
   const k=del.dataset.mdel,mm=$("#meetMsg");confirmMeet=null;del.disabled=true;
-  const keys=new Set([k]);const sids=[...new Set(state.results.filter(r=>mKey(r)===k).map(r=>r.swimmerId))];
+  const keys=new Set([k]);const sids=[...new Set([...state.results,...(state.relays||[])].filter(r=>mKey(r)===k).map(r=>r.swimmerId))];
   const res=await runJobs(sids.map(s=>[s,null]),sid=>rewriteSwimmer(sid,keys,null),(n,t,eta)=>{mm.className="msg";mm.textContent=`Removing results… ${n} of ${t} swimmers${eta}`});
   if(!res.denied&&!res.failed){const[st,...nm]=k.split("|");const mid=meetIdOf({meetStart:st,meet:nm.join("|")});try{await db.collection("meets").doc(mid).delete();meetsById.delete(mid)}catch(e){}}
   msg(mm,res.denied?permErr({code:"invalid_argument"}):res.failed?`Removed results for ${res.done} swimmers; ${res.failed} couldn't be changed. Try Delete again.`:`Deleted the meet and its results.`,!res.denied&&!res.failed);
@@ -4310,6 +4373,13 @@ async function buildPortfolio(s,o){
     /* one meet per row, newest first */
     B.push({t:"table",cols:[{h:hb("ประเภท","Type")},{h:hb("ทีม","Team")},{h:hb("รายการแข่งขัน","Meet")},{h:hb("วันที่","Date")}],
       rows:reps.flatMap(x=>x.list.filter(m=>{const y=+String(m.date).slice(0,4);return y>=y0&&y<=y1}).map(m=>[`${ttTh(x.t)}<br><span class="en">${ttEn(x.t)}</span>`,`<b>${esc(x.team)}</b>`,esc(m.meet||""),m.date?rDate(m.date):"—"]))})}
+  /* v233: relays the swimmer was part of (any leg), with the team's time and place; they don't count for PBs or points */
+  const rels=relOf(s.id).filter(r=>{const y=+String(r.date).slice(0,4);return y>=y0&&y<=y1}).sort((a,b)=>b.date.localeCompare(a.date)||(a.eventNo||0)-(b.eventNo||0));
+  if(rels.length){B.push(sec("การแข่งขันผลัด","Relays"));
+    const relTh=r=>`ผลัด${r.stroke==="IM"?"ผสม":STROKE_TH[r.stroke]||r.stroke} ${r.legs||4}×${r.distance} ม.`;
+    B.push({t:"table",cols:[{h:hb("วันที่","Date")},{h:hb("รายการแข่งขัน","Meet")},{h:hb("ประเภท","Relay")},{h:hb("ทีม","Team")},{h:hb("ไม้ที่","Leg"),cls:"num"},{h:hb("เวลาทีม","Team time"),cls:"num"},{h:hb("อันดับ","Place"),cls:"num"}],
+      rows:rels.map(r=>[rDate(r.date),esc(r.meet||""),`${relTh(r)} · ${r.course}<br><span class="en">${relLabel(r)}</span>`,esc([r.team,r.relayNo&&!/^1$/.test(r.relayNo)?r.relayNo:""].filter(Boolean).join(" ")||"—"),r.leg||"—",`<b>${fmt(r.time)}</b>`,r.place>0?r.place:""]),
+      note:"เวลาของทีมผลัด ไม่นับเป็นสถิติส่วนตัว · Team times; relays don't count for personal bests or points (only a lead-off split does, shown above)."})}
   const years=[];for(let y=y0;y<=y1;y++)if(inP.some(r=>+r.date.slice(0,4)===y))years.push(y);
   const topEv=evKeys.slice().sort((a,b)=>evs.get(b).length-evs.get(a).length).slice(0,10).sort((a,b)=>evKeys.indexOf(a)-evKeys.indexOf(b));
   if(years.length>1&&topEv.length){
@@ -5479,7 +5549,8 @@ $("#recPanel").addEventListener("click",async e=>{const m=$("#recMsg");
   if(e.target.id==="recSave"&&recPending){e.target.disabled=true;
     try{const next=JSON.parse(JSON.stringify(recDoc||{}));const now=new Date().toISOString();next.hist=next.hist||[];
       for(const c of[...new Set(recPending.map(x=>x.course))]){const old=new Map(recList(c).map(x=>[recKey(x),x]));
-        const nl=recPending.filter(x=>x.course===c);nl.forEach(x=>{const o=old.get(recKey(x));if(o&&(Math.abs(o.t-x.t)>.001||o.name!==x.name))next.hist.push({...o,replacedAt:now})});
+        const nl=recPending.filter(x=>x.course===c);/* same swimmer and same date = the file corrects a typo, so the old time is not a former record (v232) */
+        nl.forEach(x=>{const o=old.get(recKey(x));if(o&&(Math.abs(o.t-x.t)>.001||o.name!==x.name)&&!(o.date&&o.date===x.date&&nmKeyR(o.name)===nmKeyR(x.name)))next.hist.push({...o,replacedAt:now})});
         next[c]={list:nl,savedAt:now,source:"Splash records list"}}
       /* former records from a Lenex file: add the ones the history doesn't have yet */
       const same=(a,b)=>recKey(a)===recKey(b)&&Math.abs(a.t-b.t)<.001&&nmKeyR(a.name)===nmKeyR(b.name);
@@ -5541,7 +5612,7 @@ function publicSnapshot(){
       if(!m){m={n:r.meet||"",s:r.meetStart||r.date||"",e:r.meetEnd||r.meetStart||r.date||"",t:r.teamType||"C",tm:[]};meetsById.set(id,m)}
       if(r.team&&!m.tm.some(x=>x[0]===r.team&&(x[1]||"")===(r.teamCode||"")))m.tm.push([r.team,r.teamCode||""])}));
     var swimmers=state.raw.map(d=>{const o={id:d.id};KEEP.forEach(k=>{if(d[k]!=null&&d[k]!=="")o[k]=d[k]});
-      const old=d.results&&Object.keys(d.results).length?encMap(d.results):null;o.rs=old?{...(d.rs||{}),...old}:(d.rs||{});if(d.del&&d.del.length){const D=new Set(d.del);o.rs=Object.fromEntries(Object.entries(o.rs).filter(([k])=>!D.has(k)))}delete o.del;return o});
+      const old=d.results&&Object.keys(d.results).length?encMap(d.results):null;o.rs=old?{...(d.rs||{}),...old}:(d.rs||{});if(d.del&&d.del.length){const D=new Set(d.del);o.rs=Object.fromEntries(Object.entries(o.rs).filter(([k])=>!D.has(k)))}delete o.del;if(d.rl&&Object.keys(d.rl).length)o.rl=d.rl;else delete o.rl;return o});
     var meets=Object.fromEntries(meetsById);
   }finally{meetsById=live}
   const rec=JSON.parse(JSON.stringify(recDoc||{}));delete rec.dismissed;
