@@ -861,14 +861,23 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
         <div class="field full"><label class="lbl" for="iPick">Upload to</label><select id="iPick"></select></div>
         <div class="field"><label class="lbl" for="iMeet">Meet name</label><input type="text" id="iMeet" placeholder="e.g. Thailand Age Group Championships 2026"></div>
         <div class="field"><span class="lbl">Meet period</span><div class="period"><input type="date" min="1950-01-01" max="2100-12-31" id="iDate" aria-label="Start date"><span>to</span><input type="date" min="1950-01-01" max="2100-12-31" id="iEnd" aria-label="End date (optional)"></div><span class="hint">End date is optional for one-day meets.</span></div>
-        <div class="field"><label class="lbl" for="iTeam">Teams in this meet are</label><select id="iTeam"><option value="C">Clubs</option><option value="S">Schools</option><option value="U">Universities</option><option value="P">Provinces</option><option value="R">Regions</option><option value="N">Countries</option></select><span class="hint">Only club meets change a swimmer's club.</span><label class="chk" style="margin-top:6px"><input type="checkbox" id="iThaiOnly"> Import Thai swimmers only</label><label class="chk" style="margin-top:4px"><input type="checkbox" id="iKnownOnly"> Only swimmers already in the app</label><span class="hint">Results of swimmers who aren't in SMT yet are skipped, so no new swimmers are added. Choose the file again after changing it.</span></div>
-        <div class="field"><label class="lbl" for="iBy">Results by</label><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="iBy"></select><input type="text" id="iByOther" placeholder="Operator name" hidden style="max-width:200px"></div><span class="hint">Who ran the meet. Other operators are credited on the website and in portfolios.</span><label class="chk" style="margin-top:6px"><input type="checkbox" id="iLead" checked> Count relay lead-off times</label><span class="hint">The first swimmer's split counts as an individual time. Untick it when the lead-off times in this file can't be trusted: the relays are then not imported. Ticked for SMT meets; unticked when Results by is CNX or RaceSwim (change it if you've checked them). Choose the file again after changing it.</span></div>
+        <div class="field"><label class="lbl" for="iTeam">Teams in this meet are</label><select id="iTeam"><option value="C">Clubs</option><option value="S">Schools</option><option value="U">Universities</option><option value="P">Provinces</option><option value="R">Regions</option><option value="N">Countries</option></select><span class="hint">Only club meets change a swimmer's club.</span><label class="chk" style="margin-top:6px"><input type="checkbox" id="iThaiOnly"> Import Thai swimmers only</label><label class="chk" style="margin-top:4px"><input type="checkbox" id="iKnownOnly"> Only swimmers already in the app</label><span class="hint">Results of swimmers who aren't in SMT yet are skipped, so no new swimmers are added. The preview updates by itself when you change it.</span></div>
+        <div class="field"><label class="lbl" for="iBy">Results by</label><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="iBy"></select><input type="text" id="iByOther" placeholder="Operator name" hidden style="max-width:200px"></div><span class="hint">Who ran the meet. Other operators are credited on the website and in portfolios.</span><label class="chk" style="margin-top:6px"><input type="checkbox" id="iLead" checked> Count relay lead-off times</label><span class="hint">The first swimmer's split counts as an individual time. Untick it when the lead-off times in this file can't be trusted: the relays are then not imported. Ticked for SMT meets; unticked when Results by is CNX or RaceSwim (change it if you've checked them). The preview updates by itself when you change it.</span></div>
         <div class="field"><label class="lbl" for="iCourse">Pool, if the file has no COURSE</label><select id="iCourse"><option value="LCM">50 m (LCM)</option><option value="SCM">25 m (SCM)</option></select></div>
         <div class="field" style="justify-content:flex-end"><span class="hint">Leave these empty: when you choose the file, the meet name and dates are filled in from it (highlighted) for you to check. A SESSIONDATE or EVENTDATE column gives each swim its own day.</span></div>
         <label class="full replace" id="replaceRow" hidden><input type="checkbox" id="iReplace" checked> <span><b>Replace this meet's results</b><br><span class="hint">Times that are not in the new file are removed. Untick to only add and update.</span></span></label>
         <label class="drop full" id="drop" for="iFile"><b>Choose results file</b><span class="hint" id="fileName">Splash Lenex (.lxf / .lef), Hy-Tek (.cl2 / .hy3 or its .zip) or Excel (.xlsx) · or drop it here</span><input type="file" id="iFile" accept=".lxf,.lef,.cl2,.hy3,.zip,.xlsx,.xls,.csv"></label>
       </form>
       <div id="preview"></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px" id="hsPanel">
+      <details id="hsDet"><summary class="dup-hd" style="cursor:pointer;list-style:none"><h3 style="margin:0">Heat sheets <span class="mono" id="hsCount"></span></h3><span class="ghost" style="padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px">Open ▾</span></summary>
+      <div class="hint" style="margin:8px 0 12px">Before a meet: upload the final entries file with heats and lanes. After <b>Publish public data</b>, parents see their child's events, heat, lane and seed in the parent app (Meets tab). Hy-Tek: the entries file (.hy3, or its .zip). Splash: the start list (.lef / .lxf), which also has the heat start times. Only swimmers already in the app are kept. Uploading the same meet again replaces it. A heat sheet leaves the public data once the meet is over.</div>
+      <label class="drop" for="hsFile" style="padding:14px"><b style="font-size:16px">Choose heat sheet file</b><span class="hint" id="hsName">Hy-Tek .hy3 / .zip · Splash .lef / .lxf</span><input type="file" id="hsFile" accept=".hy3,.zip,.lef,.lxf"></label>
+      <div id="hsPrev" style="margin-top:10px"></div><div class="msg" id="hsMsg" role="status"></div>
+      <div id="hsList" style="margin-top:12px"></div>
+      </details>
     </div>
 
     <div class="panel convert" style="margin-bottom:18px" id="convPanel" hidden>
@@ -3103,7 +3112,7 @@ const drop=$("#drop");
 ["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
 ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
 /* a new file: meet details that came from the previous file (filled in, or corrected by hand) are cleared first */
-const newFile=f=>{tDirty=false;manualLink=new Map();ntChoice=new Map();ntDone=new Set();skipNow=new Set();skipSw=new Set();swTags=new Map();useFileNames=false;tOpen=new Set();tBoxOpen=false;if(autoFill&&$("#iPick").value===""){const a=autoFill;if(a.m==="\u0000"||($("#iMeet").value===a.m&&$("#iDate").value===a.s&&$("#iEnd").value===a.e)){$("#iMeet").value="";$("#iDate").value="";$("#iEnd").value=""}autoFill=null}readFile(f)};
+const newFile=f=>{tDirty=false;knownAuto=new Set();knownIn=new Set();simsBy=new Map();manualLink=new Map();ntChoice=new Map();ntDone=new Set();skipNow=new Set();skipSw=new Set();swTags=new Map();useFileNames=false;tOpen=new Set();tBoxOpen=false;if(autoFill&&$("#iPick").value===""){const a=autoFill;if(a.m==="\u0000"||($("#iMeet").value===a.m&&$("#iDate").value===a.s&&$("#iEnd").value===a.e)){$("#iMeet").value="";$("#iDate").value="";$("#iEnd").value=""}autoFill=null}readFile(f)};
 drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)newFile(f)});
 $("#iFile").onchange=e=>{const f=e.target.files[0];if(f)newFile(f);e.target.value=""};
 
@@ -3202,6 +3211,9 @@ function noIdTwin(nameEn,birth,sex){
     return pv.dob===birth&&(!sex||!o.gender||o.gender===sex)&&!/^\d{13}$/.test(String(pv.cid||""))});
   return c.length===1?c[0].id:"";
 }
+/* v237: options for the "Link to…" list; the current link stays in the list */
+function swLinkOpts(list,cur,sims){sims=sims||[];if(cur&&!list.some(o=>o.id===cur)){const c=swimmerById(cur);if(c)list=[c,...list]}
+  return `<option value="">No link · keep as shown above</option>`+list.map(o=>`<option value="${esc(o.id)}"${o.id===cur?" selected":""}${sims.includes(o)?' style="font-weight:700"':""}>${sims.includes(o)?"★ ":""}${esc(o.nameTh||o.nameEn)}${o.nameTh&&o.nameEn?" · "+esc(o.nameEn):""} · ${o.birthYear||"?"} · ${esc(o.club||"")}</option>`).join("")}
 /* v217: links the staff chose in the preview ("Link to…"): file swimmer (English name + birth year) → swimmer in the app. This file only. */
 let manualLink=new Map(),selOnly=false;
 const linkKey=(en,birth)=>fold(en||"").replace(/[^a-z฀-๿]/g,"")+"|"+String(birth||"").slice(0,4);
@@ -3320,10 +3332,10 @@ function hy3Rows(text){
     else if(t==="D1"){const raw=cut(l,69,83).replace(/\s/g,"");let id="";
       if(/^[1-8]\d{12}$/.test(raw))id=raw;else if(/^\d{11,12}$/.test(raw))shortIds++;else if(raw)madeUpIds++;
       people.set(cut(l,3,8),{team:{...team},sex:l[2],last:cut(l,8,28),first:cut(l,28,48),id,birth:md(cut(l,88,96))})}
-    else if(t==="F1"){rl={team:{...team},dist:+cut(l,15,21),st:l[21],ev:cut(l,36,41).replace(/^0+/,""),sex:l[13],res:[],legs:[]};rels.push(rl);it=null;res=null;relays++}
+    else if(t==="F1"){rl={team:{...team},dist:+cut(l,15,21),st:l[21],ev:cut(l,38,42).replace(/^0+/,""),sex:l[13],res:[],legs:[]};rels.push(rl);it=null;res=null;relays++}
     else if(t==="F2"&&rl){const dm=l.slice(80).match(/(\d{8})/);res={round:l[2],time:cut(l,3,11),crs:l[11],code:l[12],place:cut(l,29,33),date:dm?md(dm[1]):"",G:[]};rl.res.push(res)}
     else if(t==="F3"&&rl){for(let k=0;k<8;k++){const g=l.slice(2+13*k,15+13*k);if(g.length<13||!g.trim())break;rl.legs.push({hid:g.slice(1,6).trim(),round:g[11],leg:g[12]})}}
-    else if(t==="E1"){rl=null;it={hid:cut(l,3,8),dist:+cut(l,15,21),st:l[21],ev:cut(l,36,41).replace(/^0+/,""),seed:cut(l,42,50),res:[]};items.push(it);res=null}
+    else if(t==="E1"){rl=null;it={hid:cut(l,3,8),dist:+cut(l,15,21),st:l[21],ev:cut(l,38,42).replace(/^0+/,""),seed:cut(l,42,50),res:[]};items.push(it);res=null}
     else if(t==="E2"&&it){res={round:l[2],time:cut(l,3,11),crs:l[11],code:l[12],place:cut(l,29,33),date:md(cut(l,87,95)),G:[]};it.res.push(res)}
     else if(t==="G1"&&res){for(const m of l.slice(2).matchAll(/([A-Z])\s*(\d+)\s+(\d+:\d+\.\d+|\d+\.\d+)/g))res.G.push([+m[2],m[3]])}
   }
@@ -3368,6 +3380,123 @@ function hy3Rows(text){
           return{["FIRSTNAMEEN"+k]:q.first,["LASTNAMEEN"+k]:q.last,["BIRTHDATE"+k]:q.birth,["LICENSE"+k]:q.id,["NATION"+k]:club.CLUBNATION,["GENDER"+k]:q.sex,["XSID"+k]:xs.get(g.hid)}}))})}}
   return{rows,meet,teams:[...codes],unmatched:MM.unmatched,matchedId:MM.n.id,matchedName:MM.n.name,matchedCut:MM.n.cut,matchedLink:MM.n.link,madeUpIds,shortIds,relays,relayRowsN};
 }
+/* ---- v241 (2 Dec 2026): heat sheets. The final entries file of a coming meet (Hy-Tek .hy3 entries or a Splash Lenex start list),
+   so parents see their child's events, heat, lane and seed in the parent app. Only swimmers already in the app are kept, and
+   only what a printed heat sheet shows (no birth dates, no IDs). Saved in "heats"; published while the meet isn't over. ---- */
+const HS={list:null,cur:null,busy:false};
+const hsAg=(a,b)=>{a=+a||0;b=+b||0;if(a<0)a=0;if(b<0||b>=99)b=0;if(!a&&!b)return"Open";if(!b)return a+" & over";if(!a)return b+" & under";return a===b?String(a):a+"–"+b};
+const hsSex=g=>/^[MB]$/i.test(g||"")?"M":/^[FGW]$/i.test(g||"")?"F":"X";
+/* matching: citizen ID / English name + birth date (as for results), then Thai name + birth year when the file has Thai names */
+function hsMatcher(){const MM=nameMatcher(),tk=n=>fold(n).replace(/[^\u0e00-\u0e7f]/g,"");const byTh=new Map();
+  state.swimmers.forEach(o=>{const k=tk(o.nameTh);if(k)(byTh.get(k)||byTh.set(k,[]).get(k)).push(o)});
+  return(p)=>{let id=MM.match({first:p.first||"",last:p.last||""},p.birth||"",p.sex||"",p.cid||"",false);
+    if(!id&&p.th){const c=(byTh.get(tk(p.th))||[]).filter(o=>(!p.sex||!o.gender||o.gender===p.sex)&&(!p.birth||!o.birthYear||+o.birthYear===+p.birth.slice(0,4)));if(c.length===1)id=c[0].id}
+    return id}}
+/* both readers give: meet {name,start,end,course}, events Map no -> {g,dist,st,ag,relay,date,time}, seats [{ev,key,seed,h,ln,team,legs:[person]|person}], people */
+function hsHy3(text){
+  const L=text.split(/\r?\n/),cut=(l,a,b)=>(l.slice(a,b)||"").trim(),md=v=>{const m=String(v||"").match(/^(\d\d)(\d\d)(\d{4})$/);return m?`${m[3]}-${m[1]}-${m[2]}`:""};
+  const CRS={L:"LCM",S:"SCM",Y:"SCY"},STK={A:1,B:2,C:3,D:4,E:5};
+  let meet={name:"",start:"",end:"",course:""},team={code:"",name:""},it=null;const people=new Map(),items=[];
+  for(const l of L){const t=l.slice(0,2);
+    if(t==="B1"){const m=l.slice(47).match(/(\d{8})(\d{8})/);meet={...meet,name:cut(l,2,47),start:m?md(m[1]):"",end:m?md(m[2]):""}}
+    else if(t==="C1")team={code:cut(l,2,7),name:cut(l,7,37)};
+    else if(t==="D1"){const raw=cut(l,69,83).replace(/\s/g,"");people.set(cut(l,3,8),{team:{...team},sex:hsSex(l[2]),last:cut(l,8,28),first:cut(l,28,48),cid:/^[1-8]\d{12}$/.test(raw)?raw:"",birth:md(cut(l,88,96))})}
+    else if(t==="E1"){it={relay:false,hid:cut(l,3,8),g:hsSex(l[14]),dist:+cut(l,15,21),st:STK[l[21]]||0,a:cut(l,22,25),b:cut(l,25,28),ev:cut(l,38,42).replace(/^0+/,""),seed:parseTime(cut(l,42,50))||0,crs:CRS[l[50]]||"",seats:[]};items.push(it)}
+    else if(t==="F1"){it={relay:true,team:{...team},rl:cut(l,7,8),g:hsSex(l[13]),dist:+cut(l,15,21),st:STK[l[21]]||0,a:cut(l,22,25),b:cut(l,25,28),ev:cut(l,38,42).replace(/^0+/,""),seed:parseTime(cut(l,42,50))||0,crs:CRS[l[50]]||"",seats:[],legs:[]};items.push(it)}
+    else if((t==="E2"||t==="F2")&&it){const h=+cut(l,20,23),ln=+cut(l,23,26);if(h>0&&ln>0)it.seats.push({rd:l[2],h,ln})}
+    else if(t==="F3"&&it&&it.relay){for(let k=0;k<8;k++){const g=l.slice(2+13*k,15+13*k);if(g.length<13||!g.trim())break;it.legs.push({hid:g.slice(1,6).trim(),leg:+g[12]||0})}}}
+  const events=new Map(),seats=[];
+  for(const x of items){if(!x.ev||!x.dist||/coach/i.test((x.team||people.get(x.hid)?.team||{}).name||""))continue;
+    const s=x.seats.find(q=>q.rd==="P")||x.seats[0];
+    if(!events.has(x.ev))events.set(x.ev,{g:x.g,dist:x.relay?x.dist:x.dist,st:x.st,ag:hsAg(x.a,x.b),relay:x.relay,date:"",time:""});
+    if(!meet.course&&x.crs)meet.course=x.crs;
+    if(x.relay){const legs=x.legs.slice().sort((a,b)=>a.leg-b.leg).map(g=>({...(people.get(g.hid)||{}),leg:g.leg})).filter(p=>p.last||p.first);
+      seats.push({ev:x.ev,seed:x.seed,h:s?s.h:0,ln:s?s.ln:0,team:(x.team.name||x.team.code)+(x.rl?" "+x.rl:""),legs})}
+    else{const p=people.get(x.hid);if(!p)continue;seats.push({ev:x.ev,seed:x.seed,h:s?s.h:0,ln:s?s.ln:0,team:p.team.name||p.team.code,p})}}
+  return{meet,events,seats,src:"Hy-Tek",times:false,ses:{}}}
+function hsLenex(xml){
+  const doc=new DOMParser().parseFromString(xml,"application/xml");if(doc.querySelector("parsererror"))throw new Error("bad xml");
+  const M=doc.querySelector("MEET");if(!M)throw new Error("no meet");const A=(el,k)=>el?el.getAttribute(k)||"":"";
+  const STK={FREE:1,BACK:2,BREAST:3,FLY:4,MEDLEY:5,IMRELAY:5},hm=v=>(String(v||"").match(/^\d\d:\d\d/)||[""])[0];
+  const events=new Map(),byId=new Map(),heat=new Map(),agName=new Map(),ses={},dates=[];
+  M.querySelectorAll("SESSION").forEach(se=>{const d=A(se,"date");if(d){dates.push(d);if(!ses[d])ses[d]=[hm(A(se,"daytime")),hm(A(se,"warmupfrom"))]}
+    se.querySelectorAll("EVENT").forEach(e=>{const ss=e.querySelector("SWIMSTYLE"),ags=[...e.querySelectorAll("AGEGROUP")];
+      ags.forEach(a=>agName.set(A(a,"agegroupid"),hsAg(A(a,"agemin"),A(a,"agemax"))));
+      const o={g:hsSex(A(e,"gender")),dist:+A(ss,"distance")*(+A(ss,"relaycount")||1),st:STK[A(ss,"stroke")]||0,ag:ags.length===1?agName.get(A(ags[0],"agegroupid")):ags.length?"":"Open",relay:(+A(ss,"relaycount")||1)>1,date:d,time:hm(A(e,"daytime")),no:A(e,"number")};
+      byId.set(A(e,"eventid"),o);e.querySelectorAll("HEAT").forEach(h=>heat.set(A(h,"heatid"),{n:+A(h,"number"),t:hm(A(h,"daytime")),ag:A(h,"agegroupid")}))})});
+  const who=a=>{const th=/[\u0e00-\u0e7f]/.test(A(a,"firstname")+A(a,"lastname"));const lic=A(a,"license").replace(/\s/g,"");
+    return{first:th?A(a,"firstname.en"):A(a,"firstname"),last:th?A(a,"lastname.en"):A(a,"lastname"),th:th?(A(a,"firstname")+" "+A(a,"lastname")).trim():"",birth:A(a,"birthdate"),sex:hsSex(A(a,"gender")),cid:/^[1-8]\d{12}$/.test(lic)?lic:""}};
+  const seats=[],ath=new Map();doc.querySelectorAll("ATHLETE").forEach(a=>ath.set(A(a,"athleteid"),a));
+  const seat=(en,team,extra)=>{const e=byId.get(A(en,"eventid"));if(!e||!e.no)return;const h=heat.get(A(en,"heatid"));
+    if(!events.has(e.no))events.set(e.no,{g:e.g,dist:e.dist,st:e.st,ag:e.ag,relay:e.relay,date:e.date,time:e.time});
+    const ev=events.get(e.no);if(!ev.ag&&A(en,"agegroupid"))ev.ag=agName.get(A(en,"agegroupid"))||"";
+    seats.push({ev:e.no,seed:parseTime(A(en,"entrytime"))||0,h:h?h.n:0,ln:+A(en,"lane")||0,time:(h&&h.t)||e.time||"",team,...extra})};
+  for(const c of doc.querySelectorAll("CLUBS > CLUB")){const team=A(c,"name")||A(c,"code");
+    c.querySelectorAll("ATHLETES > ATHLETE").forEach(a=>{const p=who(a);a.querySelectorAll("ENTRIES > ENTRY").forEach(en=>seat(en,team,{p}))});
+    c.querySelectorAll("RELAYS > RELAY").forEach(r=>r.querySelectorAll("ENTRIES > ENTRY").forEach(en=>{
+      const legs=[...en.querySelectorAll("RELAYPOSITION")].map(x=>{const a=ath.get(A(x,"athleteid"));return a?{...who(a),leg:+A(x,"number")||0}:null}).filter(Boolean).sort((a,b)=>a.leg-b.leg);
+      seat(en,team+(A(r,"number")&&A(r,"number")!=="1"?" "+"ABCDEFGH"[(+A(r,"number")||1)-1]:""),{legs})}))}
+  dates.sort();return{meet:{name:A(M,"name"),start:dates[0]||"",end:dates[dates.length-1]||"",course:A(M,"course")||""},events,seats,src:"Splash",times:seats.some(s=>s.time),ses}}
+/* seed rank (fastest entry time = 1; no time = last), heats per event, then only the swimmers in the app */
+function hsBuild(F){const match=hsMatcher(),cache=new Map(),pid=p=>{const k=[p.first,p.last,p.th,p.birth,p.sex,p.cid].join("|");if(!cache.has(k))cache.set(k,match(p));return cache.get(k)};
+  const byEv=new Map();F.seats.forEach(s=>(byEv.get(s.ev)||byEv.set(s.ev,[]).get(s.ev)).push(s));
+  const ev={},sw={},miss=new Map();let kept=0,people=new Set(),inApp=new Set();
+  byEv.forEach((L,no)=>{const E=F.events.get(no)||{};const timed=L.filter(s=>s.seed>0).sort((a,b)=>a.seed-b.seed);L.forEach(s=>s.rank=s.seed>0?timed.indexOf(s)+1:0);
+    const nH=Math.max(0,...L.map(s=>s.h));ev[no]=[E.g||"X",E.dist||0,E.st||0,E.ag||"",nH,L.length,E.date||"",E.relay?1:0];
+    for(const s of L){const list=s.legs?s.legs.map(p=>({p,leg:p.leg})):[{p:s.p,leg:0}];
+      for(const {p,leg} of list){if(!p)continue;const nm=p.th||`${p.first} ${p.last}`.trim();people.add(nm+"|"+(p.birth||""));const id=pid(p);
+        if(!id){if(!miss.has(nm))miss.set(nm,s.team);continue}inApp.add(id);kept++;
+        (sw[id]||(sw[id]=[])).push([no,s.seed>0?h100(s.seed):0,s.h,s.ln,s.rank,s.time||"",leg,s.legs?s.team:""])}}});
+  return{ev,sw,kept,people:people.size,inApp:inApp.size,miss}}
+async function hsRead(file){const pv=$("#hsPrev"),m=$("#hsMsg");m.textContent="";m.className="msg";$("#hsName").textContent=file.name;HS.cur=null;
+  pv.innerHTML=`<div class="hint">Reading ${esc(file.name)}…</div>`;
+  try{let F;
+    if(/\.(lef|lxf)$/i.test(file.name))F=hsLenex(await readLenexText(file));
+    else{const txt=await readZipText(file,/\.hy3$/i,/\.zip$/i);if(!/^A1/.test(txt))throw new Error("not hy3");F=hsHy3(txt)}
+    if(!F.seats.length){pv.innerHTML=`<div class="msg err">No entries found in this file.</div>`;return}
+    if(!F.seats.some(s=>s.h>0)){pv.innerHTML=`<div class="msg err">This file has the entries but no heats and lanes yet. Export it again after seeding the meet.</div>`;return}
+    HS.cur={F,B:hsBuild(F),name:F.meet.name,start:F.meet.start,end:F.meet.end||F.meet.start,course:F.meet.course||"LCM"};hsPreview()}
+  catch(err){console.error(err);pv.innerHTML=`<div class="msg err">Couldn't read this file. Use the Hy-Tek entries file (.hy3 or its .zip) or the Splash start list (.lef / .lxf).</div>`}}
+/* Hy-Tek files have no day per event: the staff member types the last event of each day (an even split is suggested) */
+function hsDays(){const C=HS.cur;if(!C)return[];const n=Math.max(1,dayDiff(C.start,C.end)+1);return Array.from({length:Math.min(n,10)},(_,i)=>addDays(C.start,i))}
+function hsPreview(){const C=HS.cur,pv=$("#hsPrev");if(!C)return;const{F,B}=C,nos=Object.keys(B.ev).map(x=>parseInt(x,10)).filter(x=>x>0).sort((a,b)=>a-b),days=hsDays(),needDays=!Object.values(B.ev).some(e=>e[6]);
+  if(needDays&&!C.split){C.split=days.map((d,i)=>nos[Math.max(0,Math.round(nos.length*(i+1)/days.length)-1)]||0)}
+  const miss=[...B.miss.keys()];
+  pv.innerHTML=`<div class="panel" style="padding:12px 14px;border-color:var(--accent)">
+    <div><b>${esc(C.name||"(no meet name)")}</b> · ${esc(fperiod(C.start,C.end!==C.start?C.end:""))} · ${C.course==="SCM"?"25 m":"50 m"} pool · ${esc(F.src)}${F.times?" · with heat start times":" · no heat start times"}</div>
+    <div class="hint" style="margin-top:4px">${nos.length} events · ${F.seats.length.toLocaleString()} entries · ${B.people.toLocaleString()} swimmers in the file. <b>${B.inApp.toLocaleString()} swimmer${B.inApp===1?" is":"s are"} in the app</b>: ${B.kept.toLocaleString()} swims (relays included) are kept.</div>
+    ${miss.length?`<details style="margin-top:6px"><summary class="hint">${miss.length.toLocaleString()} swimmer${miss.length>1?"s are":" is"} not in the app (often foreign or new swimmers): no heat sheet for them</summary><div class="hint" style="max-height:160px;overflow:auto;margin-top:4px">${esc(miss.slice(0,300).map(n=>n+" ("+B.miss.get(n)+")").join(" · "))}${miss.length>300?" …":""}</div></details>`:""}
+    <div class="field" style="margin-top:10px"><label class="lbl" for="hsMeetName">Meet name</label><input type="text" id="hsMeetName" value="${esc(C.name)}"></div>
+    <div class="field"><span class="lbl">Meet period</span><div class="period"><input type="date" id="hsS" value="${esc(C.start)}"><span>to</span><input type="date" id="hsE" value="${esc(C.end)}"></div></div>
+    ${needDays?`<div style="margin-top:8px"><b>Which events are on which day?</b> <span class="hint">The Hy-Tek file doesn't say. Type the last event number of each day (events ${nos[0]||1}–${nos[nos.length-1]||1}).</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">${days.map((d,i)=>`<label class="field" style="margin:0;max-width:150px"><span class="lbl">${esc(fdate(d))}</span>${i===days.length-1?`<input type="text" value="to the end" disabled>`:`<input type="number" min="1" data-hsday="${i}" value="${C.split[i]||""}">`}</label>`).join("")}</div></div>`:""}
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="primary" type="button" id="hsSave"${B.kept?"":" disabled"}>Save heat sheet</button><button class="ghost" type="button" id="hsCancel">Cancel</button><span class="hint">Then press <b>Publish public data</b> so parents see it.</span></div></div>`}
+async function hsLoad(force){if(HS.list&&!force)return HS.list;if(!db)return HS.list=[];const sn=await db.collection("heats").get();HS.list=sn.docs.map(d=>({id:d.id,...d.data()}));return HS.list}
+async function hsRenderList(){const box=$("#hsList");if(!box)return;let L;try{L=await hsLoad()}catch(e){box.innerHTML=`<p class="hint">Couldn't load the saved heat sheets.</p>`;return}
+  const t=today();$("#hsCount").textContent=L.length?`(${L.length})`:"";
+  box.innerHTML=L.length?`<table class="rank"><thead><tr><th>Saved heat sheets</th><th>Dates</th><th class="num">Swimmers</th><th>Updated</th><th></th></tr></thead><tbody>${L.slice().sort((a,b)=>String(b.s).localeCompare(String(a.s))).map(h=>`<tr><td><b>${esc(h.n)}</b> <span class="hint">${esc(h.src||"")}</span>${(h.e||h.s)<t?` <span class="hint" style="color:var(--bad)">· meet over, not published</span>`:""}</td><td>${esc(fperiod(h.s,h.e!==h.s?h.e:""))}</td><td class="num">${Object.keys(h.sw||{}).length}</td><td class="hint">${esc(fdate(String(h.up||"").slice(0,10)))}</td><td class="num"><button class="ghost" type="button" data-hsdel="${esc(h.id)}">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="hint">No heat sheets saved yet.</p>`}
+$("#hsFile").onchange=e=>{const f=e.target.files[0];if(f)hsRead(f);e.target.value=""};
+$("#hsDet").addEventListener("toggle",()=>{if($("#hsDet").open)hsRenderList()});
+$("#hsPanel").addEventListener("input",e=>{const C=HS.cur;if(!C)return;const t=e.target;
+  if(t.dataset.hsday!=null)C.split[+t.dataset.hsday]=parseInt(t.value,10)||0;else if(t.id==="hsMeetName")C.name=norm(t.value);else if(t.id==="hsS")C.start=t.value;else if(t.id==="hsE")C.end=t.value});
+$("#hsPanel").addEventListener("change",e=>{if((e.target.id==="hsS"||e.target.id==="hsE")&&HS.cur){if(HS.cur.end<HS.cur.start)HS.cur.end=HS.cur.start;HS.cur.split=null;hsPreview()}});
+$("#hsPanel").addEventListener("click",async e=>{const m=$("#hsMsg");
+  if(e.target.id==="hsCancel"){HS.cur=null;$("#hsPrev").innerHTML="";$("#hsName").textContent="Hy-Tek .hy3 / .zip · Splash .lef / .lxf";return}
+  const del=e.target.closest("[data-hsdel]");if(del){if(!canEdit())return;const id=del.dataset.hsdel;del.disabled=true;
+    try{await db.collection("heats").doc(id).delete();HS.list=(HS.list||[]).filter(h=>h.id!==id);msg(m,"Heat sheet deleted. Publish public data to take it off the parent app.",true)}catch(err){msg(m,permErr(err),false)}hsRenderList();return}
+  if(e.target.id!=="hsSave"||!HS.cur||!canEdit())return;const C=HS.cur;
+  if(!C.name||!/^\d{4}-\d\d-\d\d$/.test(C.start||"")){msg(m,"Fill in the meet name and start date.",false);return}
+  if((C.end||C.start)<C.start){msg(m,"The end date is before the start date.",false);return}
+  const days=hsDays(),ev=JSON.parse(JSON.stringify(C.B.ev));
+  if(C.split){const lim=C.split.slice(0,days.length-1);for(let i=1;i<lim.length;i++)if(lim[i]&&lim[i-1]&&lim[i]<lim[i-1]){msg(m,"The last event of each day must be higher than the day before.",false);return}
+    for(const no in ev){const n=parseInt(no,10)||0;let d=days.length-1;for(let i=0;i<lim.length;i++)if(lim[i]&&n<=lim[i]){d=i;break}ev[no][6]=days[d]}}
+  const id="hs_"+hashId(fold(C.name)+"|"+C.start);
+  const doc={n:C.name,s:C.start,e:C.end||C.start,c:CCODE[C.course]||1,src:C.F.src,up:new Date().toISOString(),ses:C.F.ses||{},ev,sw:C.B.sw};
+  e.target.disabled=true;m.className="msg";m.textContent="Saving…";
+  try{const old=(await hsLoad()).filter(h=>h.id!==id&&fold(h.n)===fold(C.name)&&h.s===C.start);await Promise.all(old.map(h=>db.collection("heats").doc(h.id).delete()));
+    await db.collection("heats").doc(id).set(doc);HS.list=(HS.list||[]).filter(h=>h.id!==id&&!old.includes(h)).concat({id,...doc});
+    HS.cur=null;$("#hsPrev").innerHTML="";msg(m,`Saved: ${C.name}, ${Object.keys(doc.sw).length} swimmer${Object.keys(doc.sw).length===1?"":"s"}. Now press Publish public data and upload public.json, so parents see it.`,true);hsRenderList()}
+  catch(err){e.target.disabled=false;msg(m,permErr(err),false)}});
 let importNote="";
 let lastFile=null,autoFill=null,readGen=0;
 let idReport=[],idRepName="";
@@ -3388,6 +3517,7 @@ async function downloadIdReport(rows,file,m){
   const blob=new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
   try{await saveFile(file,blob);msg(m,"Saved.",true)}catch(err){const c=err&&err.code;msg(m,c==="declined"?"Download cancelled.":"Couldn't save the file. Try again.",c==="declined")}
 }
+let knownAuto=new Set(),knownIn=new Set(),simsBy=new Map();   /* v240: new swimmers unticked by "Only swimmers already in the app", and the ones ticked back by hand */
 let skipNow=new Set(),skipSw=new Set(),swTags=new Map(),tOpen=new Set(),curTeams=new Map(),tBoxOpen=false,useFileNames=false;   // teams unticked in the preview: left out of this upload only
 async function readFile(file,quiet){
   lastFile=file;const gen=++readGen;
@@ -3446,6 +3576,8 @@ async function readFile(file,quiet){
       else if(!wasAuto)["iMeet","iDate","iEnd"].forEach(id=>$("#"+id).classList.remove("autofill"));
     }
     const meetForm=norm($("#iMeet").value),dateForm=$("#iDate").value,endForm=$("#iEnd").value,defCourse=$("#iCourse").value,teamType=$("#iTeam").value||"C",thaiOnly=$("#iThaiOnly").checked,countLead=$("#iLead").checked,knownOnly=$("#iKnownOnly").checked;
+    /* v238: club-name merges (Admin → Club names) are for clubs only; a province, school, region or country keeps its own name */
+    const teamCanon=n=>teamType==="C"?canonClub(n):n;
     if(dateForm&&endForm&&endForm<dateForm){pv.innerHTML=`<div class="msg err">The end date is before the start date. Fix the meet period, then choose the file again.</div>`;return}
     const salt=db?await getSalt():"local";const linkedIds=new Set();
     const aliases=db?await loadAliases():new Map();
@@ -3470,13 +3602,13 @@ async function readFile(file,quiet){
       if(thaiOnly){const isRelayRow=(parseInt(g.RELAYCOUNT,10)||0)>1||norm(g.FIRSTNAME1||g.LASTNAME1);const nat=isRelayRow?(norm(g.NATION1)||norm(g.CLUBNATION)||norm(g.NATION)):(norm(g.NATION)||norm(g.CLUBNATION));
         if(!isThai({nation:nat})){skipped.push([line,`Not a Thai swimmer (${nat})`]);continue}}
       let swKey="";
-      {const tn=canonClub(norm(g.CLUBNAME));const th=norm(norm(g.FIRSTNAME||g.FIRSTNAME1)+" "+norm(g.LASTNAME||g.LASTNAME1)),en=norm(norm(g.FIRSTNAMEEN||g.FIRSTNAMEEN1)+" "+norm(g.LASTNAMEEN||g.LASTNAMEEN1));
+      {const tn=teamCanon(norm(g.CLUBNAME));const th=norm(norm(g.FIRSTNAME||g.FIRSTNAME1)+" "+norm(g.LASTNAME||g.LASTNAME1)),en=norm(norm(g.FIRSTNAMEEN||g.FIRSTNAMEEN1)+" "+norm(g.LASTNAMEEN||g.LASTNAMEEN1));
         const k=fold(th+"|"+en);swKey=tn+"\u0001"+k;
         if(!excludedTeams.has(tn)){const ft=fileTeams.get(tn)||fileTeams.set(tn,{n:0,sw:new Map(),code:norm(g.CLUBCODE)}).get(tn);ft.n++;
           const w=ft.sw.get(k)||ft.sw.set(k,{th,en,by:String(parseDate(g.BIRTHDATE||g.BIRTHDATE1)||"").slice(0,4),n:0,key:swKey}).get(k);w.n++}
         if(skipNow.has(tn)){skipped.push([line,`Team “${tn}” not selected for this upload`]);continue}
         if(skipSw.has(swKey)){skipped.push([line,`${th||en} not selected for this upload`]);continue}}
-      if(excludedTeams.has(canonClub(norm(g.CLUBNAME)))){skipped.push([line,`Team “${canonClub(norm(g.CLUBNAME))}” is set to be skipped`]);continue}
+      if(excludedTeams.has(teamCanon(norm(g.CLUBNAME)))){skipped.push([line,`Team “${teamCanon(norm(g.CLUBNAME))}” is set to be skipped`]);continue}
       if(relayCount>1||/x/i.test(String(g.DISTANCE))||/relay|ผลัด/i.test(String(g.STROKE))||norm(g.FIRSTNAME1||g.LASTNAME1)){relayRows.push({g,line,relayCount,swKey});continue}
       const nameTh=norm(norm(g.FIRSTNAME)+" "+norm(g.LASTNAME)),nameEn=norm(norm(g.FIRSTNAMEEN)+" "+norm(g.LASTNAMEEN));
       if(!nameTh&&!nameEn){skipped.push([line,"No swimmer name"]);continue}
@@ -3489,6 +3621,7 @@ async function readFile(file,quiet){
       const idn=normId(g.CITIZENID)||normId(g.PASSPORT||g.PASSPORTNO)||licId(g.LICENSE)||licId(g.REGISTRATIONID);
       const cid=idn?idn.id:"";
       let sid=norm(g.XSID)||null;
+      {const mk=linkKey(nameEn||nameTh,birthDate);if(!sid&&manualLink.has(mk)&&swimmerById(manualLink.get(mk)))sid=manualLink.get(mk)}
       /* v235: no ID and no birth date in the file (e.g. a games file with Thai names only): link to the one swimmer in the app with
          the same name and gender. Two or more with that name: nothing is linked, the preview asks as before. */
       if(!sid&&!idn&&!birthDate&&!state.demo){const want=[nameEn,nameTh].filter(Boolean).map(x=>fold(norm(x))),g0=mapGender(g.GENDER);
@@ -3503,12 +3636,12 @@ async function readFile(file,quiet){
       const splits=splitsAt(g,distance,time);
       const round=norm(g.ROUND).toUpperCase();
       const rid="r"+(await sha(`${sid}|${M.m}|${M.st}|${stroke}|${distance}|${course}|${round}`)).slice(0,10);
-      const rec={team:canonClub(norm(g.CLUBNAME)),teamCode:norm(g.CLUBCODE),teamType,eventNo:parseInt(g.EVENTNUMBER,10)||null,stroke,distance,course,date,meet:M.m,meetStart:M.st,meetEnd:M.en,round,place:parseInt(g.PLACE,10)>0?parseInt(g.PLACE,10):null,status:time?(status&&status!=="OK"?status:(parseInt(g.PLACE,10)<0?"EXH":"")):(status&&status!=="OK"?status:"No time"),time:time||null,entry:parseTime(g.ENTRYTIME),reaction:parseFloat(String(g.REACTIONTIME).replace(",","."))||null,splits};
+      const rec={team:teamCanon(norm(g.CLUBNAME)),teamCode:norm(g.CLUBCODE),teamType,eventNo:parseInt(g.EVENTNUMBER,10)||null,stroke,distance,course,date,meet:M.m,meetStart:M.st,meetEnd:M.en,round,place:parseInt(g.PLACE,10)>0?parseInt(g.PLACE,10):null,status:time?(status&&status!=="OK"?status:(parseInt(g.PLACE,10)<0?"EXH":"")):(status&&status!=="OK"?status:"No time"),time:time||null,entry:parseTime(g.ENTRYTIME),reaction:parseFloat(String(g.REACTIONTIME).replace(",","."))||null,splits};
       useId(cid,nameTh,nameEn,birthDate,rec.team,evLbl(rec.eventNo,distance,stroke,round));keySid.set(swKey,sid);
       const nm=fold(nameEn||nameTh);
-      if(sw.has(sid)){const e=sw.get(sid);if(e.relayOnly){e.profile={nameEn,nameTh,prefix:norm(g.NAMEPREFIX),birthYear,gender:mapGender(g.GENDER),club:canonClub(norm(g.CLUBNAME)),clubCode:norm(g.CLUBCODE),nation:norm(g.NATION)||norm(g.CLUBNATION),clubNation:norm(g.CLUBNATION)};e.relayOnly=false}
+      if(sw.has(sid)){const e=sw.get(sid);if(e.relayOnly){e.profile={nameEn,nameTh,prefix:norm(g.NAMEPREFIX),birthYear,gender:mapGender(g.GENDER),club:teamCanon(norm(g.CLUBNAME)),clubCode:norm(g.CLUBCODE),nation:norm(g.NATION)||norm(g.CLUBNATION),clubNation:norm(g.CLUBNATION)};e.relayOnly=false}
         else if(!e.names.has(nm)){e.names.add(nm);if(cid)conflicts.push(`Row ${line}: ID number also used for “${[...e.names][0]}” in this file, here it is “${nameEn||nameTh}”`)}}
-      addSw(sid,cid,birthDate,{nameEn,nameTh,prefix:norm(g.NAMEPREFIX),birthYear,gender:mapGender(g.GENDER),club:canonClub(norm(g.CLUBNAME)),clubCode:norm(g.CLUBCODE),nation:norm(g.NATION)||norm(g.CLUBNATION),clubNation:norm(g.CLUBNATION)},false);
+      addSw(sid,cid,birthDate,{nameEn,nameTh,prefix:norm(g.NAMEPREFIX),birthYear,gender:mapGender(g.GENDER),club:teamCanon(norm(g.CLUBNAME)),clubCode:norm(g.CLUBCODE),nation:norm(g.NATION)||norm(g.CLUBNATION),clubNation:norm(g.CLUBNATION)},false);
       sw.get(sid).results[rid]=rec;recs.push({sid,rid,rec});
     }
     if(meetMissing){pv.innerHTML=`<div class="msg err">Enter the meet name and start date above, then choose the file again.</div>`;return}
@@ -3534,7 +3667,8 @@ async function readFile(file,quiet){
       const nameEn=fEn||(thai(full)?"":full),nameTh=thai(full)?full:"";
       const idn=normId(g.CITIZENID1)||licId(g.LICENSE1);
       let sid=null,cid=idn?idn.id:"";
-      if(norm(g.XSID1))sid=norm(g.XSID1);else if(idn){sid=await sidOf(idn.key);
+      {const mk=linkKey(nameEn||nameTh,birthDate);if(manualLink.has(mk)&&swimmerById(manualLink.get(mk)))sid=manualLink.get(mk)}
+      if(sid);else if(norm(g.XSID1))sid=norm(g.XSID1);else if(idn){sid=await sidOf(idn.key);
         if(/^\d{13}$/.test(idn.id)&&!state.demo&&!swimmerById(sid)&&!sw.has(sid)){const tw=noIdTwin(norm(norm(g.FIRSTNAMEEN1)+" "+norm(g.LASTNAMEEN1)),birthDate,mapGender(g.GENDER1||g.GENDER));if(tw){sid=tw;linkedIds.add(tw)}}}
       if(!sid){const hit=[nameEn,nameTh,full].map(x=>x&&fileByName.get(nmKey(x,birthDate))).find(Boolean);if(hit){sid=hit.sid;cid=cid||hit.cid}}
       if(!sid&&!state.demo){const want=[nameEn,nameTh,full].filter(Boolean).map(fold);const ex=state.swimmers.filter(o=>want.some(w=>w===fold(o.nameEn)||w===fold(o.nameTh))&&(!birthYear||!o.birthYear||+o.birthYear===birthYear));if(ex.length===1)sid=ex[0].id}
@@ -3543,8 +3677,8 @@ async function readFile(file,quiet){
       const splits=splitsAt(g,leg,time);
       const rid="r"+(await sha(`${sid}|${M.m}|${M.st}|${relayStroke}|${leg}|${course}|${round}|LEADOFF`)).slice(0,10);
       const rt=parseFloat(String(g.RT1||g.REACTIONTIME||"").replace(",","."));
-      const rec={team:canonClub(norm(g.CLUBNAME)),teamCode:norm(g.CLUBCODE),teamType,stroke:relayStroke==="IM"?"Backstroke":relayStroke,distance:leg,course,date,meet:M.m,meetStart:M.st,meetEnd:M.en,round,place:null,status:"",time,entry:null,reaction:rt>0&&rt<2?rt:null,splits,relay:label,relayTeam:canonClub(norm(g.CLUBNAME))};
-      addSw(sid,cid,birthDate,{nameEn,nameTh,prefix:"",birthYear,gender:mapGender(g.GENDER1||g.GENDER),club:canonClub(norm(g.CLUBNAME)),clubCode:norm(g.CLUBCODE),nation:norm(g.NATION1||g.CLUBNATION||g.NATION)},true);
+      const rec={team:teamCanon(norm(g.CLUBNAME)),teamCode:norm(g.CLUBCODE),teamType,stroke:relayStroke==="IM"?"Backstroke":relayStroke,distance:leg,course,date,meet:M.m,meetStart:M.st,meetEnd:M.en,round,place:null,status:"",time,entry:null,reaction:rt>0&&rt<2?rt:null,splits,relay:label,relayTeam:teamCanon(norm(g.CLUBNAME))};
+      addSw(sid,cid,birthDate,{nameEn,nameTh,prefix:"",birthYear,gender:mapGender(g.GENDER1||g.GENDER),club:teamCanon(norm(g.CLUBNAME)),clubCode:norm(g.CLUBCODE),nation:norm(g.NATION1||g.CLUBNATION||g.NATION)},true);
       useId(cid,nameTh,nameEn,birthDate,rec.team,evLbl(parseInt(g.EVENTNUMBER,10),leg,rec.stroke,round,true));keySid.set(swKey,sid);
       sw.get(sid).results[rid]=rec;recs.push({sid,rid,rec});leadOffs++;
     }
@@ -3558,7 +3692,7 @@ async function readFile(file,quiet){
       const status=norm(g.STATUS).toUpperCase(),time=parseTime(g.SWIMTIME);
       if((status&&status!=="OK")||!time)continue;   /* DSQ / DNS / no time: no line */
       const M=meetOf(g);if(!M.m||!M.st)continue;
-      const course=mapCourse(g.COURSE,defCourse),date=dayOf(g,M.st,M.en),round=norm(g.ROUND).toUpperCase(),tn=canonClub(norm(g.CLUBNAME));
+      const course=mapCourse(g.COURSE,defCourse),date=dayOf(g,M.st,M.en),round=norm(g.ROUND).toUpperCase(),tn=teamCanon(norm(g.CLUBNAME));
       for(let k=1;k<=Math.min(n,4);k++){
         const f=norm(g["FIRSTNAME"+k]),l=norm(g["LASTNAME"+k]),full=norm(f+" "+l),fEn=norm(norm(g["FIRSTNAMEEN"+k])+" "+norm(g["LASTNAMEEN"+k]));
         if(!full&&!fEn)continue;
@@ -3567,22 +3701,21 @@ async function readFile(file,quiet){
         if(skipSw.has(tn+"\u0001"+fold(norm(full)+"|"+fEn)))continue;
         const birthDate=parseDate(g["BIRTHDATE"+k]),birthYear=birthDate?+birthDate.slice(0,4):null;
         const idn=normId(g["CITIZENID"+k])||licId(g["LICENSE"+k]);let sid=null,cid=idn?idn.id:"";
-        if(norm(g["XSID"+k]))sid=norm(g["XSID"+k]);else if(idn){sid=await sidOf(idn.key);
+        {const mk=linkKey(nameEn||nameTh,birthDate);if(manualLink.has(mk)&&swimmerById(manualLink.get(mk)))sid=manualLink.get(mk)}
+        if(sid);else if(norm(g["XSID"+k]))sid=norm(g["XSID"+k]);else if(idn){sid=await sidOf(idn.key);
           if(/^\d{13}$/.test(idn.id)&&!state.demo&&!swimmerById(sid)&&!sw.has(sid)){const tw=noIdTwin(nameEn,birthDate,mapGender(g["GENDER"+k]||g.GENDER));if(tw)sid=tw}}
         if(!sid){const hit=[nameEn,nameTh,full].map(x=>x&&fileByName.get(nmKey(x,birthDate))).find(Boolean);if(hit){sid=hit.sid;cid=cid||hit.cid}}
         if(!sid&&!state.demo){const want=[nameEn,nameTh,full].filter(Boolean).map(fold);const ex=state.swimmers.filter(o=>want.some(w=>w===fold(o.nameEn)||w===fold(o.nameTh))&&(!birthYear||!o.birthYear||+o.birthYear===birthYear));if(ex.length===1)sid=ex[0].id}
         if(!sid)sid=await sidOf("n:"+(nameEn||nameTh).toLowerCase()+"|"+(birthDate||""));
+        if(knownOnly&&!state.demo&&!swimmerById(sid)&&!sw.has(sid))continue;
         addSw(sid,cid,birthDate,{nameEn,nameTh,prefix:"",birthYear,gender:mapGender(g["GENDER"+k]||g.GENDER),club:tn,clubCode:norm(g.CLUBCODE),nation:norm(g["NATION"+k]||g.CLUBNATION||g.NATION)},true);
         const lid="l"+(await sha(`${sid}|${M.m}|${M.st}|${relayStroke}|${leg}|${n}|${course}|${round}`)).slice(0,10);
         const rec={team:tn,teamCode:norm(g.CLUBCODE),teamType,stroke:relayStroke,distance:leg,legs:n,leg:k,course,date,meet:M.m,meetStart:M.st,meetEnd:M.en,round,
           place:parseInt(g.PLACE,10)>0?parseInt(g.PLACE,10):null,time,eventNo:parseInt(g.EVENTNUMBER,10)||null,relayNo:norm(g.RELAYNO).slice(0,2)};
         sw.get(sid).relays[lid]=rec;rls.push({sid,lid,rec})}}
     if(teamType!=="C")sw.forEach(d=>{delete d.profile.club;delete d.profile.clubCode;d.fillOnly=true});   // a province/school/country is not the swimmer's club
-    /* "Only swimmers already in the app": drop everyone this file would add as a new swimmer, with their results */
-    let skipNew=0,skipNewRes=0;
-    if(knownOnly&&!state.demo){const ex=new Set(state.swimmers.map(o=>o.id)),drop=new Set([...sw.keys()].filter(id=>!ex.has(id)));skipNew=drop.size;
-      if(drop.size){const n0=recs.length;for(let k=recs.length-1;k>=0;k--)if(drop.has(recs[k].sid))recs.splice(k,1);skipNewRes=n0-recs.length;drop.forEach(id=>sw.delete(id))}
-      if(!recs.length){pv.innerHTML=`<div class="msg err">None of the swimmers in this file are in the app yet (${skipNew} swimmer${skipNew===1?"":"s"}). Untick "Only swimmers already in the app" to add them.</div>`;return}}
+    /* v240 "Only swimmers already in the app" now unticks the new swimmers in the team list (see below); ticking one back adds it */
+    const skipNew=[...knownAuto].filter(k=>skipSw.has(k)).length,skipNewRes=0;
     if(!recs.length){pv.innerHTML=`<div class="msg err">No individual results or relay lead-off times found in this file.${skipped.length?` ${skipped.length} rows were skipped.`:""}</div>`;return}
     const existing=state.demo?new Set():new Set(state.swimmers.map(s=>s.id));
     const known=new Set(state.demo?[]:state.results.map(r=>r.id));
@@ -3628,9 +3761,11 @@ async function readFile(file,quiet){
         if(o){const byId=cid&&(priv.get(sid)||{}).cid===cid;
           if(rr&&rr.app)tags.push(["bad",`ID belongs to ${nmOf(o)} in the app`]);
           else{const nf=t=>fold(t).replace(/\s+/g," ").trim();const diff=(nf(o.nameTh)&&nf(d.profile.nameTh)&&nf(o.nameTh)!==nf(d.profile.nameTh))||(nf(o.nameEn)&&nf(d.profile.nameEn)&&nf(o.nameEn)!==nf(d.profile.nameEn));
-            tags.push([diff?"warn":"ok",byId?(diff?`In the app, ID matches, name differs: ${nmOf(o)}`:"In the app · ID matches"):(diff?`In the app, matched by name: ${nmOf(o)}`:"In the app · matched by name and birth date")])}}
-        else{const x=dupBy.get(sid);if(x){const c=x.cands[0];tags.push(["bad",`New · similar to ${nmOf(c.o)}${c.o.birthYear?" ("+c.o.birthYear+")":""}: ${c.why}`])}else tags.push(["new",cid?"New swimmer":"New swimmer · no ID number"])}
+            tags.push([diff?"warn":"ok",byId?(diff?`In the app, ID matches, name differs: ${nmOf(o)}`:"In the app · ID matches"):(diff?`In the app, matched by name: ${nmOf(o)}`:nameOnly.has(sid)?"In the app · matched by name only (no birth date in the file)":"In the app · matched by name and birth date")])}}
+        else{const x=dupBy.get(sid);if(x){simsBy.set(key,x.cands.map(c=>c.o.id));const c=x.cands[0];tags.push(["bad",`New · similar to ${nmOf(c.o)}${c.o.birthYear?" ("+c.o.birthYear+")":""}: ${c.why}`])}else tags.push(["new",cid?"New swimmer":"New swimmer · no ID number"])}
         swTags.set(key,tags)})}
+    if(knownOnly&&!state.demo){const add=[...keySid].filter(([k,sid])=>!swimmerById(sid)&&!knownIn.has(k)&&!skipSw.has(k)&&!knownAuto.has(k)).map(([k])=>k);
+      if(add.length){add.forEach(k=>{skipSw.add(k);knownAuto.add(k)});pv.innerHTML=`<div class="msg">Unticking ${add.length} new swimmer${add.length===1?"":"s"}…</div>`;setTimeout(()=>readFile(lastFile,true),0);return}}
     const newSw=[...sw.keys()].filter(id=>!existing.has(id)).length,dup=recs.filter(r=>known.has(r.rid)).length,timed=recs.filter(r=>r.rec.time).length;
     const meetKeys=new Set(recs.map(r=>mKey(r.rec)));
     const picked=$("#iPick").value!=="";
@@ -3720,7 +3855,7 @@ async function readFile(file,quiet){
       <div class="stat"><span class="v">${sw.size}</span><span class="lbl">Swimmers</span></div>
       <div class="stat"><span class="v">${newSw}</span><span class="lbl">New swimmers</span></div>
       <div class="stat"><span class="v">${pbs}</span><span class="lbl">New PBs</span></div>
-      ${leadOffs?`<div class="stat"><span class="v">${leadOffs}</span><span class="lbl">Relay lead-offs</span></div>`:""}${skipNew?`<div class="stat"><span class="v">${skipNew}</span><span class="lbl">Not in app · skipped (${skipNewRes} result${skipNewRes===1?"":"s"})</span></div>`:""}${leadOff0?`<div class="stat"><span class="v">${leadOff0}</span><span class="lbl">Relay lead-off${leadOff0===1?"":"s"} not counted</span></div>`:""}${(n=>n?`<div class="stat"><span class="v">${n}</span><span class="lbl">Relay lines (team time · place)</span></div>`:"")(rls.filter(r=>sw.has(r.sid)).length)}
+      ${leadOffs?`<div class="stat"><span class="v">${leadOffs}</span><span class="lbl">Relay lead-offs</span></div>`:""}${skipNew?`<div class="stat"><span class="v">${skipNew}</span><span class="lbl">New swimmers unticked</span></div>`:""}${leadOff0?`<div class="stat"><span class="v">${leadOff0}</span><span class="lbl">Relay lead-off${leadOff0===1?"":"s"} not counted</span></div>`:""}${(n=>n?`<div class="stat"><span class="v">${n}</span><span class="lbl">Relay lines (team time · place)</span></div>`:"")(rls.filter(r=>sw.has(r.sid)).length)}
       ${dup?`<div class="stat"><span class="v">${dup}</span><span class="lbl">Already uploaded</span></div>`:""}
       ${toRemove?`<div class="stat"><span class="v down">${toRemove}</span><span class="lbl">Will be removed</span></div>`:""}</div>
       ${dup&&!reup?`<div class="hint">Results already in the app are updated, not added twice.</div>`:""}
@@ -3749,8 +3884,8 @@ let tPickTimer=null;
 const teamChecks=v=>{let off=0,bad=0;v.sw.forEach(x=>{if(skipSw.has(x.key))off++;else if((swTags.get(x.key)||[]).some(g=>g[0]==="bad"))bad++});return{off,bad}};
 function swListHtml(t){const v=curTeams.get(t);if(!v)return"";const teamOff=skipNow.has(t);
   const ppl=[...v.sw.values()].sort((x,y)=>(x.th||x.en).localeCompare(y.th||y.en,"th"));
-  return`<div class="tsw">${ppl.map(x=>{const tags=swTags.get(x.key)||[],noId=tags.some(g=>g[0]==="new"&&/no ID/.test(g[1])),lk=manualLink.get(linkKey(x.en,x.by));
-    return`<div class="swline"><label class="swrow"><input type="checkbox" data-swpick="${esc(x.key)}" ${skipSw.has(x.key)||teamOff?"":"checked"}><span>${esc(x.th||x.en)}${x.th&&x.en&&x.th!==x.en?` <span class="hint">${esc(x.en)}</span>`:""}${x.by?` <span class="hint">· ${x.by}</span>`:""} <span class="hint">· ${x.n} swim${x.n===1?"":"s"}</span>${tags.map(g=>` <span class="swtag ${g[0]}">${esc(g[1])}</span>`).join("")}</span></label>${noId||lk?`<button type="button" class="lnk swlk" data-swlink="${esc(x.en)}|${esc(x.by||"")}">${lk?"Linked ✓ change":"Link to…"}</button>`:""}</div>`}).join("")}</div>`}
+  return`<div class="tsw">${ppl.map(x=>{const tags=swTags.get(x.key)||[],noId=tags.some(g=>(g[0]==="new"&&/no ID/.test(g[1]))||/name only|similar to/.test(g[1])),lk=manualLink.get(linkKey(x.en||x.th,x.by));
+    return`<div class="swline"><label class="swrow"><input type="checkbox" data-swpick="${esc(x.key)}" ${skipSw.has(x.key)||teamOff?"":"checked"}><span>${esc(x.th||x.en)}${x.th&&x.en&&x.th!==x.en?` <span class="hint">${esc(x.en)}</span>`:""}${x.by?` <span class="hint">· ${x.by}</span>`:""} <span class="hint">· ${x.n} swim${x.n===1?"":"s"}</span>${tags.map(g=>` <span class="swtag ${g[0]}">${esc(g[1])}</span>`).join("")}</span></label>${noId||lk?`<button type="button" class="lnk swlk" data-swlink="${esc(x.en||x.th)}|${esc(x.by||"")}">${lk?"Linked ✓ change":"Link to…"}</button>`:""}</div>`}).join("")}</div>`}
 /* v215: ticking teams and swimmers only changes the boxes; the preview is rebuilt once when "Update preview" is pressed.
    A team box ticks or unticks all its swimmers; a team with some swimmers unticked shows a dash (partly selected). */
 let tDirty=false,ntChoice=new Map(),ntDone=new Set();
@@ -3778,7 +3913,8 @@ function tSync(t){const v=curTeams.get(t);if(!v)return;const box=document.queryS
 function tSetTeam(t,on){const v=curTeams.get(t);if(!v)return;skipNow.delete(t);v.sw.forEach(x=>{on?skipSw.delete(x.key):skipSw.add(x.key)});
   document.querySelectorAll("#preview [data-swpick]").forEach(b=>{if(v.sw.has&&[...v.sw.values()].some(x=>x.key===b.dataset.swpick))b.checked=on});tSync(t)}
 function swPickApply(el){const t=tTeamOf(el.dataset.swpick);if(t!=null&&skipNow.has(t)){skipNow.delete(t);curTeams.get(t).sw.forEach(x=>skipSw.add(x.key))}
-  el.checked?skipSw.delete(el.dataset.swpick):skipSw.add(el.dataset.swpick);if(t!=null)tSync(t);tMark()}
+  el.checked?skipSw.delete(el.dataset.swpick):skipSw.add(el.dataset.swpick);
+  if($("#iKnownOnly").checked&&knownAuto.has(el.dataset.swpick)){el.checked?knownIn.add(el.dataset.swpick):knownIn.delete(el.dataset.swpick)}if(t!=null)tSync(t);tMark()}
 function tPickApply(){tMark()}
 async function tApplyNow(){if(!lastFile)return;const any=[...curTeams].some(([t,v])=>!skipNow.has(t)&&[...v.sw.values()].some(x=>!skipSw.has(x.key)));
   if(!any){msg($("#tPickMsg"),"Tick at least one swimmer to upload.",false);return}
@@ -3813,8 +3949,14 @@ $("#preview").addEventListener("change",e=>{
     e.target.value=o.value;ntChoice.set(t,{same:true,to:o.value});const sel=e.target.parentElement.querySelector("[data-ntsel]");if(sel){const op=sel.querySelector('option[value="pick"]');if(op)op.textContent="Same as "+o.value}tMark();return}
   if(e.target.id==="tSelOnly"){selOnly=e.target.checked;const l=document.querySelector("#preview .tlist");l&&l.classList.toggle("selonly",selOnly);return}
   if(e.target.dataset.swlinksel!=null){const [en,by]=e.target.dataset.swlinksel.split("|"),k=linkKey(en,by);e.target.value?manualLink.set(k,e.target.value):manualLink.delete(k);
-    const b=e.target.closest(".swline").querySelector("[data-swlink]");if(b)b.textContent=e.target.value?"Linked ✓ change":"Link to…";tMark();return}
+    const b=e.target.closest(".swline").querySelector("[data-swlink]");if(b)b.textContent=e.target.value?"Linked ✓ change":"Link to…";
+    /* v240: linking a swimmer that the option unticked ticks it again (it is no longer new) */
+    const cb=e.target.closest(".swline").querySelector("[data-swpick]");if(cb&&e.target.value&&!cb.checked){cb.checked=true;swPickApply(cb)}tMark();return}
   if(e.target.dataset.tpick!=null){tSetTeam(e.target.dataset.tpick,e.target.checked);tMark()}else if(e.target.dataset.swpick!=null&&lastFile)swPickApply(e.target)});
+$("#preview").addEventListener("input",e=>{const q=e.target.closest&&e.target.closest("[data-swlinkq]");if(!q)return;const box=q.closest(".swlkbox"),sel=box.querySelector("[data-swlinksel]"),h=box.querySelector("[data-swlinkh]");
+  const v=fold(norm(q.value)).replace(/\s+/g,"");if(v.length<2)return;const [en,by]=sel.dataset.swlinksel.split("|"),cur=manualLink.get(linkKey(en,by));
+  const hay=o=>fold([o.nameTh,o.nameEn,o.club].join(" ")).replace(/\s+/g,"");const L=state.swimmers.filter(o=>hay(o).includes(v)).sort((a,b)=>String(a.nameTh||a.nameEn).localeCompare(String(b.nameTh||b.nameEn),"th")).slice(0,60);
+  sel.innerHTML=swLinkOpts(L,cur);if(h)h.textContent=L.length?`${L.length===60?"First 60":L.length} found for “${q.value.trim()}”. Choose the same person in the list, then Update preview.`:`No swimmer found for “${q.value.trim()}”.`;if(L.length&&!cur)sel.size=Math.min(8,L.length+1)});
 $("#preview").addEventListener("click",async e=>{
   const nb=e.target.closest("[data-ntsame],[data-ntnew]");if(nb){const same=nb.dataset.ntsame!=null,t=same?nb.dataset.ntsame:nb.dataset.ntnew,to=nb.dataset.ntto;
     const cur=ntChoice.get(t);if(cur&&cur.same===same&&cur.to===to)ntChoice.delete(t);else ntChoice.set(t,{same,to});ntPaint(t);tMark();return}
@@ -3830,10 +3972,13 @@ $("#preview").addEventListener("click",async e=>{
     if(to===t){msg($("#ntMsg"),"That is the same name.",false);return}
     ntChoice.set(t,{same:true,to});ntPaint(t);tMark();return}
   const sl=e.target.closest("[data-swlink]");if(sl){const [en,by]=sl.dataset.swlink.split("|");const line=sl.closest(".swline");const old=line.querySelector(".swlkbox");if(old){old.remove();return}
-    const fk=fold(en).replace(/[^a-z ]/g,""),first=fk.split(" ")[0];
-    const cands=state.swimmers.filter(o=>o.nameEn&&(!by||!o.birthYear||Math.abs(+o.birthYear-+by)<=1)).map(o=>{const ok=fold(o.nameEn).replace(/[^a-z ]/g,"");return{o,sc:(ok.split(" ")[0]===first?0:1)+(+o.birthYear===+by?0:.5)+Math.min(3,lev(ok,fk,8)/4)}}).sort((a,b)=>a.sc-b.sc).slice(0,40);
-    const cur=manualLink.get(linkKey(en,by));
-    line.insertAdjacentHTML("beforeend",`<div class="swlkbox"><select data-swlinksel="${esc(en)}|${esc(by)}" aria-label="Swimmer in the app"><option value="">Keep as a new swimmer</option>${cands.map(({o})=>`<option value="${esc(o.id)}"${o.id===cur?" selected":""}>${esc(o.nameEn)}${o.nameTh?" · "+esc(o.nameTh):""} · ${o.birthYear||"?"} · ${esc(o.club||"")}</option>`).join("")}</select><span class="hint">Closest names, born ${by?(+by-1)+"–"+(+by+1):"any year"}. Choose the same person, then Update preview.</span></div>`);return}
+    const thaiName=/[\u0e00-\u0e7f]/.test(en),clean=t=>thaiName?fold(norm(t)).replace(/[^\u0e00-\u0e7f ]/g,""):fold(t).replace(/[^a-z ]/g,"");
+    const fk=clean(en),first=fk.split(" ")[0],field=o=>thaiName?o.nameTh:o.nameEn;
+    const cands=state.swimmers.filter(o=>field(o)&&(!by||!o.birthYear||Math.abs(+o.birthYear-+by)<=1)).map(o=>{const ok=clean(field(o));return{o,sc:(ok.split(" ")[0]===first?0:1)+(by&&+o.birthYear===+by?0:.5)+Math.min(3,lev(ok.replace(/ /g,""),fk.replace(/ /g,""),8)/4)}}).sort((a,b)=>a.sc-b.sc).slice(0,40).map(x=>x.o);
+    const cur=manualLink.get(linkKey(en,by)),lk0=linkKey(en,by);
+    const pk=(line.querySelector("[data-swpick]")||{dataset:{}}).dataset.swpick;
+    const sims=(simsBy.get(pk)||[]).map(swimmerById).filter(Boolean);const list=[...sims,...cands.filter(o=>!sims.includes(o))];
+    line.insertAdjacentHTML("beforeend",`<div class="swlkbox"><input type="search" data-swlinkq placeholder="Search any swimmer: Thai or English name, or club" style="flex:1 1 260px;padding:5px 8px" autocomplete="off"><select data-swlinksel="${esc(en)}|${esc(by)}" aria-label="Swimmer in the app" size="${Math.min(8,list.length+1)}">${swLinkOpts(list,cur,sims)}</select><span class="hint" data-swlinkh>${sims.length?"★ = the similar swimmer. ":""}Closest names${by?`, born ${+by-1}–${+by+1}`:""}. Or search above. Choose the same person, then Update preview.</span></div>`);line.querySelector("[data-swlinkq]").focus();return}
   const ta=e.target.closest("[data-tall]");if(ta){const on=ta.dataset.tall==="1";[...curTeams.keys()].forEach(t=>tSetTeam(t,on));tMark();return}
   const um=e.target.closest("[data-usemeet]");if(um){const sel=$("#iPick");if([...sel.options].some(o=>o.value===um.dataset.usemeet)){sel.value=um.dataset.usemeet;sel.dispatchEvent(new Event("change"));if($("#iReplace"))$("#iReplace").checked=false;autoFill=null;["iMeet","iDate","iEnd"].forEach(id=>$("#"+id).classList.remove("autofill"));if(lastFile)readFile(lastFile)}return}
   if(e.target.id==="goDupes"){$("#dupPanel").scrollIntoView({behavior:"smooth",block:"start"});return}
@@ -3979,6 +4124,10 @@ function syncPick(fill){
 $("#iPick").onchange=()=>{delete $("#iBy").dataset.touched;$("#iByOther").hidden=true;setTimeout(()=>{const pk=$("#iPick").value;const o=pk?meetIndex.get(pk):null;fillBy($("#iBy"),o?(meetsById.get(o.mid)||{}).by||"":"");syncLead()},0);if($("#iPick").value===""){$("#iMeet").value="";$("#iDate").value="";$("#iEnd").value=""}syncPick();$("#preview").innerHTML="";pending=null;$("#fileName").textContent="or drop it here"};
 $("#iTeam").addEventListener("change",e=>{$("#iThaiOnly").checked=e.target.value==="N"});
 $("#iLead").addEventListener("change",e=>{e.target.dataset.touched="1"});
+/* v239: changing an upload option rebuilds the preview at once (no need to choose the file again) */
+document.addEventListener("change",e=>{const id=e.target&&e.target.id;if(!["iKnownOnly","iThaiOnly","iLead","iTeam","iCourse","iReplace"].includes(id))return;
+  if(id==="iKnownOnly"&&!e.target.checked){knownAuto.forEach(k=>{if(!knownIn.has(k))skipSw.delete(k)});knownAuto=new Set();knownIn=new Set()}
+  if(!lastFile||!$("#preview").textContent.trim())return;setTimeout(()=>{const pv=$("#preview");if(pv)pv.insertAdjacentHTML("afterbegin",'<div class="msg" data-reprev>Updating the preview…</div>');readFile(lastFile,true)},0)});
 $("#iBy").addEventListener("change",e=>{e.target.dataset.touched="1";setTimeout(syncLead,0);$("#iByOther").hidden=e.target.value!=="__other";if(e.target.value==="__other")$("#iByOther").focus()});
 function clearAutoMeet(){if(autoFill&&$("#iPick").value===""&&(autoFill.m==="\u0000"||$("#iMeet").value===autoFill.m)&&$("#iDate").value===autoFill.s&&$("#iEnd").value===autoFill.e){$("#iMeet").value="";$("#iDate").value="";$("#iEnd").value=""}autoFill=null;["iMeet","iDate","iEnd"].forEach(id=>$("#"+id).classList.remove("autofill"))}
 ["iMeet","iDate","iEnd"].forEach(id=>$("#"+id).addEventListener("change",()=>{$("#"+id).classList.remove("autofill");
@@ -5633,15 +5782,18 @@ $("#pubGo").onclick=async()=>{const m=$("#pubMsg");if(!canEdit())return;
   let prevN=0;try{prevN=+localStorage.getItem("smt.pubN")||0}catch(e){}
   if(prevN&&state.raw.length<prevN*0.97&&!pubWarnOk){pubWarnOk=true;msg(m,`⚠️ Only ${state.raw.length.toLocaleString()} swimmers now, but the last public data had ${prevN.toLocaleString()}. If you didn't delete or merge that many, reload the app and wait for it to finish loading. Press Publish public data again to save anyway.`);return}
   pubWarnOk=false;
-  try{const snap=publicSnapshot();const txt=JSON.stringify(snap);
+  try{const snap=publicSnapshot();
+    /* v241: heat sheets of meets that aren't over yet (parent app, Meets tab) */
+    try{const t=today(),H=(await hsLoad(true)).filter(h=>(h.e||h.s)>=t);if(H.length)snap.heats=Object.fromEntries(H.map(({id,...h})=>[id,h]))}catch(e){console.error("heats",e)}
+    const txt=JSON.stringify(snap);
     await saveFile("public.json",new Blob([txt],{type:"application/json"}));try{localStorage.setItem("smt.pubN",String(snap.swimmers.length))}catch(e){}
     const mb=txt.length/1048576;
     msg(m,`Saved public.json (${mb.toFixed(1)} MB, ${snap.swimmers.length.toLocaleString()} swimmers). Now upload it to the data folder of your GitHub repository.${mb>=12?" ⚠️ This file is getting large, which makes the website slower to open on phones. Ask Claude to split public data into smaller files.":""}`,true)}
   catch(err){const c=err&&err.code;msg(m,c==="declined"?"Download cancelled.":"Couldn't create the file. Try again.",c==="declined")}};
 $("#bakGo").onclick=async()=>{const m=$("#pubMsg");if(!canEdit())return;m.className="msg";m.textContent="Collecting everything…";
   try{const grab=async c=>{const sn=await db.collection(c).get();if(sn.metadata&&sn.metadata.fromCache)throw{code:"partial"};return sn.docs.map(d=>({id:d.id,...d.data()}))};
-    const[sw,mt,al,se,st]=await Promise.all(["swimmers","meets","aliases","settings","staff"].map(grab));
-    const txt=JSON.stringify({format:1,backup:new Date().toISOString(),swimmers:sw,meets:mt,aliases:al,settings:se,staff:st});
+    const[sw,mt,al,se,st,hs]=await Promise.all(["swimmers","meets","aliases","settings","staff","heats"].map(c=>c==="heats"?grab(c).catch(()=>[]):grab(c)));
+    const txt=JSON.stringify({format:1,backup:new Date().toISOString(),swimmers:sw,meets:mt,aliases:al,settings:se,staff:st,heats:hs});
     await saveFile(`Backup_SwimMeetsThailand_${today()}.json`,new Blob([txt],{type:"application/json"}));
     msg(m,`Backup saved (${(txt.length/1048576).toFixed(1)} MB). It includes citizen IDs and birth dates: keep it somewhere private and never upload it to GitHub.`,true)}
   catch(err){const c=err&&err.code;msg(m,c==="declined"?"Download cancelled.":c==="partial"?"The server sent only part of the data, so no backup was saved. Wait a minute and try again.":permErr(err),c==="declined")}};
