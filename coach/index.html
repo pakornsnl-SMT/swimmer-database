@@ -288,6 +288,7 @@ tr.grph.gr2 td{border-top-color:var(--red);background:var(--red-soft);color:var(
 #tabs button[data-t="entries"]{--tc:#6a3fb5}#tabs button[data-t="relay"]{--tc:#0b7f8f}#tabs button[data-t="goals"]{--tc:#c85a12}#tabs button[data-t="reports"]{--tc:#3b4a66}
 #tabs button[data-t="cert"]{--tc:#b8860b;display:none}body.isparent #tabs button[data-t="cert"]{display:inline-block}
 #tabs button[data-t="meets"]{--tc:#1d4fb8;display:none}body.isparent #tabs button[data-t="meets"]{display:inline-block}
+#tabs button[data-t="club"]{--tc:#5a6886}body.isparent #tabs button[data-t="club"],body.ispv #tabs button[data-t="club"]{display:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tabs button{filter:brightness(1.6) saturate(.9)}:root:not([data-theme="light"]) #tabs button[aria-selected="true"]{filter:none}}
 :root[data-theme="dark"] #tabs button{filter:brightness(1.6) saturate(.9)}:root[data-theme="dark"] #tabs button[aria-selected="true"]{filter:none}
 #tabs{gap:6px;border-bottom:3px solid var(--line);scrollbar-width:thin}
@@ -799,6 +800,20 @@ table.pbt th{white-space:normal!important;line-height:1.15;vertical-align:bottom
 /* v3.80: parent QR box */
 .pqin{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:8px}.pqimg{width:200px;min-height:200px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:12px}.pqimg img{width:196px;height:196px;image-rendering:pixelated}
 .pqmsg{white-space:pre-wrap;font:13px/1.5 var(--body);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0}
+/* v4.01 club profile */
+.clpban{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:13.5px}.clpban.wait{background:#fff4d6;border:1px solid #f0d48a}.clpban.wait b{color:#9a6b00}
+.clpban.no{background:#fde6e9;border:1px solid #f3b8c0}.clpban.no b{color:var(--red)}.clpban.ok{background:#e3f6ea;border:1px solid #b9e4c9;color:#145c35}.clpban.new{background:var(--blue-soft);border:1px solid #c9d8f7}
+.clpsec{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}.clpsec h3{margin:0 0 10px;font:700 16px var(--display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.clpg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}.clpg2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.clpw{grid-column:span 2}.clpfull{grid-column:1/-1}
+.clpf{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}.clpf input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}.clpf span{font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}.clpf input,.clpf select{width:100%}
+input.clpch,select.clpch{background:#fff4d6!important;border-color:#e6c063!important}
+.clplogo{display:flex;gap:14px;align-items:center;margin-bottom:12px}.clplg{width:72px;height:72px;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(#f2f4f8 0 25%,#fff 0 50%) 0 0/14px 14px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}.clplg img{width:100%;height:100%;object-fit:contain}.clplg span{font-size:11px;color:var(--muted)}
+.clpcs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.clpc{border:1px solid var(--line);border-radius:10px;padding:12px}.clpct{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.clpct b{flex:1}.clpmain{font-size:12.5px;display:flex;gap:4px;align-items:center}
+.clpok{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin-top:10px;color:#145c35}.clpok input{margin-top:2px}
+.clpadd{border:2px dashed var(--line);border-radius:10px;background:none;color:var(--teal);font-weight:700;min-height:110px;cursor:pointer}
+.clppriv{margin:14px 0 0;background:var(--blue-soft);border-radius:10px;padding:10px 12px;font-size:12.5px}
+.clpdiff td{vertical-align:top}.clpold{background:#fde6e9;color:var(--red);border-radius:5px;padding:1px 6px;text-decoration:line-through}.clpnew{background:#e3f6ea;color:#145c35;border-radius:5px;padding:1px 6px;font-weight:600}
+@media(max-width:700px){.clpg,.clpg2,.clpcs{grid-template-columns:1fr}.clpw{grid-column:auto}}
 /* v4.00 Meets tab */
 .hsnext{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;padding:12px 14px;margin:0 0 6px;background:var(--surface)}.hsempty{border-top-color:var(--line)}
 .hstop{display:flex;justify-content:space-between;gap:10px}.hslbl{font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}.hsempty .hslbl{color:var(--muted)}
@@ -871,7 +886,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.00 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.01 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -890,12 +905,29 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
     <button role="tab" data-t="goals" aria-selected="false">Goals</button>
     <button role="tab" data-t="reports" aria-selected="false">Reports</button>
     <button role="tab" data-t="cert" aria-selected="false">Certificates</button>
+    <button role="tab" data-t="club" aria-selected="false">Club profile</button>
   </nav>
   <main id="view" class="panel"></main>
 </div>
 <div id="picbox" hidden role="dialog" aria-label="New PB picture"><div class="picin"><img alt="New personal best picture"><p class="hint" style="color:#cfe">Long-press (phone) or right-click (computer) the picture to save it.</p><button type="button" class="chip teal" id="picClose" style="cursor:pointer;font:600 14px var(--display);padding:8px 18px">Close</button></div></div>
 <div id="toast" class="toast" hidden role="status"></div>
 <script>
+/* v4.01 club profile helpers (coach view and admin) */
+const CP_ROLES=["Head coach","Coach","Team manager","Club admin","Other"];
+const cpBlank=()=>({th:"",en:"",code:"",prov:"",pool:"",web:"",logo:"",contacts:[{name:"",role:"Head coach",phone:"",line:"",email:"",ok:0,main:1}],tax:false,inv:{name:"",tid:"",addr:""}});
+const cpClone=o=>JSON.parse(JSON.stringify(o||{}));
+function cpNorm(p){const b=cpBlank(),o={...b,...cpClone(p)};o.inv={...b.inv,...(o.inv||{})};o.contacts=(o.contacts&&o.contacts.length?o.contacts:b.contacts).map(c=>({...b.contacts[0],main:0,...c}));return o}
+function cpStart(CTX){const L=CTX.myClubReqs||[],open=L.find(x=>x.status==="open");
+  const th=/[\u0e00-\u0e7f]/.test(CTX.clubTh||"");return cpNorm(open?open.prof:CTX.prof||{th:th?CTX.clubTh:"",en:CTX.clubEn||(th?"":CTX.clubTh||""),code:CTX.clubCode||""})}
+const cpFields=[["th","Thai name"],["en","English name"],["code","Short code"],["prov","Province"],["pool","Home pool"],["web","Facebook / website"]];
+function cpDiff(a,b){a=cpNorm(a);b=cpNorm(b);const out=[];cpFields.forEach(([k,l])=>{if((a[k]||"")!==(b[k]||""))out.push([l,a[k]||"",b[k]||""])});
+  if((a.logo||"")!==(b.logo||""))out.push(["Logo",a.logo?"(logo)":"",b.logo?"(new logo)":"",1]);
+  const n=Math.max(a.contacts.length,b.contacts.length);for(let i=0;i<n;i++){const x=a.contacts[i]||{},y=b.contacts[i]||{};
+    [["name","name"],["role","role"],["phone","phone"],["line","LINE ID"],["email","email"]].forEach(([k,l])=>{if((x[k]||"")!==(y[k]||""))out.push([`Contact ${i+1} · ${l}`,x[k]||"",y[k]||""])});
+    if(!!x.main!==!!y.main&&y.main)out.push([`Contact ${i+1}`,"","main contact"])}
+  if(!!a.tax!==!!b.tax)out.push(["Tax invoice",a.tax?"yes":"no",b.tax?"yes":"no"]);
+  if(b.tax)[["name","Name on invoice"],["tid","Tax ID"],["addr","Invoice address"]].forEach(([k,l])=>{if((a.inv[k]||"")!==(b.inv[k]||""))out.push([l,a.inv[k]||"",b.inv[k]||""])});
+  return out}
 window.startCoachApp=function(D,CTX,CLUB){
 const YEAR=CTX.year, SN=["","Freestyle","Backstroke","Breaststroke","Butterfly","IM"], ST=["","ฟรีสไตล์","กรรเชียง","กบ","ผีเสื้อ","เดี่ยวผสม"];
 /* names: full on computers; "First S." on phones; Thai names only break between first name and surname */
@@ -1807,12 +1839,80 @@ function meetsView(){const T=hsToday(),HS=(D.hs||[]).filter(x=>(x.e||x.s)>=T).so
 document.getElementById("view").addEventListener("click",e=>{if(ui.tab!=="meets")return;const t=e.target.closest("button");if(!t)return;
   if(t.dataset.hsres!=null){ui.from="meets";ui.sel=+t.dataset.hsres;ui.tab="team";render();window.scrollTo({top:0})}
   else if(t.dataset.hscert){ui.tab="cert";render();window.scrollTo({top:0})}});
-CTX.rerender=()=>{if(ui.tab==="meets")render()};
+CTX.rerender=()=>{if(ui.tab==="meets")render();else if(ui.tab==="club"&&!ui.cpDirty){ui.cp=null;render()}};
+/* ---------- v4.01 Club profile (4 Dec 2026): the coach fills in club details, contacts and tax-invoice details once;
+   every change goes to SMT (Admin → Requests) and only counts after SMT approves. Never in public data or for parents. ---------- */
+/* any picture → a small square (256 px, whole logo kept, transparent edges), WebP or PNG; only this small copy is saved */
+function cpLogo(file){return new Promise((ok,no)=>{if(!/^image\//.test(file.type)){no(new Error("Choose a picture file (PNG, JPG or WebP)."));return}
+  if(file.size>15e6){no(new Error("That picture is too big (over 15 MB)."));return}
+  const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);const S=256,cv=document.createElement("canvas");cv.width=cv.height=S;const g=cv.getContext("2d");
+    const r=Math.min(S/im.naturalWidth,S/im.naturalHeight),w=Math.round(im.naturalWidth*r),h=Math.round(im.naturalHeight*r);g.imageSmoothingQuality="high";g.drawImage(im,(S-w)/2,(S-h)/2,w,h);
+    let d=cv.toDataURL("image/webp",.86);if(!/^data:image\/webp/.test(d))d=cv.toDataURL("image/png");
+    if(d.length>110000){const c2=document.createElement("canvas");c2.width=c2.height=S;const g2=c2.getContext("2d");g2.fillStyle="#fff";g2.fillRect(0,0,S,S);g2.drawImage(cv,0,0);d=c2.toDataURL("image/jpeg",.82)}
+    ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Couldn't open that picture."))};im.src=u})}
+function clubView(){if(!ui.cp)ui.cp=cpStart(CTX);const p=ui.cp,ap=cpNorm(CTX.prof||{}),L=CTX.myClubReqs||[],open=L.find(x=>x.status==="open"),last=L[0];
+  const ch=(v,k)=>CTX.prof&&String(v||"")!==String(k||"")?" clpch":"",dt=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+  let ban="";
+  if(open)ban=`<div class="clpban wait">⏳ <span><b>Waiting for SMT</b> · sent ${esc(dt(open.createdAt))}. The form shows what you sent; highlighted boxes are different from what SMT has now. You can still change it and send again.</span></div>`;
+  else if(last&&last.status==="declined")ban=`<div class="clpban no">✗ <span><b>SMT didn't accept your last change</b> (${esc(dt(last.decidedAt))}). The form shows what SMT has now. Call SMT if you're not sure why.</span></div>`;
+  else if(!CTX.prof)ban=`<div class="clpban new">👋 <span><b>Fill in your club profile once.</b> SMT uses it for meet invitations, entry reminders and receipts.</span></div>`;
+  else ban=`<div class="clpban ok">✓ <span>Approved by SMT${CTX.prof.at?" · "+esc(dt(CTX.prof.at)):""}.</span></div>`;
+  const F=(k,l,v,extra="",cls="")=>`<label class="clpf ${cls}"><span>${l}</span><input data-cp="${k}" value="${esc(v||"")}"${extra} class="${ch(v,k.split(".").reduce((o,x)=>o&&o[x],ap))}"></label>`;
+  const contacts=p.contacts.map((c,i)=>{const a=ap.contacts[i]||{},chc=(k)=>CTX.prof&&String(c[k]||"")!==String(a[k]||"")?" clpch":"";
+    return`<div class="clpc"><div class="clpct"><b>Contact ${i+1}</b><label class="clpmain"><input type="radio" name="clpmain" data-cpmain="${i}"${c.main?" checked":""}> Main contact</label>${p.contacts.length>1?`<button class="lnk2" data-cpdel="${i}" style="color:var(--red)">Remove</button>`:""}</div>
+      <div class="clpg2"><label class="clpf"><span>Name</span><input data-cpc="${i}.name" value="${esc(c.name)}" class="${chc("name")}"></label>
+      <label class="clpf"><span>Role</span><select data-cpc="${i}.role" class="${chc("role")}">${CP_ROLES.map(r=>`<option${r===c.role?" selected":""}>${r}</option>`).join("")}</select></label>
+      <label class="clpf"><span>Phone</span><input data-cpc="${i}.phone" inputmode="tel" value="${esc(c.phone)}" placeholder="08x-xxx-xxxx" class="${chc("phone")}"></label>
+      <label class="clpf"><span>LINE ID</span><input data-cpc="${i}.line" value="${esc(c.line)}" class="${chc("line")}"></label>
+      <label class="clpf clpw"><span>Email</span><input data-cpc="${i}.email" type="email" value="${esc(c.email)}" class="${chc("email")}"></label></div>
+      <label class="clpok"><input type="checkbox" data-cpok="${i}"${c.ok?" checked":""}> ${c.ok?`Agreed SMT may contact this person about meets and payments · ${esc(dt(c.ok))}`:"This person agrees SMT may contact them about meets and payments"}</label></div>`}).join("");
+  return`<h2 style="margin:0 0 2px">Club profile</h2><p class="hint" style="margin:0">Filled in by the club, checked by SMT. Used for meet invitations, entry reminders and receipts.</p>${ban}
+  <div class="clpsec"><h3>Club details</h3>
+    <div class="clplogo"><div class="clplg">${p.logo?`<img src="${p.logo}" alt="Club logo">`:`<span>No logo</span>`}</div><div><label class="chip teal" style="cursor:pointer">${p.logo?"Change logo":"Add logo"}<input type="file" accept="image/*" data-cplogo="1" hidden></label>${p.logo?` <button class="lnk2" data-cplogodel="1">Remove</button>`:""}
+      <p class="hint" style="margin:6px 0 0">Any picture is fine: the app makes it a small square (256 × 256) and saves only that.${CTX.prof&&(p.logo||"")!==(ap.logo||"")?` <b style="color:var(--amber,#9a6b00)">Changed</b>`:""}</p></div></div>
+    <div class="clpg">${F("th","Thai name",p.th)}${F("en","English name",p.en)}${F("code","Short code",p.code,' maxlength="8"')}${F("prov","Province",p.prov)}${F("pool","Home pool",p.pool,"","clpw")}${F("web","Facebook / website",p.web)}</div></div>
+  <div class="clpsec"><h3>Contacts <span class="hint">1–3 people · SMT uses these to reach the club</span></h3><div class="clpcs">${contacts}${p.contacts.length<3?`<button class="clpadd" data-cpadd="1">+ Add a contact</button>`:""}</div></div>
+  <div class="clpsec"><h3>Receipts and tax invoice <span class="hint">optional</span></h3>
+    <label class="clpok" style="margin:0"><input type="checkbox" data-cptax="1"${p.tax?" checked":""}> We need a tax invoice</label>
+    ${p.tax?`<div class="clpg" style="margin-top:10px">${F("inv.name","Name on invoice",p.inv.name,"","clpw")}${F("inv.tid","Tax ID (13 digits)",p.inv.tid,' inputmode="numeric"')}${F("inv.addr","Address",p.inv.addr,"","clpfull")}</div>`:""}</div>
+  <div class="row" style="margin:16px 0 0;gap:10px;align-items:center"><button class="chip teal" data-cpsend="1" style="cursor:pointer;font:600 14px var(--display);padding:8px 18px">Send to SMT</button><button class="chip" data-cpreset="1" style="cursor:pointer;padding:6px 14px">Undo my edits</button><span class="hint">SMT checks changes within 1–2 days.</span></div>
+  <p class="clppriv">🔒 Only your club's coaches and SMT staff can see this page. It is never shown on smdata.in.th, smt.in.th or to parents.</p>`}
+(()=>{const view=document.getElementById("view");
+  const set=(path,v)=>{const ks=path.split(".");let o=ui.cp;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
+  view.addEventListener("input",e=>{if(ui.tab!=="club"||!ui.cp)return;const t=e.target;ui.cpDirty=true;
+    if(t.dataset.cp)set(t.dataset.cp,t.value);else if(t.dataset.cpc){const[i,k]=t.dataset.cpc.split(".");ui.cp.contacts[+i][k]=t.value}});
+  view.addEventListener("change",async e=>{if(ui.tab!=="club"||!ui.cp)return;const t=e.target;ui.cpDirty=true;
+    if(t.dataset.cpc){const[i,k]=t.dataset.cpc.split(".");ui.cp.contacts[+i][k]=t.value;return}
+    if(t.dataset.cpok!=null){ui.cp.contacts[+t.dataset.cpok].ok=t.checked?Date.now():0;render();return}
+    if(t.dataset.cpmain!=null){ui.cp.contacts.forEach((c,i)=>c.main=i===+t.dataset.cpmain?1:0);return}
+    if(t.dataset.cptax){ui.cp.tax=t.checked;render();return}
+    if(t.dataset.cplogo&&t.files[0]){try{ui.cp.logo=await cpLogo(t.files[0]);CTX.toast(`Logo ready (${Math.round(ui.cp.logo.length*.75/1024)} KB). Press Send to SMT to save it.`);render()}catch(err){CTX.toast(err.message,true)}}});
+  view.addEventListener("click",async e=>{if(ui.tab!=="club"||!ui.cp)return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+    ui.cpDirty=true;if(d.cpadd){ui.cp.contacts.push({name:"",role:"Coach",phone:"",line:"",email:"",ok:0,main:0});render();return}
+    if(d.cpdel!=null){const was=ui.cp.contacts.splice(+d.cpdel,1)[0];if(was&&was.main&&ui.cp.contacts[0])ui.cp.contacts[0].main=1;render();return}
+    if(d.cplogodel){ui.cp.logo="";render();return}
+    if(d.cpreset){ui.cp=null;ui.cpDirty=false;render();return}
+    if(!d.cpsend)return;const p=cpNorm(ui.cp);
+    ["th","en","code","prov","pool","web"].forEach(k=>p[k]=String(p[k]||"").replace(/\s+/g," ").trim());p.code=p.code.toUpperCase();
+    p.contacts=p.contacts.map(c=>({...c,name:c.name.replace(/\s+/g," ").trim(),phone:c.phone.replace(/[^\d+\- ]/g,"").trim(),line:c.line.trim(),email:c.email.trim().toLowerCase()})).filter(c=>c.name||c.phone||c.line||c.email);
+    if(!p.th&&!p.en){CTX.toast("Type the club's Thai or English name.",true);return}
+    if(!p.contacts.length){CTX.toast("Add at least one contact.",true);return}
+    for(const[i,c]of p.contacts.entries()){if(!c.name){CTX.toast(`Contact ${i+1} needs a name.`,true);return}
+      if(!c.phone&&!c.line&&!c.email){CTX.toast(`Contact ${i+1}: add a phone, LINE ID or email.`,true);return}
+      if(c.phone&&c.phone.replace(/\D/g,"").length<9){CTX.toast(`Contact ${i+1}: check the phone number.`,true);return}
+      if(c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)){CTX.toast(`Contact ${i+1}: check the email.`,true);return}
+      if(!c.ok){CTX.toast(`Contact ${i+1}: tick that this person agrees SMT may contact them.`,true);return}}
+    if(!p.contacts.some(c=>c.main))p.contacts[0].main=1;
+    if(p.tax){p.inv={name:p.inv.name.trim(),tid:p.inv.tid.replace(/\D/g,""),addr:p.inv.addr.replace(/\s+/g," ").trim()};
+      if(!p.inv.name||!p.inv.addr){CTX.toast("For a tax invoice, fill in the name and address.",true);return}
+      if(p.inv.tid.length!==13){CTX.toast("A Thai tax ID has 13 digits.",true);return}}else p.inv={name:"",tid:"",addr:""};
+    if(CTX.prof&&!cpDiff(CTX.prof,p).length){CTX.toast("Nothing changed yet.",true);return}
+    b.disabled=true;try{await CTX.sendProfile(p);ui.cp=null;ui.cpDirty=false;CTX.toast("Sent to SMT. You'll see the answer here.");render();window.scrollTo({top:0})}catch(err){b.disabled=false;CTX.toast(CTX.friendly?CTX.friendly(err):String(err),true)}});})();
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===ui.tab));{const nv=document.getElementById('tabs'),sb=nv.querySelector('[aria-selected=true]');if(sb&&nv.scrollWidth>nv.clientWidth){const l=sb.offsetLeft-nv.offsetLeft,r=l+sb.offsetWidth;if(l<nv.scrollLeft)nv.scrollLeft=l-8;else if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth+8}}
   const note=ui.allNote;ui.allNote="";
-  if(!CLUB.free&&!D.sw.length&&!(ui.tab==="team"&&ui.mng)){view.innerHTML=`<h2>Welcome, ${esc(CLUB.name)}</h2><p>Your team is empty. Add your swimmers first; every page fills in from their results.</p><button class="chip teal" id="emptyMng" style="cursor:pointer;font:600 15px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:9px 18px">Manage team</button>`;return}
-  view.innerHTML=ui.tab==="team"?(ui.mng?manageView():ui.sel!=null?swimmerView():teamView()):ui.tab==="calendar"?calendarView():ui.tab==="goals"?goalsView():ui.tab==="power"?powerTabView():ui.tab==="event"?eventView():ui.tab==="relay"?relayView():ui.tab==="reports"?reportsView():ui.tab==="cert"?certView():ui.tab==="meets"?meetsView():entriesView();
+  if(!CLUB.free&&!D.sw.length&&!(ui.tab==="team"&&ui.mng)&&ui.tab!=="club"){view.innerHTML=`<h2>Welcome, ${esc(CLUB.name)}</h2><p>Your team is empty. Add your swimmers first; every page fills in from their results.</p><button class="chip teal" id="emptyMng" style="cursor:pointer;font:600 15px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:9px 18px">Manage team</button>`;return}
+  view.innerHTML=ui.tab==="team"?(ui.mng?manageView():ui.sel!=null?swimmerView():teamView()):ui.tab==="calendar"?calendarView():ui.tab==="goals"?goalsView():ui.tab==="power"?powerTabView():ui.tab==="event"?eventView():ui.tab==="relay"?relayView():ui.tab==="reports"?reportsView():ui.tab==="cert"?certView():ui.tab==="meets"?meetsView():ui.tab==="club"?clubView():entriesView();
   view.querySelectorAll("[data-mixed]").forEach(x=>x.indeterminate=true);
   if(note){const p=document.createElement("p");p.className="hint";p.style.color="var(--gold)";p.textContent=note;const r=view.querySelector(".tw");if(r)r.before(p)}
   autosave();
@@ -3192,7 +3292,9 @@ async function coachPage(clubId,PV,PAR){
     addSwimmer:async id=>{if(CLUB.limit&&ids.length>=CLUB.limit)return{full:true};const r=await DB.addToRoster(id,CLUB);if(r.ok){ids=ids.concat(id);APP.reload(buildData(pub,ids,year))}return r},
     releaseSwimmer:async id=>{await DB.release(id);ids=ids.filter(x=>x!==id);if(id[0]==="n"&&PEOPLE[id]){delete PEOPLE[id];await DB.setData(CLUB.id,"people",{m:PEOPLE}).catch(()=>{})}APP.reload(buildData(pub,ids,year))},
     dupCheck:v=>dupCheck(pub,v),
-    myCorrections:[],loadCorrections:async()=>{try{CTX.myCorrections=(await DB.myCorrections(CLUB.id)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}catch(e){CTX.myCorrections=[]}},
+    myCorrections:[],myClubReqs:[],loadCorrections:async()=>{try{const L=(await DB.myCorrections(CLUB.id)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));CTX.myCorrections=L.filter(x=>x.kind!=="club");CTX.myClubReqs=L.filter(x=>x.kind==="club")}catch(e){CTX.myCorrections=[];CTX.myClubReqs=[]}},
+    prof:club.prof||null,clubTh:club.name||"",clubEn:club.nameEn||"",clubCode:club.short||"",
+    sendProfile:async p=>{await DB.addCorrection({kind:"club",clubId:CLUB.id,clubName:CLUB.name,prof:p});await CTX.loadCorrections()},
     suggestCorrection:async v=>{await DB.addCorrection({...v,clubId:CLUB.id,clubName:CLUB.name});await CTX.loadCorrections()},
     editNewSwimmer:async(id,patch)=>{if(!PEOPLE[id])return;const{sent,...was}=PEOPLE[id];PEOPLE[id]={...was,...patch};await DB.setData(CLUB.id,"people",{m:PEOPLE});APP.reload(buildData(pub,ids,year))},
     teamHy3:(m,S)=>teamHy3(m,{clubName:CLUB.nameEn||CLUB.resultsName||CLUB.name,clubShort:CLUB.short,code:CLUB.id,names:D.sw.filter(x=>S.names.has(x.id)).map(x=>({id:x.id,th:x.th,en:x.en,g:x.g,by:x.by,nt:x.nt,age:S.ages[x.id]})),ent:S.ent,rel:S.rel,people:PEOPLE}),
@@ -3221,7 +3323,8 @@ async function coachPage(clubId,PV,PAR){
   const nextEnd=CLUB.buys.filter(b=>buyOn(b,today)&&b.end).map(b=>b.end).sort()[0]||"";
   $("#pkgChips").innerHTML=`${CLUB.limit?`<span class="chip teal">${CLUB.limit} coach slots</span>`:""}${CTX.expired?`<span class="chip" style="color:var(--red);border-color:var(--red)">Expired${CLUB.expires?" "+escH(dShow(CLUB.expires)):""}</span>`:CLUB.soon.length?CLUB.soon.map(b=>`<span class="chip" style="color:var(--red);border-color:var(--red)" title="Ask SMT to renew">${+b.n} slot${+b.n>1?"s":""} end ${escH(dShow(b.end))}</span>`).join(""):nextEnd?`<span class="chip gold">Valid to ${escH(dShow(nextEnd))}</span>`:""}${CLUB.over&&!CTX.expired?`<span class="chip" id="overChip" style="color:#fff;background:var(--red);border-color:var(--red)">Release ${CLUB.over} swimmer${CLUB.over>1?"s":""}</span>`:""}`;
   $("#userBar").innerHTML=`<span class="hint">${escH(USER.email||"")}</span>${PROFILE&&PROFILE.role==="admin"?` <a class="chip" href="?${MOCK?"mock=1&":""}${QS.get("data")?"data="+encodeURIComponent(QS.get("data"))+"&":""}">Admin</a>`:""} <button class="chip" data-logout="1" style="cursor:pointer">Log out</button>`;
-  CTX.loadCorrections();
+  document.body.classList.toggle("ispv",!!PV);
+  CTX.loadCorrections().then(()=>{if(CTX.rerender)CTX.rerender()});
   if(PAR){CTX.parent=true;document.body.classList.add("isparent");
     /* v4.00: SMT's list of coming meets for the Meets tab; public/meets can be read without an SMT account */
     CTX.pmeets=[];const pmSet=L=>{CTX.pmeets=L.map(m=>({org:orgOf(m),tasa:!orgOf(m)&&!m.nc,n:m.name||m.n,a:m.start||m.a,b:m.end||m.b||m.start||m.a,city:m.city||"",c:m.course==="SCM"?2:1})).filter(m=>m.n&&m.a).sort((x,y)=>x.a.localeCompare(y.a));if(CTX.rerender)CTX.rerender()};
@@ -3347,6 +3450,15 @@ async function adminPage(){
     await Promise.all(clubs.map(async c=>{P[c]=((await DB.getData(c,"people").catch(()=>null))||{}).m||{}}));
     return new Map(reqs.map(r=>{const on=(P[r.club][r.sid]||{}).dob||"",s=pub&&pub.byId&&pub.byId.get(r.sid),by=s&&s.birthYear;
       const st=on?(on===r.dob?"ok":"bad"):by?(String(by)===String(r.dob||"").slice(0,4)?"year":"bad"):"none";return[r.id,{st,on,by}]}))}
+  /* v4.01 club profile changes from coaches: newest request per club, compared with what SMT has now */
+  function cpReqs(clubs,cps){const seen=new Set(),L=cps.filter(x=>!seen.has(x.clubId)&&seen.add(x.clubId)),dt=t=>t?new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+    let h=`<h2 style="margin:0 0 6px">Club profile changes</h2><p class="hint" style="margin-top:0">Coaches fill in their club's details, contacts and tax-invoice details. Nothing changes until you approve. Approving doesn't rename the club in results: change the club name in Clubs if needed.</p>`;
+    if(!L.length)return h+`<p class="hint" style="margin-bottom:22px">No club profile changes waiting.</p>`;
+    h+=L.map(r=>{const c=clubs.find(x=>x.id===r.clubId)||{},D=cpDiff(c.prof||{},r.prof),nOld=cps.filter(x=>x.clubId===r.clubId).length-1;
+      return`<div class="addm" style="margin:0 0 12px"><div class="row" style="justify-content:space-between;margin:0 0 6px"><b style="font-family:var(--display);font-size:17px">${escH(c.nameEn||c.name||r.clubName||r.clubId)}</b><span class="hint">${c.prof?D.length+" change"+(D.length===1?"":"s"):"First profile"} · sent ${escH(dt(r.createdAt))}${nOld?` · replaces ${nOld} earlier request${nOld>1?"s":""}`:""}</span></div>
+      <div class="tw"><table class="clpdiff"><thead><tr><th>What</th><th>${c.prof?"Change":"Value"}</th></tr></thead><tbody>${D.map(([l,a,b,img])=>`<tr><td>${escH(l)}</td><td>${img?`${c.prof&&c.prof.logo?`<img src="${c.prof.logo}" alt="" style="width:40px;height:40px;object-fit:contain;opacity:.5;vertical-align:middle"> → `:""}${r.prof.logo?`<img src="${r.prof.logo}" alt="" style="width:56px;height:56px;object-fit:contain;vertical-align:middle;border:1px solid var(--line);border-radius:8px">`:"<i>removed</i>"}`:`${a&&c.prof?`<span class="clpold">${escH(a)}</span> → `:""}${b?`<span class="clpnew">${escH(b)}</span>`:"<i>empty</i>"}`}</td></tr>`).join("")||`<tr><td colspan="2" class="hint">Same as now.</td></tr>`}</tbody></table></div>
+      <div class="row" style="margin:10px 0 0"><button class="chip teal" data-cpok="${escH(r.id)}" style="cursor:pointer;padding:6px 16px">Approve</button><button class="chip" data-cpno="${escH(r.id)}" style="cursor:pointer;padding:6px 16px">Decline</button></div></div>`}).join("");
+    return h+`<div style="height:12px"></div>`}
   async function reqTab(clubs,preqs,creqs){const chk=await dobCheck(preqs),pars=await DB.listParents().catch(()=>[]);A.chk=chk;
     const lab={ok:'<span class="pill ok">✓ Birth date matches</span>',year:'<span class="pill wait">Birth year matches · no full date on file</span>',bad:'<span class="pill bad">✗ Doesn\'t match</span>',none:'<span class="pill wait">No birth date on file</span>'};
     const nOk=preqs.filter(r=>chk.get(r.id).st==="ok").length;
@@ -3376,6 +3488,9 @@ async function adminPage(){
     if(d.prall){const L=(A.preqs||[]).filter(r=>A.chk&&A.chk.get(r.id)&&A.chk.get(r.id).st==="ok");t.disabled=true;let n=0;
       for(const r of L){try{await prApprove(r);n++}catch(err){toast(friendly(err),true);break}}toast(`Approved ${n} parent${n===1?"":"s"}.`);draw();return true}
     if(d.prdel){if(!confirmTwice(t,"Press again to remove"))return true;const [uid,sid]=d.prdel.split("|");try{await DB.unlinkKid(uid,sid);toast("Removed.");draw()}catch(err){toast(friendly(err),true)}return true}
+    if(d.cpok||d.cpno){const r=(A.cps||[]).find(x=>x.id===(d.cpok||d.cpno));if(!r)return true;t.disabled=true;
+      try{if(d.cpok){await DB.saveClub(r.clubId,{prof:{...r.prof,at:Date.now()}});for(const x of (A.cps||[]).filter(x=>x.clubId===r.clubId&&x.id!==r.id))await DB.setCorrection(x.id,{status:"replaced",decidedAt:Date.now()})}
+        await DB.setCorrection(r.id,{status:d.cpok?"accepted":"declined",decidedAt:Date.now()});toast(d.cpok?"Approved. The club profile is updated.":"Declined. The coach will see it in Club profile.");draw()}catch(err){t.disabled=false;toast(friendly(err),true)}return true}
     if(d.crok||d.crno){const r=(A.creqs||[]).find(x=>x.id===(d.crok||d.crno));if(!r)return true;
       if(d.crok){const sel=document.querySelector(`[data-crclub="${CSS.escape(r.id)}"]`),cid=sel&&sel.value;if(!cid){toast("Choose the coach's club first.",true);return true}
         t.disabled=true;try{await DB.setUser(r.uid||r.id,{role:"coach",email:r.email||"",clubId:cid});await DB.decideCoachReq(r.id,"approved");toast("Approved. The coach can use the app now.");draw()}catch(err){t.disabled=false;toast(friendly(err),true)}}
@@ -3384,11 +3499,11 @@ async function adminPage(){
   function confirmTwice(t,msg){if(t.dataset.sure==="1")return true;t.dataset.sure="1";const o=t.textContent;t.textContent=msg;setTimeout(()=>{if(t.isConnected){t.dataset.sure="";t.textContent=o}},4000);return false}
   async function draw(){const el=$("#adminView");el.innerHTML=`<p class="hint">Loading…</p>`;
     try{
-    const [clubs,users,trs,mts,cors,preqs,creqs]=await Promise.all([DB.listClubs(),DB.listUsers(),DB.allTransfers().catch(()=>[]),DB.listMeets().catch(()=>[]),DB.allCorrections().catch(()=>[]),DB.parentReqs().catch(()=>[]),DB.coachReqs().catch(()=>[])]);A.cors=cors;A.preqs=preqs;A.creqs=creqs;mts.sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+    const [clubs,users,trs,mts,cors0,preqs,creqs]=await Promise.all([DB.listClubs(),DB.listUsers(),DB.allTransfers().catch(()=>[]),DB.listMeets().catch(()=>[]),DB.allCorrections().catch(()=>[]),DB.parentReqs().catch(()=>[]),DB.coachReqs().catch(()=>[])]);const cps=cors0.filter(x=>x.kind==="club"&&x.status==="open").sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),cors=cors0.filter(x=>x.kind!=="club");A.cps=cps;A.cors=cors;A.preqs=preqs;A.creqs=creqs;mts.sort((a,b)=>String(a.start).localeCompare(String(b.start)));
     const counts=await Promise.all(clubs.map(c=>DB.rosterCount(c.id).catch(()=>"?")));
     const open=trs.filter(t=>t.status==="open");
     const nCorr=cors.filter(x=>x.status==="open").length,nExp=cors.filter(x=>x.status==="accepted"&&!x.exported).length;
-    const abadge=v=>v==="corr"?(nCorr?`<span class="abadge" title="${nCorr} correction${nCorr>1?"s":""} waiting for you">${nCorr}</span>`:nExp?`<span class="abadge soft" title="${nExp} accepted, not yet sent to the staff app">${nExp}</span>`:""):v==="req"&&(preqs.length+creqs.length)?`<span class="abadge" title="${preqs.length} parent and ${creqs.length} coach request${preqs.length+creqs.length>1?"s":""} waiting">${preqs.length+creqs.length}</span>`:v==="transfers"&&open.length?`<span class="abadge" title="${open.length} transfer request${open.length>1?"s":""} waiting">${open.length}</span>`:"";
+    const abadge=v=>v==="corr"?(nCorr?`<span class="abadge" title="${nCorr} correction${nCorr>1?"s":""} waiting for you">${nCorr}</span>`:nExp?`<span class="abadge soft" title="${nExp} accepted, not yet sent to the staff app">${nExp}</span>`:""):v==="req"&&(preqs.length+creqs.length+cps.length)?`<span class="abadge" title="${preqs.length} parent, ${creqs.length} coach and ${cps.length} club profile request${preqs.length+creqs.length+cps.length>1?"s":""} waiting">${preqs.length+creqs.length+cps.length}</span>`:v==="transfers"&&open.length?`<span class="abadge" title="${open.length} transfer request${open.length>1?"s":""} waiting">${open.length}</span>`:"";
     let h=`<div class="row" style="margin-bottom:14px"><div class="seg">${[["clubs","Clubs"],["req","Requests"],["meets","Upcoming meets"],["corr","Corrections"],["coaches","Coach accounts"],["transfers","Transfer requests"]].map(([v,l])=>`<button data-at="${v}" aria-pressed="${A.tab===v}">${l}${abadge(v)}</button>`).join("")}</div></div>`;
     if(A.tab==="clubs"){const e=A.edit?clubs.find(c=>c.id===A.edit)||{}:{};
       if(A.pq){const q=A.pq,msg=pqMsg(q);h+=`<div class="addm pqbox" style="margin:0 0 14px;border-color:var(--teal)"><div class="row" style="justify-content:space-between;margin:0"><b style="font-family:var(--display);font-size:17px">Parent QR · ${escH(q.clubName)}</b><button class="chip" data-pqclose="1" style="cursor:pointer">Close</button></div>
@@ -3475,7 +3590,7 @@ async function adminPage(){
          <ol class="hint" style="margin:0;padding-left:18px"><li>In Firebase → Authentication → Users → <b>Add user</b>, create the coach's email and password.</li><li>Copy their <b>User UID</b> and paste it here, choose the club, and save.</li><li>Send the coach the address www.smdata.in.th/coach/, their email and password.</li></ol>
          <div class="row" style="margin:0"><label class="hint">User UID<br><input id="ufUid" required style="width:280px;font-family:var(--mono)"></label><label class="hint">Email<br><input id="ufEmail" type="email" style="width:220px"></label><label class="hint">Role<br><select id="ufRole"><option value="coach">Coach</option><option value="admin">Admin (SMT staff)</option></select></label><label class="hint">Club<br><select id="ufClub">${clubs.map(c=>`<option value="${escH(c.id)}">${escH(c.name)}</option>`).join("")}</select></label></div>
          <div class="row" style="margin:0"><button class="chip teal" style="cursor:pointer;padding:7px 16px">Save</button></div></form>`}
-    if(A.tab==="req"){h+=await reqTab(clubs,preqs,creqs)}
+    if(A.tab==="req"){h+=cpReqs(clubs,cps)+await reqTab(clubs,preqs,creqs)}
     if(A.tab==="transfers"){h+=`<div class="tw"><table><thead><tr><th>Swimmer</th><th>From</th><th>To</th><th>Reason</th><th></th></tr></thead><tbody>${trs.sort((a,b)=>(a.status==="open"?0:1)-(b.status==="open"?0:1)).map(t=>`<tr><td><b>${escH(t.swimmerName||t.swimmerId)}</b></td><td>${escH(t.fromClubName||t.fromClub||"")}</td><td>${escH(t.toClubName||t.toClub)}</td><td class="en">${escH(t.reason||"")}${t.note?" · "+escH(t.note):""}</td>
         <td class="num" style="white-space:nowrap">${t.status==="open"?`<button class="chip teal" data-aok="${escH(t.id)}" style="cursor:pointer">Approve (move swimmer)</button> <button class="chip" data-ano="${escH(t.id)}" style="cursor:pointer">Decline</button>`:`<span class="pill ${t.status==="approved"?"pill-green":"pill-blue"}">${escH(t.status)}</span>`}</td></tr>`).join("")||`<tr><td class="hint" colspan="5">No transfer requests.</td></tr>`}</tbody></table></div>`}
     el.innerHTML=h;A.clubs=clubs;A.trs=trs;A.mts=mts;cfPriceShow();if(A.pq&&A.tab==="clubs")pqDraw()}
