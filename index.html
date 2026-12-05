@@ -1855,19 +1855,30 @@ function parseLenexStandards(xmlText){
   const doc=new DOMParser().parseFromString(xmlText,"application/xml");if(doc.querySelector("parsererror"))return null;
   const ST={FREE:"Freestyle",BACK:"Backstroke",BREAST:"Breaststroke",FLY:"Butterfly",MEDLEY:"IM"};
   const secs=t=>{const m=String(t||"").match(/^(\d+):(\d+):(\d+(?:\.\d+)?)$/);const v=m?(+m[1]*3600+ +m[2]*60+ +m[3]):0;return v>0?Math.round(v*100)/100:null};
-  const times=[],names=new Set();let skipped=0;
+  const times=[],names=new Set(),srcs=[];let skipped=0;
+  /* v242: one file can hold several lists for the same events (Gold / Silver / Bronze, A / B): each list name without
+     its gender words becomes a level */
+  const base=n=>String(n||"").replace(/[\s\-–(]*\b(men|women|male|female|boys|girls|man|woman|mixed)\b[\s)]*/gi," ").replace(/[\s\-–(]*(ชาย|หญิง)[\s)]*/g," ").replace(/\(\s*\)/g,"").replace(/\s+/g," ").replace(/[\s\-–:·,]+$/,"").trim();
   for(const L of doc.querySelectorAll("TIMESTANDARDLIST")){
     const c=L.getAttribute("course");if(c!=="LCM"&&c!=="SCM"){skipped++;continue}
     const gr=(L.getAttribute("gender")||"").toUpperCase();const g=gr==="F"||gr==="M"?gr:"X";if(L.getAttribute("name"))names.add(L.getAttribute("name"));
+    const src=base(L.getAttribute("name"))||"List";if(!srcs.includes(src))srcs.push(src);
     const ag=L.querySelector("AGEGROUP");const lo=ag?+ag.getAttribute("agemin"):-1,hi=ag?+ag.getAttribute("agemax"):-1;
     for(const t of L.querySelectorAll("TIMESTANDARD")){const ss=t.querySelector("SWIMSTYLE");const st=ss&&ST[ss.getAttribute("stroke")];
       if(!st||(+ss.getAttribute("relaycount")||1)>1){skipped++;continue}const v=secs(t.getAttribute("swimtime"));if(!v){skipped++;continue}
-      times.push({g,c,lo:isNaN(lo)?-1:lo,hi:isNaN(hi)?-1:hi,st,d:+ss.getAttribute("distance"),t:v})}}
-  return{times,names:[...names],skipped};
+      times.push({g,c,lo:isNaN(lo)?-1:lo,hi:isNaN(hi)?-1:hi,st,d:+ss.getAttribute("distance"),t:v,src})}}
+  /* levels, fastest first: compare each list with the others on the events they share */
+  let levels=[];if(srcs.length>1){const key=x=>[x.g,x.c,x.lo,x.hi,x.st,x.d].join("|"),T=new Map();times.forEach(x=>{const k=key(x);(T.get(k)||T.set(k,{}).get(k))[x.src]=x.t});
+    const sc=Object.fromEntries(srcs.map(a=>[a,0]));T.forEach(o=>{const v=Object.values(o),mn=Math.min(...v);Object.entries(o).forEach(([a,t])=>sc[a]+=t/mn-1)});
+    const cnt=Object.fromEntries(srcs.map(a=>[a,0]));T.forEach(o=>Object.keys(o).forEach(a=>cnt[a]++));
+    const lab=n=>{const w=(n.match(/\b(gold|silver|bronze|platinum)\b/i)||[])[1];if(w)return w[0].toUpperCase()+w.slice(1).toLowerCase();const l=(n.match(/\b([A-D])\b(?=\s*(?:cut|standard|time|qualif|$))/i)||n.match(/^([A-D])\b/i)||[])[1];return l?l.toUpperCase():n.slice(0,24)};
+    levels=srcs.slice().sort((a,b)=>sc[a]/Math.max(1,cnt[a])-sc[b]/Math.max(1,cnt[b])).map(src=>({src,label:lab(src),n:times.filter(x=>x.src===src).length}));
+    const seen=new Set();levels.forEach((l,i)=>{if(seen.has(l.label))l.label="Level "+(i+1);seen.add(l.label)})}
+  return{times,names:[...names],skipped,levels};
 }
 /* a list may have age groups (needs the birth year) and levels such as A and B (lv); lv "" = one level only */
 const stdHasAge=L=>L.times.some(x=>x.lo>=0||x.hi>=0);
-const stdLevels=L=>[...new Set(L.times.map(x=>x.lv||""))].sort();   // ["A","B"]: A (faster) first
+const stdLevels=L=>L.levels&&L.levels.length?L.levels.filter(l=>L.times.some(x=>x.lv===l)):[...new Set(L.times.map(x=>x.lv||""))].sort();   // saved order (Gold, Silver, Bronze) or ["A","B"]: fastest first
 const stdPools=L=>[...new Set(L.times.map(x=>x.c))].sort();
 function stdTime(L,s,st,d,c,lv){
   const ag=stdHasAge(L);if(ag&&!s.birthYear)return null;const age=s.birthYear?(+L.ageYear||new Date().getFullYear())-s.birthYear:null;
@@ -1924,16 +1935,21 @@ function renderStdAdmin(){
   const pn=$("#stdPanel");if(!pn)return;if(!canEdit()){pn.hidden=true;return}pn.hidden=false;
   const L=stdDoc.lists||[];$("#stdNow").textContent=L.length?`${L.length} list${L.length>1?"s":""} loaded`:"none loaded";
   $("#stdList").innerHTML=L.map(x=>{const lv=stdLevels(x).filter(Boolean),pl=stdPools(x);return`<div class="clubpair"><div class="names"><b>${esc(x.name)}</b><span class="hint">${stdHasAge(x)?`Age counted in ${x.ageYear} · `:""}${lv.length?`Levels ${lv.join(", ")} · `:""}${x.meetCourse?`${x.meetCourse} meet · `:""}${pl.join(" and ")} times and swims · ${x.from||x.to?`swims from ${x.from?fdate(x.from):"…"} to ${x.to?fdate(x.to):"…"}`:"any swim counts"}</span></div>
-    <div class="acts">${stdHasAge(x)?"":`<button type="button" class="lnk" data-stdedit="${esc(x.id)}">Edit</button>`}<button type="button" class="lnk" data-stddel="${esc(x.id)}" style="color:var(--bad)">Remove</button></div></div>`}).join("");
+    <div class="acts">${stdHasAge(x)||(x.levels&&x.levels.length)?"":`<button type="button" class="lnk" data-stdedit="${esc(x.id)}">Edit</button>`}<button type="button" class="lnk" data-stddel="${esc(x.id)}" style="color:var(--bad)">Remove</button></div></div>`}).join("");
 }
 $("#stdFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("#stdMsg"),pv=$("#stdPreview");m.textContent="";
   let P;try{P=parseLenexStandards(await readLenexText(f))}catch(err){P=null}
   if(!P||!P.times.length){stdPending=null;pv.innerHTML="";msg(m,"No qualifying times found. Export the time standards from Splash as Lenex (.lxf or .lef).",false);return}
-  stdPending=P;const yr=(String(P.names[0]||f.name).match(/20\d\d/)||[String(new Date().getFullYear()+1)])[0];
-  const by={};P.times.forEach(x=>{const k=`${x.c} ${x.g==="F"?"girls":x.g==="M"?"boys":"all"} ${x.lo<0?"":x.lo}${x.hi<0?"+":x.hi===x.lo?"":"–"+x.hi}`;by[k]=(by[k]||0)+1});
+  stdPending=P;const lvs=P.levels||[];
+  /* default name: what the level lists have in common, e.g. "SEA Games 2027 selection" */
+  let nm0=P.names[0]||"";if(lvs.length>1){let c=lvs[0].src;lvs.forEach(l=>{while(c&&!l.src.startsWith(c))c=c.slice(0,-1)});c=c.replace(/[\s\-–(:·,]+$/,"").trim();if(c.length>=4)nm0=c}
+  const yr=(String(P.names[0]||f.name).match(/20\d\d/)||[String(new Date().getFullYear()+1)])[0];
+  const by={};P.times.forEach(x=>{const k=`${x.c} ${x.g==="F"?"girls":x.g==="M"?"boys":"all"} ${x.lo<0&&x.hi<0?"open age":(x.lo<0?"":x.lo)+(x.hi<0?"+":x.hi===x.lo?"":"–"+x.hi)}`;by[k]=(by[k]||0)+1});
   pv.innerHTML=`<div class="hint" style="color:var(--fg);margin-top:8px"><b>${P.times.length} qualifying times found</b> in ${esc(f.name)}: ${esc(Object.entries(by).slice(0,12).map(([k,n])=>`${k} (${n})`).join(" · "))}${Object.keys(by).length>12?" …":""}${P.skipped?` · ${P.skipped} relay or unreadable times skipped`:""}</div>
     <form id="fStd" class="clubmerge" autocomplete="off" style="margin-top:8px">
-      <div class="field" style="flex:2 1 260px"><label class="lbl" for="stdName">Meet name</label><input type="text" id="stdName" value="${esc(P.names[0]||"")}" placeholder="e.g. Thailand National Age Group Championships 2027"></div>
+      ${lvs.length>1?`<div style="flex:1 1 100%"><b>${lvs.length} levels found</b> <span class="hint">· fastest first, as Swim Meets Thailand will rank them. Change a name if needed.</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">${lvs.map((l,i)=>`<label class="field" style="margin:0;flex:0 1 200px"><span class="lbl">${i+1}. ${esc(l.src)} (${l.n} times)</span><input type="text" data-stdlv="${i}" value="${esc(l.label)}" maxlength="24"></label>`).join("")}</div></div>`:""}
+      <div class="field" style="flex:2 1 260px"><label class="lbl" for="stdName">Meet name</label><input type="text" id="stdName" value="${esc(nm0)}" placeholder="e.g. Thailand National Age Group Championships 2027"></div>
       <div class="field" style="flex:0 1 120px"><label class="lbl" for="stdYear">Age counted in</label><input type="number" id="stdYear" min="2000" max="2100" value="${yr}"></div>
       <div class="field" style="flex:1 1 160px"><label class="lbl" for="stdFrom">Swims from (optional)</label><input type="date" min="1950-01-01" max="2100-12-31" id="stdFrom"></div>
       <div class="field" style="flex:1 1 160px"><label class="lbl" for="stdTo">Swims until (optional)</label><input type="date" min="1950-01-01" max="2100-12-31" id="stdTo"></div>
@@ -1947,7 +1963,11 @@ $("#stdPanel").addEventListener("submit",async e=>{if(e.target.id!=="fStd")retur
   const name=norm($("#stdName").value),yr=+$("#stdYear").value,from=$("#stdFrom").value,to=$("#stdTo").value;
   if(!name){msg(m,"Enter the meet name.",false);return}if(!(yr>=2000&&yr<=2100)){msg(m,"Enter the year ages are counted in, e.g. 2027.",false);return}
   if(from&&to&&to<from){msg(m,"The end date is before the start date.",false);return}
-  const L={id:"q"+Date.now().toString(36),name,ageYear:yr,from,to,times:stdPending.times,savedAt:new Date().toISOString()};
+  let times=stdPending.times.map(({src,...x})=>x),levels=null;
+  if(stdPending.levels&&stdPending.levels.length>1){const labs=[...document.querySelectorAll("#fStd [data-stdlv]")].map(i=>norm(i.value));
+    if(labs.some(x=>!x)){msg(m,"Give every level a name, e.g. Gold, Silver, Bronze or A, B.",false);return}if(new Set(labs).size!==labs.length){msg(m,"Two levels have the same name.",false);return}
+    const by=Object.fromEntries(stdPending.levels.map((l,i)=>[l.src,labs[i]]));times=stdPending.times.map(({src,...x})=>({...x,lv:by[src]}));levels=labs}
+  const L={id:"q"+Date.now().toString(36),name,ageYear:yr,from,to,times,...(levels?{levels}:{}),savedAt:new Date().toISOString()};
   try{const next={lists:[...(stdDoc.lists||[]).filter(x=>x.name!==name),L]};await db.doc("settings/standards").set(next);stdDoc=next;stdPending=null;$("#stdPreview").innerHTML="";renderStdAdmin();
     msg(m,`Saved “${name}”. Swimmers' pages now show it. Press Publish public data to put it on the website.`,true)}catch(err){msg(m,permErr(err),false)}});
 /* ---- typing or pasting qualifying times (when there is no Lenex file, e.g. a PDF or picture from TASA) ---- */
@@ -5772,7 +5792,7 @@ function publicSnapshot(){
     var meets=Object.fromEntries(meetsById);
   }finally{meetsById=live}
   const rec=JSON.parse(JSON.stringify(recDoc||{}));delete rec.dismissed;
-  return{format:1,published:new Date().toISOString(),swimmers,meets,records:rec,basetimes:btSaved||null,standards:{lists:(stdDoc.lists||[]).map(({id,name,ageYear,from,to,times,meetCourse})=>({id,name,ageYear,from,to,times,meetCourse:meetCourse||""}))},org:{nameTh:org.nameTh||"",nameEn:org.nameEn||"",signer:org.signer||"",titleTh:org.titleTh||"",titleEn:org.titleEn||""}};
+  return{format:1,published:new Date().toISOString(),swimmers,meets,records:rec,basetimes:btSaved||null,standards:{lists:(stdDoc.lists||[]).map(({id,name,ageYear,from,to,times,meetCourse,levels})=>({id,name,ageYear,from,to,times:times.map(({src,...x})=>x),meetCourse:meetCourse||"",...(levels&&levels.length?{levels}:{})}))},org:{nameTh:org.nameTh||"",nameEn:org.nameEn||"",signer:org.signer||"",titleTh:org.titleTh||"",titleEn:org.titleEn||""}};
 }
 let pubWarnOk=false;
 $("#syPub").onclick=()=>{const p=$("#pubGo");p.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>p.focus({preventScroll:true}),400)};
