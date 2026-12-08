@@ -18,6 +18,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
 .demo{font-size:13px;color:var(--muted);background:var(--teal-soft);border-radius:8px;padding:8px 12px;margin-bottom:14px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+/* v4.04 Thai club names: more room under the name so vowels below the letters (ู ุ) clear the colour bar on every font */
+#scrApp header h1.thn{padding-bottom:16px}
+#scrApp header h1.thn::after{bottom:1px}
 /* v4.04 club logo beside the name (only when the approved club profile has one) */
 .hdrid{display:flex;align-items:center;gap:14px}.hdrlogo{width:64px;height:64px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:3px;flex:0 0 auto}
 @media (max-width:760px){.hdrlogo{width:48px;height:48px}}
@@ -3353,7 +3356,7 @@ async function coachPage(clubId,PV,PAR){
     ["addSwimmer","releaseSwimmer","suggestCorrection","editNewSwimmer","addNewSwimmer","requestTransfer","saveCalendar","saveToday","saveGroups","mcRequest","mcSave","mcApply","syncTeam"].forEach(k=>CTX[k]=no);
     CTX.saveSettings=async()=>{};CTX.loadCorrections=async()=>{};CTX.entryMeets=[];CTX.orgMeets=[];CTX.expired=false;CLUB.soon=[];CLUB.over=0}
   document.title=CLUB.short+" · SMT Coach";
-  $("#clubName").textContent=CLUB.name;
+  $("#clubName").textContent=CLUB.name;$("#clubName").classList.toggle("thn",/[\u0e00-\u0e7f]/.test(CLUB.name||""));
   {const lg=$("#clubLogo"),src=(CTX.prof&&CTX.prof.logo)||"";if(lg){if(/^data:image\/(png|jpe?g|webp|gif);base64,/.test(src)||/^https:\/\//.test(src)){lg.src=src;lg.alt=CLUB.name+" logo";lg.hidden=false}else{lg.removeAttribute("src");lg.hidden=true}}}
   const nextEnd=CLUB.buys.filter(b=>buyOn(b,today)&&b.end).map(b=>b.end).sort()[0]||"";
   $("#pkgChips").innerHTML=`${CLUB.limit?`<span class="chip teal">${CLUB.limit} coach slots</span>`:""}${CTX.expired?`<span class="chip" style="color:var(--red);border-color:var(--red)">Expired${CLUB.expires?" "+escH(dShow(CLUB.expires)):""}</span>`:CLUB.soon.length?CLUB.soon.map(b=>`<span class="chip" style="color:var(--red);border-color:var(--red)" title="Ask SMT to renew">${+b.n} slot${+b.n>1?"s":""} end ${escH(dShow(b.end))}</span>`).join(""):nextEnd?`<span class="chip gold">Valid to ${escH(dShow(nextEnd))}</span>`:""}${CLUB.over&&!CTX.expired?`<span class="chip" id="overChip" style="color:#fff;background:var(--red);border-color:var(--red)">Release ${CLUB.over} swimmer${CLUB.over>1?"s":""}</span>`:""}`;
