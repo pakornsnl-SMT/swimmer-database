@@ -795,6 +795,10 @@ table.pbt th{white-space:normal!important;line-height:1.15;vertical-align:bottom
 .xor{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.xor:before,.xor:after{content:"";flex:1;border-top:1px solid var(--line)}
 .xgoogle{display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px var(--body);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}.xgoogle b{color:#4285f4;font-size:17px}
 .xok{background:color-mix(in srgb,#1a8a4a 12%,var(--surface));color:#14683a;border-radius:10px;padding:10px 12px;font-weight:700}
+.xnl{display:flex;flex-direction:column;gap:12px}.xnlc{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.xnlc.main{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 7%,var(--surface))}.xnlc h3{margin:0;font:700 19px var(--display);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.xnlc h3 .ic{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:var(--teal);color:#fff;font-size:17px;flex:0 0 auto}.xnlc.par h3 .ic{background:var(--gold)}
+.xnlc ol{margin:0;padding-left:20px;line-height:1.55}.xnlc .go{width:100%}.xnlw{font-size:15px;line-height:1.5}
 .xreq{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.xreq:first-of-type{border-top:0}
 .pill.ok{background:#e3f4ea;color:#14683a}.pill.bad{background:#fde8ea;color:#a3142b}.pill.wait{background:#fff4d6;color:#7a5200}
 /* v3.80: parent QR box */
@@ -886,7 +890,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.02 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.03 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -3169,7 +3173,10 @@ async function parentHome(u,note){xShow(xLoad());
   const [P,R]=await Promise.all([DB.getParent(u.uid).catch(()=>null),DB.myParentReqs(u.uid).catch(()=>[])]);const ids=P&&P.kids?Object.keys(P.kids):[];
   if(ids.length&&!note){await coachPage("parent",(Object.values(P.kids)[0]||{}).clubName||"My swimmers",{ids,kids:P.kids});return}
   if(!R.length&&!ids.length){const C=await DB.myCoachReq(u.uid);if(C){coachWait(C);return}
-    xShow(xHead(IS_PARENT?"SMT Parent":"SMT Coach")+`<p>Your login works, but it isn't linked to a child or a club yet.</p><p class="hint"><b>Parent:</b> scan the QR code from your child's club.<br><b>Coach:</b> <button class="lnk2" type="button" data-xcoach="1">ask SMT to link you to your club</button>.</p>`+xOut());return}
+    /* v4.03: a clear next step, coach card first (parent card first in the parent app) */
+    const cC=`<div class="xnlc${IS_PARENT?"":" main"}"><h3><span class="ic">🏊</span>I'm a coach</h3><ol><li>Tap the button below.</li><li>Type your name, phone or LINE ID, and your club, then tap <b>Send to SMT</b>.</li><li>SMT checks it and links you. Open this page again to see your club.</li></ol><button class="go" type="button" data-xcoach="1">Ask SMT to link me to my club</button></div>`;
+    const cP=`<div class="xnlc par${IS_PARENT?" main":""}"><h3><span class="ic">👪</span>I'm a parent</h3><ol><li>Ask your child's coach for the club's <b>QR code</b>.</li><li>Scan it with your phone camera and choose your child.</li><li>SMT approves it and you'll see your child's results here.</li></ol></div>`;
+    xShow(xHead(IS_PARENT?"SMT Parent":"SMT Coach")+`<div class="xnl"><div class="xok xnlw">✓ You're logged in. <span style="font-weight:400">One more step: link your login to your club or your child.</span></div>${IS_PARENT?cP+cC:cC+cP}</div>`+xOut());return}
   xShow(xHead("SMT Parent")+(note==="sent"?`<div class="xok">Sent ✓ SMT will check it soon.</div>`:"")+
     `<div class="xstep"><b>Your requests</b>${R.sort((a,b)=>(b.at||0)-(a.at||0)).map(r=>`<div class="xreq"><div>${kidLabel({th:r.kidTh,en:r.kidEn})}<div class="hint">${escH(r.clubName||"")}</div></div>${reqPill(r.status)}</div>`).join("")}</div>`+
     (ids.length?`<button class="go" type="button" data-popen="1">See my child${ids.length>1?"ren":""}</button>`:`<button class="chip teal" type="button" data-xreload="1" style="cursor:pointer;align-self:flex-start;padding:8px 16px">Check again</button>`)+
