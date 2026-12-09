@@ -896,7 +896,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.04 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.05 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -2963,6 +2963,7 @@ async function initDB(){
     saveClub:(id,data)=>F.setDoc(d("clubs",id),data,{merge:true}),
     listUsers:()=>list(c("users")),
     setUser:(uid,data)=>F.setDoc(d("users",uid),data),
+    setUserMerge:(uid,data)=>F.setDoc(d("users",uid),data,{merge:true}),
     delUser:uid=>F.deleteDoc(d("users",uid)),
     roster:clubId=>list(F.query(c("rosters"),F.where("clubId","==",clubId))),
     rosterCount:async clubId=>(await F.getCountFromServer(F.query(c("rosters"),F.where("clubId","==",clubId)))).data().count,
@@ -3472,7 +3473,11 @@ async function adminPage(){
 
   /* ---------- parent QR + requests (v3.80) ---------- */
   const pqUrl=t=>/smdata\.in\.th$/.test(location.hostname)?`${location.origin}/parent/?j=${t}&openExternalBrowser=1`:`${location.origin}${location.pathname}${keepQ("j="+t)}`;
-  const pqMsg=q=>`สวัสดีครับ ผู้ปกครองนักว่ายน้ำ ${q.clubName}\nติดตามผลการว่ายน้ำของลูกได้ในแอป SMT Parent\n1. เปิดลิงก์หรือสแกน QR code\n2. เลือกชื่อลูก ใส่วันเกิดของลูก\n3. สร้างล็อกอิน (อีเมล หรือ Google)\nSMT จะตรวจสอบและอนุมัติให้ภายใน 1 วัน\n\nFollow your child's swimming in the SMT Parent app: open the link, pick your child, type the birth date and make a login. SMT approves it within a day.\n${q.url}`;
+  /* v4.05: the parent LINE message can be edited by the admin; {club} and {link} are filled in. Saved on the admin's own login (users doc, merge). */
+  const PQ_DEF=`สวัสดีครับ ผู้ปกครองนักว่ายน้ำ {club}\nติดตามผลการว่ายน้ำของลูกได้ในแอป SMT Parent\n1. เปิดลิงก์หรือสแกน QR code\n2. เลือกชื่อลูก ใส่วันเกิดของลูก\n3. สร้างล็อกอิน (อีเมล หรือ Google)\nSMT จะตรวจสอบและอนุมัติให้ภายใน 1 วัน\n\nFollow your child's swimming in the SMT Parent app: open the link, pick your child, type the birth date and make a login. SMT approves it within a day.\n{link}`;
+  const pqTpl=()=>(PROFILE&&typeof PROFILE.pqTpl==="string"&&PROFILE.pqTpl.trim())?PROFILE.pqTpl:PQ_DEF;
+  const pqFill=(t,q)=>String(t).split("{club}").join(q.clubName||"").split("{link}").join(q.url||"");
+  const pqMsg=q=>{const t=pqTpl();return pqFill(t.includes("{link}")?t:t+"\n{link}",q)};
   const newTok=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
   async function pqOpen(cid,fresh){const c=A.clubs.find(x=>x.id===cid);if(!c)return;toast("Making the QR code…");
     let tok=c.pqr||"";if(fresh&&tok){await DB.delQR(tok);tok=""}if(!tok){tok=newTok();await DB.saveClub(cid,{pqr:tok});c.pqr=tok}
@@ -3519,6 +3524,13 @@ async function adminPage(){
     if(d.pqr){try{await pqOpen(d.pqr)}catch(err){toast(friendly(err),true)}return true}
     if(d.pqclose){A.pq=null;draw();return true}
     if(d.pqnew){if(!confirmTwice(t,"Press again: the old QR code will stop working"))return true;try{await pqOpen(A.pq.club,true);toast("New QR code made. Post the new one in the parent group.")}catch(err){toast(friendly(err),true)}return true}
+    if(d.pqtpl){const a=d.pqtpl;
+      if(a==="edit"){A.pqEdit=true;draw();return true}
+      if(a==="cancel"){A.pqEdit=false;draw();return true}
+      const v=a==="reset"?"":(($("#pqTplIn")||{}).value||"").trim();
+      if(a==="save"&&!v){toast("The message is empty. Write something or press Back to SMT's standard message.",true);return true}
+      if(a==="save"&&v.length>3000){toast("Too long (max 3,000 characters).",true);return true}
+      DB.setUserMerge(USER.uid,{pqTpl:v}).then(()=>{PROFILE.pqTpl=v;A.pqEdit=false;draw();toast(a==="reset"?"Back to SMT's standard message.":"Message saved. Copy LINE message now uses it.")}).catch(()=>toast("Couldn't save the message. Try again.",true));return true}
     if(d.pqcopy){copyTxt(d.pqcopy==="msg"?pqMsg(A.pq):A.pq.url);return true}
     if(d.pqsave){if(!A.pq.img){toast("The QR picture isn't ready.",true);return true}const a=document.createElement("a");a.href=A.pq.img;a.download=`Parent-QR-${A.pq.clubName}.gif`;a.click();return true}
     if(d.prok||d.prno){const r=(A.preqs||[]).find(x=>x.id===(d.prok||d.prno));if(!r)return true;t.disabled=true;
@@ -3548,7 +3560,7 @@ async function adminPage(){
         <div class="pqin"><div id="pqImg" class="pqimg" aria-label="QR code"></div><div style="flex:1;min-width:240px"><p class="hint" style="margin:0">Post this once in the club's parent LINE group. Parents scan it, pick their child, type the birth date and make a login. You approve them in <b>Requests</b>. ${q.kids.length} swimmer${q.kids.length===1?"":"s"} on the list (updated now).</p>
         <input readonly value="${escH(q.url)}" style="width:100%;margin:8px 0;font-size:13px" onclick="this.select()">
         <div class="row" style="margin:0"><button class="chip teal" data-pqcopy="link" style="cursor:pointer">Copy link</button><button class="chip teal" data-pqcopy="msg" style="cursor:pointer">Copy LINE message</button><button class="chip" data-pqsave="1" style="cursor:pointer">Save QR picture</button><button class="chip" data-pqnew="1" style="cursor:pointer;color:var(--red);border-color:var(--red)">New QR code (old one stops working)</button></div>
-        <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">LINE message</summary><pre class="pqmsg">${escH(msg)}</pre></details></div></div></div>`}
+        <details style="margin-top:8px"${A.pqEdit?" open":""}><summary class="hint" style="cursor:pointer">LINE message${PROFILE&&PROFILE.pqTpl?" (your own wording)":""}</summary>${A.pqEdit?`<p class="hint" style="margin:6px 0 4px">Write your message. <b>{club}</b> becomes the club name and <b>{link}</b> the parent link (added at the end if you leave it out). The same wording is used for every club.</p><textarea id="pqTplIn" rows="11" style="width:100%;font-size:13px;line-height:1.5">${escH(pqTpl())}</textarea><div class="row" style="margin:6px 0 0"><button class="chip teal" data-pqtpl="save" style="cursor:pointer">Save message</button><button class="chip" data-pqtpl="cancel" style="cursor:pointer">Cancel</button><button class="chip" data-pqtpl="reset" style="cursor:pointer">Back to SMT's standard message</button></div>`:`<pre class="pqmsg">${escH(msg)}</pre><button class="chip" data-pqtpl="edit" style="cursor:pointer;margin-top:6px">✎ Edit message</button>`}</details></div></div></div>`}
       h+=`<div class="addm" style="margin:0 0 14px"><b style="font-family:var(--display);font-size:16px">Preview any team</b>
         <p class="hint" style="margin:0">See any club in the results as a coach would: team, swimmers, rankings, goals, relays and reports, for example to show a club before it signs up. Read-only: nothing is saved and no coach slots are used. Meet entries are hidden.</p>
         <div class="row" style="margin:6px 0 0;align-items:center"><input type="text" id="pvName" placeholder="Type part of a club name" style="min-width:280px" autocomplete="off"><button class="chip teal" data-pvfind="1" style="cursor:pointer;padding:7px 14px">Find</button></div><div id="pvList" style="margin-top:6px"></div>
