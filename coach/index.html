@@ -136,6 +136,10 @@ body.printing .printonly{display:block!important}
 body.printing .panel{border:0!important;box-shadow:none!important;padding:0!important}
 body.printing tr,body.printing .kpis{break-inside:avoid}
 body.printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.trrep{max-width:900px}.trstripe{height:4px;width:120px;margin-top:6px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 38%,var(--green) 38% 66%,#fff 66% 71%,var(--blue) 71%)}
+.trkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.trk{background:var(--bg);border-radius:10px;padding:10px 12px}.trk b{display:block;font:700 26px/1.15 var(--display)}.trk span{font-size:12.5px;opacity:.8}
+.trh{font:700 14px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}.trrow{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.tr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.trcols{columns:2 300px;column-gap:22px}.trtab{width:100%;font-size:14px}.trtab td,.trtab th{padding:4px 6px;text-align:left}
 .swrep{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;break-inside:avoid;background:var(--surface)}
 .swsum{background:var(--bg);border-left:4px solid var(--teal);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}.swsum p{margin:3px 0}
 .pbtag{background:var(--red);color:#fff;border-radius:4px;padding:1px 6px;font:700 10px var(--body);vertical-align:middle}.newtag{background:var(--blue);color:#fff;border-radius:4px;padding:1px 6px;font-size:11px}
@@ -899,7 +903,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.08 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.09 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -2008,7 +2012,7 @@ render();
 
 /* ---------- Reports: Download PDF (browser print → Save as PDF) ---------- */
 document.getElementById("view").addEventListener("click",e=>{if(e.target.id!=="rpPdf")return;const old=document.title,m=(ui.rm&&D.meets[ui.rm])||{};
-  document.title=(CLUB.short+" - "+(m.n||"meet report")).replace(/[\\/:*?"<>|]+/g," ");document.body.classList.add("printing");
+  document.title=(CLUB.short+" - "+(ui.rpk==="tm"?(ui.tyr==="all"?"Team history":"Team report "+ui.tyr):(m.n||"meet report"))).replace(/[\\/:*?"<>|]+/g," ");document.body.classList.add("printing");
   const done=()=>{document.body.classList.remove("printing");document.title=old;window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>window.print(),80))});
 
 /* ---------- Reports: one box per swimmer with an automatic summary (English / Thai) ---------- */
@@ -2113,7 +2117,33 @@ document.getElementById("view").addEventListener("click",e=>{if(e.target.id!=="s
   const pg=document.createElement("style");pg.id="stPage";pg.textContent="@page{size:A4 landscape;margin:9mm}";document.head.appendChild(pg);
   const done=()=>{document.body.classList.remove("printing","land");document.title=old;pg.remove();window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>window.print(),80))});
-function reportsView(){ui.rpk=ui.rpk||"meet";return `<div class="noprint rptabs" style="margin-bottom:14px">${segBtns("rpk",[["meet","Meet Report"],["st","Summary of times"],["yr","My Swim Year"],["pf","Portfolio"]])}</div>`+(ui.rpk==="st"?`<h2>Summary of times</h2>`+summaryTimesView():ui.rpk==="yr"?`<h2>My Swim Year ${YEAR}</h2>`+yirView():ui.rpk==="pf"?`<h2 class="noprint">Portfolio</h2>`+portfolioView():meetReportView())}
+/* ---------- Reports: Team report (v4.09, 10 Dec 2026) — read only, from public results ---------- */
+function teamRep(y){ui.trc=ui.trc||{};if(!ui.trc[y]){try{ui.trc[y]=CTX.teamReport?CTX.teamReport(y==="all"?"all":+y):null}catch(e){ui.trc[y]=null}}return ui.trc[y]}
+function teamRepView(){
+  const all=teamRep("all");if(!all)return `<p class="hint">The team report needs the results file. Open the app again with internet.</p>`;
+  const yrs=all.yearList.map(x=>x.y);ui.tyr=ui.tyr||(yrs.includes(String(YEAR))?String(YEAR):yrs[0]||"all");
+  const y=ui.tyr,R=y==="all"?all:teamRep(y);if(!R||!R.swimmers)return `<div class="noprint" style="margin-bottom:10px">${segBtns("tyr",[...yrs.slice(0,6).map(v=>[v,v]),["all","All years"]])}</div><p class="hint">No results for ${esc(CLUB.short)} ${y==="all"?"yet":"in "+y}.</p>`;
+  const mon=d=>d?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+d.slice(5,7)-1]+(y==="all"?" "+d.slice(0,4):""):"";
+  const N=n=>Number(n).toLocaleString("en-US"),k=(v,l,st)=>`<div class="trk"${st?` style="${st}"`:""}><b>${v}</b><span>${l}</span></div>`;
+  const ev=key=>{const[g,c,st,d]=key.split("|");return{g,c:+c,st:+st,d:+d}};
+  let h=`<div class="noprint row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">${segBtns("tyr",[...yrs.slice(0,6).map(v=>[v,v]),["all","All years"]])}<button class="btn" id="rpPdf" type="button">Download PDF</button></div>
+  <div class="trrep"><div class="trhd"><div class="hint">${y==="all"?"Team history · all years":"Team year in review · "+y}</div><h2 style="margin:2px 0 0">${esc(CLUB.name)}</h2><div class="trstripe"></div></div>
+  <div class="trkg">${k(N(R.swimmers),`swimmers · ${R.girls} girls, ${R.boys} boys`)}${y!=="all"?k(N(R.new),"new this year"):k(all.yearList.length,"seasons in the results")}${k(N(R.meetList.length),`competitions · ${N(R.swims)} swims`)}${R.swims?k(Math.round(R.pb/R.swims*100)+"%","of swims were personal bests"):""}</div>
+  <h3 class="trh">Medals · places 1–3</h3><div class="trkg">${k(N(R.gold),"gold","background:#FAEEDA;color:#633806")}${k(N(R.silver),"silver","background:#F1EFE8;color:#444441")}${k(N(R.bronze),"bronze","background:#FAECE7;color:#712B13")}${k(N(R.finals),"finals swum")}</div>
+  ${R.relay.gold+R.relay.silver+R.relay.bronze?`<p class="hint" style="margin:6px 0 0">Relays: ${R.relay.gold} gold · ${R.relay.silver} silver · ${R.relay.bronze} bronze</p>`:""}`;
+  if(R.natList.length)h+=`<h3 class="trh">Representing Thailand 🇹🇭</h3><p style="margin:0 0 6px"><b>${R.natN} swimmer${R.natN===1?"":"s"}</b> swam for Thailand${y==="all"?"":" this year"}</p>${R.natList.map(([m,L])=>`<div class="trrow"><span>${esc(m)}</span><span class="hint" style="text-align:right">${L.map(esc).join(" · ")}</span></div>`).join("")}`;
+  if(R.recs.length)h+=`<h3 class="trh">Records</h3>${R.recs.slice(0,12).map(x=>`<div class="trrow"><span>${x.cat==="NR"?"National record":"Age-group record "+esc(String(x.ag).replace("-","–"))} · ${x.g==="F"?"Women":"Men"} ${x.d} ${esc(x.st)} (${x.c==="LCM"?"50 m":"25 m"})</span><span><b>${fmt(x.t)}</b> <span class="hint">${esc(x.name)} · ${dShort(x.date)}</span></span></div>`).join("")}`;
+  const two=[];
+  if(R.goldList.length)two.push(`<div><h3 class="trh">Most gold medals</h3>${R.goldList.map(([n,c])=>`<div class="trrow"><span>${esc(n)}</span><b>${c}</b></div>`).join("")}</div>`);
+  if(y!=="all"&&R.most.length)two.push(`<div><h3 class="trh">Most improved (vs ${y-1})</h3>${R.most.map(([p,n])=>`<div class="trrow"><span>${esc(n)}</span><b style="color:var(--green)">−${p.toFixed(1)}%</b></div>`).join("")}</div>`);
+  if(two.length)h+=`<div class="tr2">${two.join("")}</div>`;
+  if(y==="all")h+=`<h3 class="trh">Season by season</h3><div class="tw"><table class="trtab"><thead><tr><th>Year</th><th>Swimmers</th><th>Meets</th><th>Swims</th><th>🥇</th><th>🥈</th><th>🥉</th></tr></thead><tbody>${R.yearList.map(x=>`<tr><td><b>${x.y}</b></td><td>${x.sw}</td><td>${x.meets}</td><td>${N(x.swims)}</td><td>${x.g}</td><td>${x.s}</td><td>${x.b}</td></tr>`).join("")}</tbody></table></div>`;
+  h+=`<h3 class="trh">Competitions · swims</h3><div class="trcols">${R.meetList.map(m=>`<div class="trrow"><span>${esc(m.name)} <span class="hint">· ${mon(m.s)}</span></span><span>${m.n||"relay"}</span></div>`).join("")}</div>`;
+  if(y==="all"){const B=Object.entries(R.bests).map(([key,v])=>({...ev(key),v})).filter(x=>x.c===1&&(x.g==="F"||x.g==="M")).sort((a,b)=>(a.g<b.g?-1:a.g>b.g?1:0)||a.st-b.st||a.d-b.d);
+    if(B.length)h+=`<h3 class="trh">Club bests · 50 m pool</h3><div class="tw"><table class="trtab"><thead><tr><th>Event</th><th>Time</th><th>Swimmer</th><th>Date</th></tr></thead><tbody>${B.map(x=>`<tr><td>${x.g==="F"?"Girls":"Boys"} ${x.d} ${SN[x.st]}</td><td><b>${fmt(x.v[0])}</b></td><td>${esc(x.v[1])}</td><td class="hint">${dShort(x.v[2])}</td></tr>`).join("")}</tbody></table></div>`}
+  h+=`<p class="hint" style="margin-top:14px;font-size:11.5px">Results from Swim Meets Thailand · smdata.in.th · Medals = places 1–3 in finals and timed finals (individual) · Swimmers count for the club they swam for at each meet.</p></div>`;
+  return h}
+function reportsView(){ui.rpk=ui.rpk||"meet";return `<div class="noprint rptabs" style="margin-bottom:14px">${segBtns("rpk",[["meet","Meet Report"],["st","Summary of times"],["yr","My Swim Year"],["pf","Portfolio"],["tm","Team report"]])}</div>`+(ui.rpk==="tm"?teamRepView():ui.rpk==="st"?`<h2>Summary of times</h2>`+summaryTimesView():ui.rpk==="yr"?`<h2>My Swim Year ${YEAR}</h2>`+yirView():ui.rpk==="pf"?`<h2 class="noprint">Portfolio</h2>`+portfolioView():meetReportView())}
 
 /* ---------- Reports: My Swim Year (year-in-review picture per swimmer, 1080×1350, 11 Nov 2026) ---------- */
 function yirData(s){const now=ALL.filter(x=>x.s===s&&x.r.d.startsWith(YEAR));if(!now.length)return null;const z=season(s);
@@ -3082,6 +3112,57 @@ async function loadPublic(){if(PUB)return PUB;let txt="",cached=false;
   PUB.swimmers.forEach(s=>{for(const k in s.rs){const a=s.rs[k];while(a.length<17)a.push(0)}});PUB.byId=new Map(PUB.swimmers.map(s=>[s.id,s]));return PUB}
 const SNUM={Freestyle:1,Backstroke:2,Breaststroke:3,Butterfly:4,IM:5,Medley:5};
 let PEOPLE={};
+/* v4.09 Team report (10 Dec 2026): the club's year (or all years) from public results. Read only.
+   A swim counts for the club when the swimmer swam for this club AT THAT MEET (team in the results file):
+   the club's own names/code, or the team most of today's roster swam under at that meet. National teams never count. */
+function teamReport(pub,rosterIds,CLUB,year){
+  const M=pub.meets,mday={};for(const id in M){const m=M[id];if(m&&m.s)mday[id]=Date.parse(m.s+"T00:00:00Z")}
+  const dateOf=a=>{const t=mday[a[0]];return t==null?null:new Date(t+(a[1]||0)*864e5).toISOString().slice(0,10)};
+  const valid=a=>a[7]>0&&(!a[10]||String(a[10]).toUpperCase().startsWith("EXH"));
+  const nm=s=>String(s||"").toLowerCase().replace(/\s+/g," ").trim().replace(/[\s-]*[\("]?\b[a-e]\b[\)"]?$/,"").trim(),NAT=/^(thailand|tha|thai|ประเทศไทย|ทีมชาติไทย|ไทย)$/i;
+  const names=new Set([CLUB.name,CLUB.nameEn,CLUB.resultsName,CLUB.short].map(nm).filter(Boolean)),code=String(CLUB.id||"").toUpperCase();
+  const tmOf=(mid,i)=>{const m=M[mid];return m&&m.tm&&i>0&&m.tm[i-1]?m.tm[i-1]:null};
+  const cnt=new Map();for(const id of rosterIds){const s=pub.byId.get(id);if(!s)continue;const seen=new Set();for(const k in s.rs||{}){const a=s.rs[k];if(!a[16]||!valid(a))continue;const key=a[0]+"|"+a[16];if(seen.has(key))continue;seen.add(key);cnt.set(key,(cnt.get(key)||0)+1)}}
+  const top=new Map();cnt.forEach((n,key)=>{const mid=key.split("|")[0],o=top.get(mid);if(!o||n>o[1])top.set(mid,[key,n])});
+  /* a team only counts through the roster when today's swimmers are at least half of that team at that meet (not a province or school team they joined) */
+  const size=new Map();for(const s of pub.swimmers){const seen=new Set();for(const k in s.rs||{}){const a=s.rs[k];if(!a[16])continue;const key=a[0]+"|"+a[16];if(top.has(a[0])&&top.get(a[0])[0]===key&&!seen.has(key)){seen.add(key);size.set(key,(size.get(key)||0)+1)}}}
+  const okKey=new Map(),isMine=(mid,i)=>{const key=mid+"|"+i;if(okKey.has(key))return okKey.get(key);const t=tmOf(mid,i);let ok=false;
+    if(t&&!NAT.test(String(t[0]||"").trim())&&!NAT.test(String(t[1]||"").trim())){ok=names.has(nm(t[0]))||(!!code&&String(t[1]||"").toUpperCase()===code);if(!ok){const o=top.get(mid);ok=!!o&&o[0]===key&&o[1]>=2&&o[1]*2>=(size.get(key)||1e9)}}
+    okKey.set(key,ok);return ok};
+  const inY=d=>year==="all"||d.slice(0,4)===String(year);
+  const R={year,swimmers:0,girls:0,boys:0,new:0,swims:0,gold:0,silver:0,bronze:0,finals:0,pb:0,meets:{},nat:{},golds:{},recs:[],years:{},bests:{},relay:{gold:0,silver:0,bronze:0},most:[]};
+  const seenRel=new Set(),who=new Map();
+  for(const s of pub.swimmers){const all=[];for(const k in s.rs||{}){const a=s.rs[k];if(!valid(a))continue;const d=dateOf(a);if(d)all.push([a,d])}
+    if(!all.length)continue;all.sort((x,y)=>x[1]<y[1]?-1:x[1]>y[1]?1:0);
+    const mine=all.filter(([a,d])=>a[16]&&inY(d)&&isMine(a[0],a[16]));
+    let rmine=[];for(const k in s.rl||{}){const a=s.rl[k];if(!Array.isArray(a)||!(a[7]>0)||!a[10])continue;const d=dateOf(a);if(d&&inY(d)&&isMine(a[0],a[10]))rmine.push([a,d])}
+    if(!mine.length&&!rmine.length)continue;
+    const nmS=s.nameTh||s.nameEn||"";who.set(s.id,nmS);R.swimmers++;if(s.gender==="F")R.girls++;else if(s.gender==="M")R.boys++;
+    if(year!=="all"&&all[0][1].slice(0,4)===String(year))R.new++;
+    const best=new Map();
+    for(const[a,d]of all){const ev=a[4]+"|"+a[2]+"|"+a[3];const pv=best.get(ev);
+      if(mine.some(x=>x[0]===a)){R.swims++;const y=d.slice(0,4),Y=R.years[y]||(R.years[y]={sw:new Set(),meets:new Set(),swims:0,g:0,s:0,b:0});Y.sw.add(s.id);Y.meets.add(a[0]);Y.swims++;
+        R.meets[a[0]]=(R.meets[a[0]]||0)+1;
+        if((a[5]==="FIN"||a[5]==="TIM"||!a[5])&&a[6]>=1&&a[6]<=3){const k=["gold","silver","bronze"][a[6]-1];R[k]++;Y["gsb"[a[6]-1]]++;if(a[6]===1)R.golds[nmS]=(R.golds[nmS]||0)+1}
+        if(a[5]==="FIN")R.finals++;
+        if(pv!=null&&a[7]<pv)R.pb++;
+        const bk=(s.gender||"")+"|"+ev,b=R.bests[bk];if(!b||a[7]<b[0])R.bests[bk]=[a[7],nmS,d,(M[a[0]]||{}).n||""]}
+      if(pv==null||a[7]<pv)best.set(ev,a[7])}
+    for(const[a,d]of rmine){const y=d.slice(0,4),Y=R.years[y]||(R.years[y]={sw:new Set(),meets:new Set(),swims:0,g:0,s:0,b:0});Y.sw.add(s.id);Y.meets.add(a[0]);R.meets[a[0]]=R.meets[a[0]]||0;
+      const rk=[a[0],a[2],a[3],a[5]||"",a[11]||0,a[10],a[6]].join("|");if(!seenRel.has(rk)){seenRel.add(rk);if((a[5]==="FIN"||a[5]==="TIM"||!a[5])&&a[6]>=1&&a[6]<=3)R.relay[["gold","silver","bronze"][a[6]-1]]++}}
+    for(const[a,d]of all){if(!inY(d))continue;const t=tmOf(a[0],a[16]);if(t&&(NAT.test(String(t[0]||"").trim())||NAT.test(String(t[1]||"").trim()))){(R.nat[(M[a[0]]||{}).n||a[0]]=R.nat[(M[a[0]]||{}).n||a[0]]||new Set()).add(nmS)}}
+    if(year!=="all"){const pY=String(year-1),ev=new Map();for(const[a,d]of all){if(a[4]!==1)continue;const y=d.slice(0,4);if(y!==pY&&y!==String(year))continue;const k=a[2]+"|"+a[3],o=ev.get(k)||[0,0],i=y===pY?0:1;if(!o[i]||a[7]<o[i])o[i]=a[7];ev.set(k,o)}
+      const g=[...ev.values()].filter(o=>o[0]&&o[1]).map(o=>(o[0]-o[1])/o[0]*100);if(g.length>=2)R.most.push([g.reduce((x,y)=>x+y,0)/g.length,nmS])}}
+  const names2=new Set(who.values());
+  ["LCM","SCM"].forEach(c=>{const L=pub.records&&pub.records[c]&&pub.records[c].list||[];L.forEach(x=>{if(x.relay||!x.date||!inY(x.date)||!names2.has(x.name))return;R.recs.push({c,cat:x.cat,ag:x.ag||"",g:x.g,st:x.st,d:x.d,t:Math.round(x.t*100),name:x.name,date:x.date})})});
+  R.recs.sort((a,b)=>a.date<b.date?1:-1);
+  R.meetList=Object.entries(R.meets).map(([id,n])=>({id,n,name:(M[id]||{}).n||id,s:(M[id]||{}).s||"",t:(M[id]||{}).t||"C"})).sort((a,b)=>a.s<b.s?-1:1);
+  R.natList=Object.entries(R.nat).map(([k,v])=>[k,[...v].sort((a,b)=>a.localeCompare(b,"th"))]);R.natN=new Set(R.natList.flatMap(x=>x[1])).size;delete R.nat;
+  R.goldList=Object.entries(R.golds).sort((a,b)=>b[1]-a[1]).slice(0,5);delete R.golds;
+  R.most=R.most.sort((a,b)=>b[0]-a[0]).slice(0,5);
+  R.yearList=Object.entries(R.years).map(([y,Y])=>({y,sw:Y.sw.size,meets:Y.meets.size,swims:Y.swims,g:Y.g,s:Y.s,b:Y.b})).sort((a,b)=>a.y<b.y?1:-1);delete R.years;
+  R.allYears=[...new Set(Object.keys(mday).map(id=>M[id].s.slice(0,4)))];
+  return R}
 function buildData(pub,rosterIds,year){
   const M=pub.meets,mday={};for(const id in M){const m=M[id];if(m&&m.s)mday[id]=Date.parse(m.s+"T00:00:00Z")}
   const dateOf=a=>{const t=mday[a[0]];return t==null?null:new Date(t+(a[1]||0)*864e5).toISOString().slice(0,10)};
@@ -3342,6 +3423,7 @@ async function coachPage(clubId,PV,PAR){
     suggestCorrection:async v=>{await DB.addCorrection({...v,clubId:CLUB.id,clubName:CLUB.name});await CTX.loadCorrections()},
     editNewSwimmer:async(id,patch)=>{if(!PEOPLE[id])return;const{sent,...was}=PEOPLE[id];PEOPLE[id]={...was,...patch};await DB.setData(CLUB.id,"people",{m:PEOPLE});APP.reload(buildData(pub,ids,year))},
     teamHy3:(m,S)=>teamHy3(m,{clubName:CLUB.nameEn||CLUB.resultsName||CLUB.name,clubShort:CLUB.short,code:CLUB.id,names:D.sw.filter(x=>S.names.has(x.id)).map(x=>({id:x.id,th:x.th,en:x.en,g:x.g,by:x.by,nt:x.nt,age:S.ages[x.id]})),ent:S.ent,rel:S.rel,people:PEOPLE}),
+    teamReport:y=>teamReport(pub,ids,CLUB,y),
     teamLxf:(m,S)=>teamLxf(m,{clubName:CLUB.resultsName||CLUB.name,clubShort:CLUB.short,names:D.sw.filter(x=>S.names.has(x.id)).map(x=>({id:x.id,th:x.th,en:x.en,g:x.g,by:x.by,nt:x.nt,age:S.ages[x.id]})),ent:S.ent,rel:S.rel,people:PEOPLE}),
     addNewSwimmer:async v=>{if(CLUB.limit&&ids.length>=CLUB.limit)return{full:true};const id="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
       const r=await DB.addToRoster(id,CLUB);if(!r.ok)return r;PEOPLE[id]={...v,isNew:1,src:"coach",at:new Date().toISOString()};await DB.setData(CLUB.id,"people",{m:PEOPLE});ids=ids.concat(id);APP.reload(buildData(pub,ids,year));return{ok:true,id}},
