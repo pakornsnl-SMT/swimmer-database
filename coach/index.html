@@ -907,7 +907,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.09 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.10 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1793,13 +1793,16 @@ async function certCanvas(C){
     ry+=z.rh;x.fillStyle="#e3e8f2";x.fillRect(X0,ry-1,TW,1)});
   if(C.recs.length){let yy=ry+6+z.tb*1.1;C.recs.forEach(t=>{cText(x,"★ "+t,z.tb*.95,yy,{x:cx,w:700,c:"#c20c21"});yy+=z.tb*1.45})}
   /* footer */
-  [[40,"#1f53c8"],[14,"#2fc172"],[22,"#e3203a"]].reduce((bx,[w,c])=>{cRR(x,bx,FT+10,w,4,2);x.fillStyle=c;x.fill();return bx+w+6},cx-44);
-  x.font=`400 12px ${CFB}`;const f1="This certificate is issued by ",f1w=x.measureText(f1).width;x.font=`700 12px ${CFB}`;const f2w=x.measureText("Swim Meets Thailand").width;
-  cText(x,f1,12,FT+32,{x:cx-(f1w+f2w)/2,a:"left",c:"#5a6886"});cText(x,"Swim Meets Thailand",12,FT+32,{x:cx-(f1w+f2w)/2+f1w,a:"left",w:700});
-  /* v3.99: credit the meet's results operator (staff app "Results by"); nothing extra for SMT's own meets */
-  const now=new Date(),by=String((C.m||{}).by||"").trim(),byOn=by&&!/^(smt|swim meets thailand)$/i.test(by);
-  cText(x,"PB and \u201cbest before\u201d are based on results in SMT\u2019s data.",10.5,FT+64,{x:cx,c:"#7a869e"});
-  cText(x,`${byOn?`Results by ${by} · smdata.in.th`:"Results from smdata.in.th"} · issued ${now.getDate()} ${certMonths[now.getMonth()]} ${now.getFullYear()}`,12,FT+48,{x:cx,c:"#5a6886"});
+  /* v4.10: the results operator gets a badge on top ("Results by RaceSwim"); SMT is credited on the second line. SMT's own meets: no badge. */
+  const now=new Date(),by=String((C.m||{}).by||"").trim(),byOn=by&&!/^(smt|swim meets thailand)$/i.test(by),iss=`issued ${now.getDate()} ${certMonths[now.getMonth()]} ${now.getFullYear()}`;
+  const smt=(yy)=>{x.font=`400 12.5px ${CFB}`;const f1="This certificate is issued by ",f1w=x.measureText(f1).width;x.font=`700 12.5px ${CFB}`;const f2w=x.measureText("Swim Meets Thailand").width;
+    cText(x,f1,12.5,yy,{x:cx-(f1w+f2w)/2,a:"left",c:"#5a6886"});cText(x,"Swim Meets Thailand",12.5,yy,{x:cx-(f1w+f2w)/2+f1w,a:"left",w:700,c:"#13286b"})};
+  const top=byOn?FT+2:FT+10;[[40,"#1f53c8"],[14,"#2fc172"],[22,"#e3203a"]].reduce((bx,[w,c])=>{cRR(x,bx,top,w,4,2);x.fillStyle=c;x.fill();return bx+w+6},cx-44);
+  if(byOn){x.font=`400 12.5px ${CFB}`;const lw=x.measureText("Results by ").width;x.font=`700 17px ${CFB}`;let nm=by;while(x.measureText(nm).width>360&&nm.length>4)nm=nm.slice(0,-2);if(nm!==by)nm=nm.trim()+"…";const nw=x.measureText(nm).width;
+    const bw=lw+nw+34,bh=28,bx=cx-bw/2,byy=FT+13;cRR(x,bx,byy,bw,bh,bh/2);x.fillStyle="#eef3fd";x.fill();x.strokeStyle="#1f53c8";x.lineWidth=1.5;x.stroke();
+    cText(x,"Results by ",12.5,byy+19,{x:bx+17,a:"left",c:"#5a6886"});cText(x,nm,17,byy+19.5,{x:bx+17+lw,a:"left",w:700,c:"#13286b"});
+    smt(FT+58);cText(x,`smdata.in.th · ${iss}`,12,FT+73,{x:cx,c:"#5a6886"});cText(x,"PB and \u201cbest before\u201d are based on results in SMT\u2019s data.",10.5,FT+87,{x:cx,c:"#7a869e"})}
+  else{smt(FT+32);cText(x,`Results from smdata.in.th · ${iss}`,12,FT+48,{x:cx,c:"#5a6886"});cText(x,"PB and \u201cbest before\u201d are based on results in SMT\u2019s data.",10.5,FT+64,{x:cx,c:"#7a869e"})}
   x.restore();
   /* frame */
   const ring=(o,w,c)=>{x.strokeStyle=c;x.lineWidth=w;cRR(x,18-o,18-o,CW-36+2*o,CH-36+2*o,18+o);x.stroke()};ring(2,4,"#173f9e");ring(5.5,3,"#fff");ring(7.75,1.5,"#c99a1a");
