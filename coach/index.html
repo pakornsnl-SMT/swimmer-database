@@ -920,7 +920,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.16 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.17 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -3040,7 +3040,8 @@ async function initDB(){
     delUser:uid=>F.deleteDoc(d("users",uid)),
     roster:clubId=>list(F.query(c("rosters"),F.where("clubId","==",clubId))),
     rosterCount:async clubId=>(await F.getCountFromServer(F.query(c("rosters"),F.where("clubId","==",clubId)))).data().count,
-    addToRoster:(sid,club)=>F.runTransaction(db,async tx=>{const r=d("rosters",sid),s=await tx.get(r);if(s.exists())return{taken:s.data().clubName||s.data().clubId,takenId:s.data().clubId};tx.set(r,{clubId:club.id,clubName:club.name,since:F.serverTimestamp()});return{ok:true}}),
+    addToRoster:(sid,club,extra)=>F.runTransaction(db,async tx=>{const r=d("rosters",sid),s=await tx.get(r);if(s.exists())return{taken:s.data().clubName||s.data().clubId,takenId:s.data().clubId};tx.set(r,{clubId:club.id,clubName:club.name,since:F.serverTimestamp(),...(extra||{})});return{ok:true}}),
+    switched:()=>list(F.query(c("rosters"),F.where("was",">",""))),markSwitched:sid=>F.updateDoc(d("rosters",sid),{wasDone:true}),
     release:sid=>F.deleteDoc(d("rosters",sid)),
     bulkAdd:async(ids,club)=>{let n=0,skip=0;for(let i=0;i<ids.length;i+=1){const r=await DB.addToRoster(ids[i],club);r.ok?n++:skip++}return{n,skip}},
     getData:async(clubId,key)=>{const s=await F.getDoc(d("clubs",clubId,"data",key));return s.exists()?s.data():null},
@@ -3106,7 +3107,8 @@ function mockDB(){ /* test copy kept in this browser only (for checking screens 
     getUser:async uid=>wait(S.users[uid]||null),getClub:async id=>wait(S.clubs[id]?{id,...S.clubs[id]}:null),listClubs:async()=>wait(Object.entries(S.clubs).map(([id,v])=>({id,...v}))),saveClub:async(id,v)=>{S.clubs[id]={...(S.clubs[id]||{}),...v};save()},
     listUsers:async()=>wait(Object.entries(S.users).map(([id,v])=>({id,...v}))),setUser:async(uid,v)=>{S.users[uid]=v;save()},delUser:async uid=>{delete S.users[uid];save()},
     roster:async cl=>wait(Object.entries(S.rosters).filter(([,v])=>v.clubId===cl).map(([id,v])=>({id,...v}))),rosterCount:async cl=>Object.values(S.rosters).filter(v=>v.clubId===cl).length,
-    addToRoster:async(sid,club)=>{await wait();const r=S.rosters[sid];if(r)return{taken:r.clubName,takenId:r.clubId};S.rosters[sid]={clubId:club.id,clubName:club.name,since:Date.now()};save();return{ok:true}},
+    switched:async()=>wait(Object.entries(S.rosters).filter(([,v])=>v.was).map(([id,v])=>({id,...v}))),markSwitched:async sid=>{if(S.rosters[sid])S.rosters[sid].wasDone=true;save()},
+    addToRoster:async(sid,club,extra)=>{await wait();const r=S.rosters[sid];if(r)return{taken:r.clubName,takenId:r.clubId};S.rosters[sid]={clubId:club.id,clubName:club.name,since:Date.now(),...(extra||{})};save();return{ok:true}},
     release:async sid=>{delete S.rosters[sid];save()},bulkAdd:async(ids,club)=>{let n=0,skip=0;ids.forEach(i=>{if(S.rosters[i])skip++;else{S.rosters[i]={clubId:club.id,clubName:club.name,since:Date.now()};n++}});save();return{n,skip}},
     getData:async(cl,k)=>wait((S.data[cl]||{})[k]||null),setData:async(cl,k,v)=>{(S.data[cl]=S.data[cl]||{})[k]=v;save()},
     myTransfers:async cl=>Object.entries(S.transfers).filter(([,t])=>t.toClub===cl).map(([id,t])=>({id,...t})),allTransfers:async()=>Object.entries(S.transfers).map(([id,t])=>({id,...t})),
@@ -3438,6 +3440,33 @@ function rankAt(sid,st,d,course,until){const ck=sid+"|"+st+"|"+d+"|"+course+"|"+
 function rankAt0(sid,st,d,course,until){const me=PUB.byId.get(sid);if(!me||!me.birthYear)return null;const L=rankIndex().get(me.gender+"|"+me.birthYear+"|"+st+"-"+d+"|"+course)||[],from=until.slice(0,4)+"-01-01",best=new Map();
   for(const [t,dt,id] of L)if(dt>=from&&dt<=until&&(!best.has(id)||t<best.get(id)))best.set(id,t);
   if(!best.has(sid))return null;const times=[...best.values()].sort((a,b)=>a-b),mine=best.get(sid);return{rank:times.indexOf(mine)+1,total:times.length,times,mine}}
+/* v4.17: a swimmer the coach added by hand ("new", id n…) is switched to the SMT swimmer once SMT has results for the child.
+   1) public.json ln {nid: sid}: the staff app matched the citizen ID privately (certain);
+   2) otherwise same gender + birth year + same Thai or English name (spaces and capitals ignored), and only one such swimmer.
+   The roster, the coach's private details (birth date, ID) and entries in meets that aren't over move to the SMT swimmer. */
+const nmKey=x=>String(x||"").normalize("NFC").replace(/[\s.\-']+/g,"").toLowerCase();
+function swapIds(o,a,b){let ch=false;if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(o[i]===a){o[i]=b;ch=true}else if(o[i]&&typeof o[i]==="object"&&swapIds(o[i],a,b))ch=true}return ch}
+  if(!o||typeof o!=="object"||Object.getPrototypeOf(o)!==Object.prototype)return false;
+  for(const k of Object.keys(o)){let v=o[k];if(v===a){o[k]=v=b;ch=true}else if(v&&typeof v==="object"&&swapIds(v,a,b))ch=true;if(k===a){if(!(b in o))o[b]=v;delete o[k];ch=true}}return ch}
+function smtMatch(pub,nid,p){const ln=pub.ln&&pub.ln[nid];if(ln&&pub.byId.get(ln))return{sid:ln,how:"id"};
+  const by=+String(p.dob||"").slice(0,4),th=nmKey([p.thF,p.thL].join("")),en=nmKey([p.enF,p.enL].join(""));if(!by||!p.g||(!th&&!en))return null;
+  const L=pub.swimmers.filter(s=>s.gender===p.g&&+s.birthYear===by&&((th&&nmKey(s.nameTh)===th)||(en&&nmKey(s.nameEn)===en)));
+  return L.length===1?{sid:L[0].id,how:"name"}:L.length>1?{many:L.length}:null}
+async function autoLink(pub,ids,club,meets,docs,today){const out={ids:ids.slice(),linked:[],maybe:[],dirty:false};
+  for(const nid of ids.filter(i=>i[0]==="n")){const p=PEOPLE[nid];if(!p||!p.isNew)continue;const m=smtMatch(pub,nid,p);if(!m)continue;
+    const nm=[p.thF,p.thL].filter(Boolean).join(" ")||[p.enF,p.enL].join(" ");
+    if(m.many){out.maybe.push({nid,nm,why:m.many+" SMT swimmers with this name and birth year"});continue}
+    const sid=m.sid;if(!out.ids.includes(sid)){const r=await DB.addToRoster(sid,club,{was:nid,how:m.how});if(!r.ok){out.maybe.push({nid,nm,why:"already in "+(r.taken||"another team")+"'s coach team"});continue}}
+    await DB.release(nid);out.ids=out.ids.filter(x=>x!==nid);if(!out.ids.includes(sid))out.ids.push(sid);
+    const q=PEOPLE[sid]||{};PEOPLE[sid]={...q,dob:q.dob||p.dob||"",cid:q.cid||p.cid||"",from:nid,linkedAt:new Date().toISOString()};delete PEOPLE[nid];out.dirty=true;
+    for(const [k,v] of Object.entries(docs))if(v&&swapIds(v,nid,sid))DB.setData(club.id,k,v).catch(e=>console.error("link "+k,e));
+    for(const mt of meets){if((mt.end||mt.start||"")<today)continue;try{const cur=await DB.meetClub(mt.id,club.id);if(!cur||!JSON.stringify(cur).includes(nid))continue;
+      await DB.applyEntry(mt.id,club.id,c=>{const before=Object.fromEntries(Object.keys(c).map(k=>[k,JSON.stringify(c[k])]));swapIds(c,nid,sid);const o={};for(const k of Object.keys(c))if(k!=="updatedAt"&&JSON.stringify(c[k])!==before[k])o[k]=c[k];return o})}catch(e){console.error("link entries",mt.id,e)}}
+    const sw=pub.byId.get(sid);out.linked.push({sid,nm,n:sw?Object.keys(sw.rs||{}).length+((sw.rl&&Object.keys(sw.rl).length)||0):0})}
+  if(out.dirty)await DB.setData(club.id,"people",{m:PEOPLE}).catch(e=>console.error("link people",e));return out}
+/* admin: parents linked to a switched "new" swimmer follow it to the SMT swimmer (only SMT may write parents/{uid}) */
+async function fixParentLinks(){try{const sw=(await DB.switched()).filter(r=>!r.wasDone&&r.was);if(!sw.length)return 0;const P=await DB.listParents();let n=0;
+  for(const r of sw){for(const pa of P){const k=pa.kids||{};if(k[r.was]){await DB.linkKid(pa.id,pa.email||"",r.id,k[r.was]);await DB.unlinkKid(pa.id,r.was);n++}}await DB.markSwitched(r.id)}return n}catch(e){console.error("fixParentLinks",e);return 0}}
 async function coachPage(clubId,PV,PAR){
   if(!clubId){show("#scrLogin");$("#loginMsg").textContent="Your account isn't linked to a club yet. Please contact SMT.";return}
   setLoad(PV?"Loading the preview…":"Loading your club…");
@@ -3445,11 +3474,13 @@ async function coachPage(clubId,PV,PAR){
   let pvIds=PAR?PAR.ids.slice():null;if(PV&&!PAR){const P=await loadPublic(),nm=PV.trim().toLowerCase(),y=String(new Date().getFullYear()-1),all=P.swimmers.filter(s=>String(s.club||"").trim().toLowerCase()===nm);pvIds=(all.some(s=>(s.lastMeet||"")>=y)?all.filter(s=>(s.lastMeet||"")>=y):all).map(s=>s.id)}
   const club=PV?{id:"preview",name:PV,short:PV,buys:[{n:Math.max(1,pvIds.length),start:"2000-01-01",end:"2999-12-31"}]}:await DB.getClub(clubId);if(!club){show("#scrLogin");$("#loginMsg").textContent="Club not found. Please contact SMT.";return}
   const FREE=club.plan==="free",EMPTY_PUB={swimmers:[],meets:{},records:[],standards:[],byId:new Map()};
-  const [ro,pub,cal,set,tr,meets,ppl,tdy,grp]=PV?[pvIds.map(id=>({id})),await loadPublic(),null,null,[],[],null,null,null]:await Promise.all([DB.roster(clubId),FREE?Promise.resolve(EMPTY_PUB):loadPublic(),DB.getData(clubId,"calendar"),DB.getData(clubId,"settings"),DB.myTransfers(clubId).catch(()=>[]),DB.listMeets().catch(e=>{console.error(e);setTimeout(()=>toast("Couldn't load the SMT meet list: "+friendly(e)+" ("+(e&&e.code||"")+")",true),1500);return[]}),DB.getData(clubId,"people").catch(()=>null),DB.getData(clubId,"today").catch(()=>null),DB.getData(clubId,"groups").catch(()=>null)]);
+  const [ro,pub,cal,set,tr,meets,ppl,tdy,grp]=PV?await(async()=>{const P=await loadPublic();if(PAR&&P.ln)pvIds=[...new Set(pvIds.map(i=>P.ln[i]||i))];return[pvIds.map(id=>({id})),P,null,null,[],[],null,null,null]})():await Promise.all([DB.roster(clubId),FREE?Promise.resolve(EMPTY_PUB):loadPublic(),DB.getData(clubId,"calendar"),DB.getData(clubId,"settings"),DB.myTransfers(clubId).catch(()=>[]),DB.listMeets().catch(e=>{console.error(e);setTimeout(()=>toast("Couldn't load the SMT meet list: "+friendly(e)+" ("+(e&&e.code||"")+")",true),1500);return[]}),DB.getData(clubId,"people").catch(()=>null),DB.getData(clubId,"today").catch(()=>null),DB.getData(clubId,"groups").catch(()=>null)]);
   setLoad("Working out rankings…");await new Promise(r=>setTimeout(r,0));
   const year=new Date().getFullYear(),today=dayLocal();
-  PEOPLE=(ppl&&ppl.m)||{};let ids=ro.map(r=>r.id);const D=buildData(pub,ids,year);
-  const CLUB={id:club.id,name:club.name||club.id,nameEn:club.nameEn||"",resultsName:club.resultsName||"",short:club.short||club.name||club.id,pkg:club.pkg||"",limit:FREE?0:slotsOn(club,today),expires:FREE?"":lastEnd(club),free:FREE,buys:FREE?[]:clubBuys(club),soon:FREE?[]:endingSoon(club,today,30),over:0};CLUB.over=FREE?0:Math.max(0,ro.length-CLUB.limit);
+  PEOPLE=(ppl&&ppl.m)||{};let ids=ro.map(r=>r.id);let LINK=null;
+  if(!PV&&!FREE&&ids.some(i=>i[0]==="n"&&PEOPLE[i]&&PEOPLE[i].isNew)){setLoad("Checking new swimmers…");try{LINK=await autoLink(pub,ids,{id:club.id,name:club.name||club.id},meets,{calendar:cal,settings:set,today:tdy,groups:grp},today);ids=LINK.ids}catch(e){console.error("autoLink",e)}}
+  const D=buildData(pub,ids,year);
+  const CLUB={id:club.id,name:club.name||club.id,nameEn:club.nameEn||"",resultsName:club.resultsName||"",short:club.short||club.name||club.id,pkg:club.pkg||"",limit:FREE?0:slotsOn(club,today),expires:FREE?"":lastEnd(club),free:FREE,buys:FREE?[]:clubBuys(club),soon:FREE?[]:endingSoon(club,today,30),over:0};CLUB.over=FREE?0:Math.max(0,ids.length-CLUB.limit);
   const CTX={feeCalc,feeOn,baht,year,saved:{calendar:cal,settings:set,today:tdy,groups:grp},myTransfers:tr,meets:meets.map(m=>({org:orgOf(m),nc:!orgOf(m)&&!!m.nc,tasa:!orgOf(m)&&!m.nc,n:m.name||m.n,a:m.start||m.a,b:m.end||m.b||m.start||m.a,city:m.city||"",c:m.course==="SCM"?2:1,dl:m.deadline||"",pr:m.priority||"B"})).filter(m=>m.n&&m.a).filter(m=>m.b>=new Date().toISOString().slice(0,10)).sort((x,y)=>x.a.localeCompare(y.a)),
     expired:!FREE&&(clubBuys(club).length?!CLUB.limit:!!(CLUB.expires&&CLUB.expires<today)),toast,
     addSwimmer:async id=>{if(CLUB.limit&&ids.length>=CLUB.limit)return{full:true};const r=await DB.addToRoster(id,CLUB);if(r.ok){ids=ids.concat(id);APP.reload(buildData(pub,ids,year))}return r},
@@ -3490,6 +3521,9 @@ async function coachPage(clubId,PV,PAR){
   $("#userBar").innerHTML=`<span class="hint">${escH(USER.email||"")}</span>${PROFILE&&PROFILE.role==="admin"?` <a class="chip" href="?${MOCK?"mock=1&":""}${QS.get("data")?"data="+encodeURIComponent(QS.get("data"))+"&":""}">Admin</a>`:""} <button class="chip" data-logout="1" style="cursor:pointer">Log out</button>`;
   document.body.classList.toggle("ispv",!!PV);
   CTX.loadCorrections().then(()=>{if(CTX.rerender)CTX.rerender()});
+  if(LINK){const L=LINK.linked,M=LINK.maybe.filter(x=>{try{const k="smt-maybe-"+x.nid;if(localStorage.getItem(k))return false;localStorage.setItem(k,"1")}catch(e){}return true});
+    setTimeout(()=>{if(L.length)toast(L.length===1?`${L[0].nm} is now linked to SMT results${L[0].n?` (${L[0].n} swim${L[0].n>1?"s":""})`:""}.`:`${L.length} new swimmers are now linked to SMT results: ${L.map(x=>x.nm).join(", ")}.`);
+      if(M.length)setTimeout(()=>toast(`Possible SMT match for ${M.map(x=>x.nm+" ("+x.why+")").join(", ")}. Please check with SMT.`,true),L.length?4500:0)},1200)}
   if(PAR){CTX.parent=true;document.body.classList.add("isparent");
     /* v4.00: SMT's list of coming meets for the Meets tab; public/meets can be read without an SMT account */
     CTX.pmeets=[];const pmSet=L=>{CTX.pmeets=L.map(m=>({org:orgOf(m),tasa:!orgOf(m)&&!m.nc,n:m.name||m.n,a:m.start||m.a,b:m.end||m.b||m.start||m.a,city:m.city||"",c:m.course==="SCM"?2:1})).filter(m=>m.n&&m.a).sort((x,y)=>x.a.localeCompare(y.a));if(CTX.rerender)CTX.rerender()};
@@ -3591,6 +3625,7 @@ function feeFromDoc(m,x){const y=+String(m.ageDate||m.start||"").slice(0,4)||new
     rel:Object.entries(x.rel||{}).flatMap(([no,L])=>(L||[]).filter(t=>t&&(t.legs||[]).some(Boolean)).map(t=>[no,t.d||"0"]))}}
 async function adminPage(){
   setLoad("Loading admin…");show("#scrAdmin");
+  fixParentLinks().then(n=>{if(n)toast(`${n} parent link${n>1?"s":""} moved to the SMT swimmer.`)});
   const A={tab:"clubs",edit:null};
   /* keep what was typed in the meet form when the form redraws */
   const mfKeep=()=>{const mf=A.mform;if(!mf||!$("#mfName"))return;const g=id=>{const x=$("#"+id);return x?x.value:undefined};
