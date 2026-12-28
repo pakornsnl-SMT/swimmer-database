@@ -315,6 +315,7 @@ tr.grph.gr2 td{border-top-color:var(--red);background:var(--red-soft);color:var(
 #tabs button[data-t="entries"]{--tc:#6a3fb5}#tabs button[data-t="relay"]{--tc:#0b7f8f}#tabs button[data-t="goals"]{--tc:#c85a12}#tabs button[data-t="reports"]{--tc:#3b4a66}
 #tabs button[data-t="cert"]{--tc:#b8860b;display:none}body.isparent #tabs button[data-t="cert"]{display:inline-block}
 #tabs button[data-t="meets"]{--tc:#1d4fb8;display:none}body.isparent #tabs button[data-t="meets"]{display:inline-block}
+#tabs button[data-t="train"]{--tc:#0f6e56}body.isparent #tabs button[data-t="train"],body.ispv #tabs button[data-t="train"]{display:none}
 #tabs button[data-t="club"]{--tc:#5a6886}body.isparent #tabs button[data-t="club"],body.ispv #tabs button[data-t="club"]{display:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tabs button{filter:brightness(1.6) saturate(.9)}:root:not([data-theme="light"]) #tabs button[aria-selected="true"]{filter:none}}
 :root[data-theme="dark"] #tabs button{filter:brightness(1.6) saturate(.9)}:root[data-theme="dark"] #tabs button[aria-selected="true"]{filter:none}
@@ -862,6 +863,34 @@ table.hstbl{width:100%}table.hstbl td{vertical-align:middle}.hsev small{display:
 .hssec{font:700 16px var(--display);margin:20px 0 4px}.hslist{display:flex;flex-direction:column}
 .hsrow{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.hsd{width:120px;flex:none;color:var(--muted);font-size:13px}.hsn{flex:1}.hsn .medal{width:20px;height:20px;font-size:11px;margin-left:3px;vertical-align:-3px}.hsn .chip{margin-left:4px}.hslk{white-space:nowrap;font-size:13px;color:var(--teal)}
 @media(max-width:600px){.hsname{font-size:18px}.hscd b{font-size:20px}.hsd{width:76px;font-size:12px}.hsrow{align-items:flex-start;flex-wrap:wrap}.hslk{width:100%;padding-left:86px}table.hstbl th,table.hstbl td{padding-left:4px;padding-right:4px}}
+/* v4.23 meet-day alarms */
+.almall{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 0}.almb{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 9px;font-size:12.5px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.almb:hover{border-color:var(--teal)}.almb.upd{border-color:#c85a12;color:#c85a12}.almok{color:#145c35;font-size:12.5px;white-space:nowrap;font-weight:600}
+.almbox{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;padding:10px 14px;margin:0 0 14px;background:var(--surface)}.almbox summary{cursor:pointer;list-style:none}.almbox summary::-webkit-details-marker{display:none}
+.almh{display:flex;flex-direction:column}.almh b{font:700 16px var(--display)}table.almtbl td.t{width:64px;min-width:64px;white-space:nowrap}
+/* v4.25 Training */
+.trwk{align-items:center;gap:8px}.trwk b{font-family:var(--display);font-size:17px}
+.trdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0 12px}
+.trday{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);font:inherit}
+.trday span{font-size:12px;color:var(--muted)}.trday b{font:700 15px var(--mono,monospace)}.trday small{font-size:11px;color:var(--muted)}.trday.today span{color:var(--gold);font-weight:700}
+.trday.on{border:2px solid #0f6e56;background:#e1f5ee}.trday.on b{color:#085041}
+.trgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}.trside{display:flex;flex-direction:column;gap:12px;position:sticky;top:8px}
+.trcard{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px}
+.trrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 2px;cursor:pointer;font:inherit;color:var(--ink)}.trrow:hover{background:var(--teal-soft)}
+.trtm{width:48px;font:600 13px var(--mono,monospace);color:var(--muted)}.trti{flex:1;min-width:0}.trti small,.trm small{display:block;font-size:12px;color:var(--muted)}.trm{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:4px 0}.trbar i{display:block;height:100%}
+.trz{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;min-width:32px;text-align:center}
+.trk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trk div{background:var(--teal-soft);border-radius:8px;padding:7px 10px}.trk span{display:block;font-size:12px;color:var(--muted)}.trk b{font:700 20px var(--display)}
+table.trzt{width:100%;font-size:13px;margin-top:4px}table.trzt td{padding:2px 2px}table.trzt tr.zero{opacity:.45}.trlst{font-size:13px;line-height:1.7}
+.trhead{display:flex;gap:6px;flex-wrap:wrap}.trsec{margin-top:12px}.trsh{display:flex;gap:6px;align-items:center;margin-bottom:4px}.trsh input{font:700 14px var(--display);text-transform:uppercase;letter-spacing:.04em;color:#0f6e56;border:0;border-bottom:1px dashed var(--line);background:none;padding:2px 0;flex:1}
+.trsec textarea{width:100%;font:14px/1.5 var(--mono,monospace);border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical;box-sizing:border-box}
+.trpv{margin-top:2px}.trl{display:grid;grid-template-columns:minmax(0,1fr) 50px 44px 52px;gap:6px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line)}.trl .trm{font-size:12px;color:var(--muted)}.trl .trm b{color:var(--ink)}
+.trl.part{padding-left:18px;font-size:12.5px;border-bottom:1px dotted var(--line)}.trl.note{grid-template-columns:1fr auto;font-style:italic;color:var(--muted)}.trl.warn{background:#fff4e5}.trw{color:#c85a12;font-size:12px}
+.trcopy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--teal-soft);border-radius:10px;padding:8px 10px;margin:8px 0}
+.trhelp{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px;font-size:13px}.trhelp summary,.trbld summary{cursor:pointer;font-weight:600;color:#0f6e56}.trhelp code{background:var(--teal-soft);border-radius:4px;padding:1px 5px;font-size:12.5px}
+.trbld{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.trbr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.trbr.part{padding-left:14px;flex-wrap:nowrap}.trbr.part input[data-k="note"]{min-width:0}.trbr input,.trbr select{font-size:13px}
+.ctr{font-size:11px;color:#085041;background:#e1f5ee;border-radius:4px;padding:1px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.trgrid{grid-template-columns:1fr}.trside{position:static}.trday b{font-size:12px}.trday small{display:none}.trl{grid-template-columns:minmax(0,1fr) 44px 40px 44px}}
 /* v3.99 certificates */
 .certprev{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px;text-align:center}.certprev img{width:100%;max-width:520px;border-radius:6px;box-shadow:0 4px 18px rgba(20,33,61,.18)}
 .certlist{display:flex;flex-direction:column;gap:8px}.certrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
@@ -921,7 +950,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.22 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.25 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -935,7 +964,8 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
     <button role="tab" data-t="meets" aria-selected="false">Meets</button>
     <button role="tab" data-t="event" aria-selected="false">Ranking</button>
     <button role="tab" data-t="calendar" aria-selected="false">Calendar</button>
-    <button role="tab" data-t="entries" aria-selected="false">Meet entries</button>
+    <button role="tab" data-t="train" aria-selected="false">Training</button>
+    <button role="tab" data-t="entries" aria-selected="false">Meets</button>
     <button role="tab" data-t="relay" aria-selected="false">Relay builder</button>
     <button role="tab" data-t="goals" aria-selected="false">Goals</button>
     <button role="tab" data-t="reports" aria-selected="false">Reports</button>
@@ -1113,7 +1143,7 @@ function relayView(){
        <span class="t">${fmt(l.t)}${tdOf(l.s,order[li])?' <span class="tdtag">today</span>':''}${l.fixed?' <span class="badge">set</span>':''}</span><button class="sick" data-sick="${l.s.i}" aria-label="${esc(l.s.en)} is away">Away</button>`}).join("")}</div>
     <p class="hint" style="margin-bottom:0">Sum of ages <b>${t.legs.reduce((a,l)=>a+l.s.age,0)}</b>${ui.ra==="t"&&(ui.rtMin||ui.rtMax)?` (limit ${ui.rtMin&&ui.rtMax?ui.rtMin+"–"+ui.rtMax:ui.rtMax?ui.rtMax+" & under":ui.rtMin+" & over"})`:""} · estimate from 50 m PBs</p></div>`}).join("")}</div>`;
   if(want&&teams.length<want)h+=`<p class="hint">Only ${teams.length} team${teams.length>1?"s":""} possible with the swimmers available.</p>`;
-  h+=`<div class="row" style="margin-top:12px"><button class="chip teal" id="goent" style="cursor:pointer;font:600 14px var(--display);padding:8px 16px">Use for meet entries →</button><span class="hint">Planning only here. The real relay entries are made in Meet entries → Relays.</span></div>`;
+  h+=`<div class="row" style="margin-top:12px"><button class="chip teal" id="goent" style="cursor:pointer;font:600 14px var(--display);padding:8px 16px">Use in Meets →</button><span class="hint">Planning only here. The real relay entries are made in Meets → Relays.</span></div>`;
   h+=`<p class="hint">Change a swimmer with the drop-down; the teams below rebuild around your choice. Choosing someone from a later team moves them up.</p>`;
   return h+relayList(teams);
 }
@@ -1134,7 +1164,7 @@ function entCount(i){const per=MEET.days.map(dy=>dy.ev.filter(e=>ui.ent[entKey(i
 function limChip(n,max,label){return `<span class="chip" style="${n>=max?'border-color:var(--gold);color:var(--gold)':''}">${label} ${n}/${max}</span>`}
 function entriesView(){
   if((CTX.entryMeets&&CTX.entryMeets.length)||(CTX.orgMeets&&CTX.orgMeets.length))return emHub();
-  if(!CTX.entryMeet)return `<h2>Meet entries</h2><div class="lock" style="border-style:solid;border-color:var(--line)"><b style="color:var(--ink);font-family:var(--display)">No meet is open for entries yet.</b><br>When SMT opens entries for a meet, it appears here with its events, limits and deadline. Your swimmers' best times fill in automatically.</div>`;
+  if(!CTX.entryMeet)return `<h2>Meets</h2><div class="lock" style="border-style:solid;border-color:var(--line)"><b style="color:var(--ink);font-family:var(--display)">No meet is open for entries yet.</b><br>When SMT opens entries for a meet, it appears here with its events, limits and deadline. Your swimmers' best times fill in automatically.</div>`;
   const days=Math.ceil((new Date(MEET.dl)-new Date(new Date().toDateString()))/864e5);
   const all=Object.values(ui.ent).filter(Boolean).length,swN=new Set(Object.keys(ui.ent).filter(k=>ui.ent[k]).map(k=>k.split("|")[0])).size;
   ui.em=ui.em||"sw";ui.et=ui.et||{};
@@ -1477,7 +1507,7 @@ function calInit(){if(ui.phases)return;
   const t=new Date();ui.cy=t.getFullYear();ui.cm=t.getMonth()}
 const iso=d=>d.toISOString().slice(0,10);
 const inR=(d,a,b)=>d>=a&&d<=b;
-function calendarView(){calInit();
+function calendarView(){calInit();trIdx();
   const today=iso(new Date()),up=ui.cmeets.filter(m=>m.b>=today).sort((a,b)=>a.a.localeCompare(b.a)),next=up[0],dn=next?Math.ceil((new Date(next.a)-new Date(today))/864e5):null;
   const ph=ui.phases.find(p=>inR(today,p.a,p.b));
   /* year strip */
@@ -1491,7 +1521,7 @@ function calendarView(){calInit();
   const cells=[];for(let i=0;i<42;i++){const d=new Date(start);d.setUTCDate(start.getUTCDate()+i);cells.push(d)}
   const mName=first.toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"});
   const grid=`<div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="cdh">${d}</div>`).join("")}${cells.map(d=>{const s=iso(d),p=ui.phases.find(x=>inR(s,x.a,x.b)),ms=ui.cmeets.filter(m=>inR(s,m.a,m.b)),out=d.getUTCMonth()!==ui.cm;
-     return `<div class="cd${out?" out":""}${s===today?" today":""}"${p?` style="--ph:${PH_COL[p.c]}"`:""}><span class="cn">${d.getUTCDate()}</span>${p&&d.getUTCDate()%7===1||p&&s===p.a?`<span class="cph">${esc(p.n)}</span>`:""}${ms.map(m=>`<span class="cm pr${m.pr}" title="${esc(m.n)}">${esc(m.n)}</span>`).join("")}</div>`}).join("")}</div>`;
+     return `<div class="cd${out?" out":""}${s===today?" today":""}"${p?` style="--ph:${PH_COL[p.c]}"`:""}><span class="cn">${d.getUTCDate()}</span>${trCalDay(s)}${p&&d.getUTCDate()%7===1||p&&s===p.a?`<span class="cph">${esc(p.n)}</span>`:""}${ms.map(m=>`<span class="cm pr${m.pr}" title="${esc(m.n)}">${esc(m.n)}</span>`).join("")}</div>`}).join("")}</div>`;
   return `<h2>Season calendar</h2><p class="hint" style="margin-top:0">Plan training phases and see every meet on one calendar. Past meets come from SMT; meets marked "example" are made up for this preview.</p>
   <div class="kpis"><div class="kpi"><b>${next?dn+" days":"–"}</b><span>${next?"to "+esc(next.n):"no meet planned"}</span></div><div class="kpi"><b>${ph?esc(ph.n):"–"}</b><span>training phase today</span></div><div class="kpi"><b>${up.filter(m=>m.pr==="A").length}</b><span>A meets ahead</span></div><div class="kpi"><b>${ui.cmeets.filter(m=>m.real&&m.a.startsWith(String(y))).length}</b><span>meets raced in ${y}</span></div></div>
   <div class="row" style="justify-content:space-between"><h3 style="margin:0">Season ${y}</h3><div class="row" style="margin:0"><button class="chip" data-cy="-1" style="cursor:pointer">‹ ${y-1}</button><button class="chip" data-cy="1" style="cursor:pointer">${y+1} ›</button><label class="hint" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer" title="Untick for a parent version with meets only"><input type="checkbox" id="calPdfPh"${calPdfPh()?" checked":""}> Show training phases</label><button class="chip teal" id="calPdfBtn" type="button" style="cursor:pointer;font:600 13px var(--display);padding:5px 14px">⬇ Download PDF</button></div></div>${!calPdfPh()||ui.phases.some(p=>p.b>=ys&&p.a<=ye)?"":`<p class="hint" style="margin:4px 0 0;text-align:right">Tip: add training phases below and they show in colour on the PDF too.</p>`}
@@ -1514,6 +1544,198 @@ function calendarView(){calInit();
   <p class="hint">The meet list comes from SMT, with entry deadlines. Your plan is saved for your club and only your club's coaches see it.</p>`;
 }
 
+/* ---------- v4.25 Training (28 Dec 2026): the coach writes daily sessions for the whole team, a group or one swimmer. Each line is typed like a whiteboard
+   ("8 x 100 Free @1:30 EN3", "4 x 100 @2:00 : 15 Kick SP3 + 35 Easy + 15 Free SP1 + 35 Fly EN2", "Relay games 300m REC") and the app adds up metres, the 7
+   training zones, type (swim/pull/kick/drill), stroke and time. Saved privately per club: one record per week (tr-YYYY-MM-DD, the Monday) plus a small index
+   ("training": metres per day for the week strip and Calendar, and templates). Coaches and SMT admin only; parents and previews never see it. ---------- */
+const TZ=["REC","EN1","EN2","EN3","SP1","SP2","SP3"];
+const TZC={REC:["#EFEFEF","#444444","#B3B3B3"],EN1:["#E1F5EE","#085041","#5DCAA5"],EN2:["#E6F1FB","#0C447C","#85B7EB"],EN3:["#EEEDFE","#3C3489","#AFA9EC"],SP1:["#FAEEDA","#633806","#EF9F27"],SP2:["#FAECE7","#712B13","#F0997B"],SP3:["#FCEBEB","#791F1F","#E24B4A"],"":["#f3f4f6","#6b7280","#d1d5db"]};
+const TZN={REC:"Recovery",EN1:"Aerobic base",EN2:"Aerobic threshold",EN3:"Aerobic overload (VO2)",SP1:"Lactate tolerance",SP2:"Lactate peak",SP3:"Sprint / power"};
+const TZP={REC:120,EN1:110,EN2:100,EN3:95,SP1:110,SP2:130,SP3:160,"":110};   /* seconds per 100 incl. rest, only used when a line has no @interval */
+const TTY={swim:1,pull:1.05,kick:1.5,drill:1.25};
+const TST=["Free","Back","Breast","Fly","IM","Choice"],TTYN={swim:"Swim",pull:"Pull",kick:"Kick",drill:"Drill"};
+const TR={idx:null,idxP:null,w:{},wP:{},saveT:{},st:""};
+const trMon=d=>{const x=new Date(d+"T00:00:00Z");return addDays(d,-((x.getUTCDay()+6)%7))};
+const trKey=d=>"tr-"+trMon(d);
+const trSec=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const trKm=m=>m>=1000?(Math.round(m/100)/10).toLocaleString("en-GB")+" km":m+" m";
+const trNum=n=>Math.round(n).toLocaleString("en-GB");
+function trTok(s,o){const w=" "+s.toLowerCase()+" ";
+  const z=w.match(/\b(rec|en ?[123]|sp ?[123])\b/);if(z)o.z=z[1].replace(" ","").toUpperCase();else if(/\b(easy|ez|loose|loosen|recovery|swim ?down|warm ?down)\b/.test(w))o.z=o.z||"REC";
+  if(/\b(kick|kk|kic)\b/.test(w))o.ty="kick";else if(/\b(pull|pl|paddles?|buoy)\b/.test(w))o.ty="pull";else if(/\b(drill|drills|dr|scull|sculling)\b/.test(w))o.ty="drill";else if(/\bswim\b/.test(w))o.ty="swim";
+  if(/\b(im|medley)\b/.test(w))o.st="IM";else if(/\b(fly|fl|bf|butterfly)\b/.test(w))o.st="Fly";else if(/\b(breast|br|bs|breaststroke)\b/.test(w))o.st="Breast";
+  else if(/\b(back|bk|backstroke)\b/.test(w))o.st="Back";else if(/\b(free|freestyle|fr|fs|frs)\b/.test(w))o.st="Free";else if(/\b(choice|ch|nf|non-free|stroke)\b/.test(w))o.st="Choice";
+  return o}
+function trIv(s){let m=s.match(/@\s*(\d{1,2})[:.](\d{2})\b/);if(m)return +m[1]*60+ +m[2];m=s.match(/@\s*(\d{1,3})\b/);if(m){const n=+m[1];return n>=100?Math.floor(n/100)*60+n%100:n}return 0}
+function trRest(s){const m=s.match(/\b(?:r|rest)\s*(\d{1,3})\s*(?:s|sec)?\b/i)||s.match(/\b(\d{1,3})\s*(?:s|sec|")\s*(?:rest|r)\b/i);return m?+m[1]:0}
+/* one typed line → {reps,dist,m,iv,rest,z,ty,st,parts,warn} or a custom/note line */
+function trParse(raw){const t=String(raw||"").trim();if(!t)return null;if(/^#/.test(t))return{raw:t,note:true,m:0};
+  const s=t.replace(/[×*]/g,"x");let m,reps=1,dist=0;
+  if((m=s.match(/^(\d+)\s*x\s*(\d+)\s*x\s*(\d+)\s*(?:m\b)?/i))){reps=+m[1]*+m[2];dist=+m[3]}
+  else if((m=s.match(/^(\d+)\s*x\s*(\d+)\s*(?:m\b)?/i))){reps=+m[1];dist=+m[2]}
+  else if((m=s.match(/^(\d+)\s*(?:m\b)?(?=[\s@:(]|$)/i))&&+m[1]>=10){dist=+m[1]}
+  else m=null;
+  if(!m||!dist){const L=trTok(t,{raw:t,custom:true});const mm=t.match(/(\d{2,5})\s*m\b/i);L.m=mm?+mm[1]:0;if(!L.m)L.note=true;return L}
+  let rest=s.slice(m[0].length),head=rest,pt="";
+  if(rest.includes("+")){let i=-1;const c=rest.search(/(?<!\d):\s*(?=\d)/),p=rest.indexOf("("),f=rest.indexOf("+");
+    if(c>=0&&c<f)i=c;else if(p>=0&&p<f)i=p;
+    if(i>=0){head=rest.slice(0,i);pt=rest.slice(i+1)}else{const k=rest.replace(/@\s*\d{1,2}[:.]\d{2}|@\s*\d+/g,x=>" ".repeat(x.length)).search(/\b\d+\s*m?\s*[a-z]/i);if(k>=0){head=rest.slice(0,k);pt=rest.slice(k)}}}
+  if(pt){const cp=pt.indexOf(")");if(cp>=0){head+=" "+pt.slice(cp+1);pt=pt.slice(0,cp)}}
+  const L=trTok(head,{raw:t,reps,dist,m:reps*dist,iv:trIv(rest),rest:trRest(head)});
+  if(pt){L.parts=pt.split("+").map(x=>x.trim()).filter(Boolean).map(x=>{const pm=x.match(/^(\d+)\s*(?:m\b)?/i);const P=trTok(x,{raw:x,d:pm?+pm[1]:0});if(!pm)P.bad=true;return P});
+    const sum=L.parts.reduce((a,p)=>a+p.d,0);if(sum!==dist)L.warn=`parts = ${sum} of ${dist}`}
+  return L}
+/* a parsed line → pieces {m,z,ty,st,sec} for the totals */
+function trPieces(L){if(!L||L.note)return[];
+  const pc=(m,o)=>{const z=o.z||"",ty=o.ty||"swim";return{m,z,ty,st:o.st||"Choice",sec:m/100*(TZP[z]||110)*(TTY[ty]||1)}};
+  if(L.custom)return[pc(L.m,L)];
+  let P;if(L.parts&&L.parts.length){const sum=L.parts.reduce((a,p)=>a+p.d,0)||1;P=L.parts.map(p=>pc(L.m*p.d/sum,{z:p.z||L.z,ty:p.ty||L.ty,st:p.st||L.st}))}else P=[pc(L.m,L)];
+  if(L.iv){const all=L.reps*L.iv,est=P.reduce((a,p)=>a+p.sec,0)||1;P.forEach(p=>p.sec=all*p.sec/est)}else if(L.rest){const r=L.reps*L.rest/P.length;P.forEach(p=>p.sec+=r)}
+  return P}
+function trTotals(secs){const T={m:0,sec:0,z:{},ty:{},st:{}};
+  (secs||[]).forEach(S=>String(S.x||"").split("\n").forEach(l=>trPieces(trParse(l)).forEach(p=>{T.m+=p.m;T.sec+=p.sec;T.z[p.z]=(T.z[p.z]||0)+p.m;T.ty[p.ty]=(T.ty[p.ty]||0)+p.m;T.st[p.st]=(T.st[p.st]||0)+p.m})));
+  T.m=Math.round(T.m);return T}
+const trSecM=S=>Math.round(String(S.x||"").split("\n").reduce((a,l)=>a+trPieces(trParse(l)).reduce((b,p)=>b+p.m,0),0));
+const trZp=z=>{const c=TZC[z||""];return`<span class="trz" style="background:${c[0]};color:${c[1]}"${z?` title="${TZN[z]}"`:""}>${z||"–"}</span>`};
+function trBar(zm,tot){if(!tot)return`<div class="trbar"></div>`;return`<div class="trbar">${TZ.concat([""]).filter(z=>zm[z]).map(z=>`<i style="width:${zm[z]/tot*100}%;background:${TZC[z][2]}" title="${z||"No zone"} ${trNum(zm[z])} m"></i>`).join("")}</div>`}
+/* data */
+function trIdx(){if(TR.idx)return TR.idx;if(!TR.idxP)TR.idxP=CTX.trGet("training").then(v=>{TR.idx=v&&v.days?v:{days:{},tpl:[]};TR.idx.tpl=TR.idx.tpl||[];CTX.rerenderTr&&CTX.rerenderTr()}).catch(e=>{TR.idx={days:{},tpl:[]};TR.err=e;CTX.toast("Couldn't load training: "+CTX.friendly(e),true)});return null}
+function trWeek(k){if(TR.w[k])return TR.w[k];if(!TR.wP[k])TR.wP[k]=CTX.trGet(k).then(v=>{TR.w[k]=v&&Array.isArray(v.s)?v:{s:[]};CTX.rerenderTr&&CTX.rerenderTr()}).catch(e=>{TR.w[k]={s:[]};CTX.toast("Couldn't load this week: "+CTX.friendly(e),true)});return null}
+async function trWeekNow(k){if(TR.w[k])return TR.w[k];const v=await CTX.trGet(k).catch(()=>null);TR.w[k]=v&&Array.isArray(v.s)?v:{s:[]};return TR.w[k]}
+function trIdxSync(k){const W=TR.w[k];if(!W||!TR.idx)return;const days=TR.idx.days,mon=k.slice(3);for(let i=0;i<7;i++)delete days[addDays(mon,i)];
+  W.s.forEach(s=>{(days[s.d]||(days[s.d]=[])).push({id:s.id,g:s.g,t:s.t||"",tm:s.tm||"",m:trTotals(s.secs).m})})}
+function trSave(k,now){const st=document.getElementById("trst");if(st)st.textContent="Saving…";TR.st="Saving…";clearTimeout(TR.saveT[k]);
+  TR.saveT[k]=setTimeout(async()=>{try{const W=TR.w[k];trIdxSync(k);await CTX.trSet(k,{s:W.s,at:Date.now()});await CTX.trSet("training",{days:TR.idx.days,tpl:TR.idx.tpl,at:Date.now()});TR.st="✓ Saved"}
+    catch(e){TR.st="Not saved";CTX.toast("Couldn't save the training: "+CTX.friendly(e),true)}const q=document.getElementById("trst");if(q)q.textContent=TR.st},now?0:900)}
+function trSaveIdx(){CTX.trSet("training",{days:TR.idx.days,tpl:TR.idx.tpl,at:Date.now()}).catch(e=>CTX.toast("Couldn't save: "+CTX.friendly(e),true))}
+/* who a session is for */
+function trWho(g){if(!g||g==="all")return"All swimmers";if(g.startsWith("sw:")){const s=D.sw.find(x=>x.id===g.slice(3));return s?s.th:"Swimmer"}const G=grpData().list.find(x=>x.id===g);return G?G.name:"Group"}
+function trWhoOpts(cur){const G=grpData().list;return`<option value="all"${cur==="all"?" selected":""}>All swimmers</option>${G.length?`<optgroup label="Groups">${G.map(g=>`<option value="${esc(g.id)}"${cur===g.id?" selected":""}>${esc(g.name)} (${grpCount(g.id)})</option>`).join("")}</optgroup>`:""}<optgroup label="One swimmer">${D.sw.slice().sort((a,b)=>String(a.th).localeCompare(String(b.th),"th")).map(s=>`<option value="sw:${esc(s.id)}"${cur==="sw:"+s.id?" selected":""}>${esc(s.th)}</option>`).join("")}</optgroup>`}
+function trShow(g){const f=ui.trG||"all";if(f==="all"||!g||g==="all")return true;if(g===f)return true;if(g.startsWith("sw:")){const s=D.sw.find(x=>x.id===g.slice(3));const G=s?grpOfS(s):null;return!!G&&G.id===f}return false}
+const trNewSecs=()=>[{n:"Warm-up",x:""},{n:"Pre-set",x:""},{n:"Main set",x:""},{n:"Cool-down",x:""}];
+function trFind(id){for(const k in TR.w){const s=TR.w[k].s.find(x=>x.id===id);if(s)return{k,s}}return null}
+/* views */
+function trLineHtml(raw){const L=trParse(raw);if(!L)return"";
+  if(L.note)return`<div class="trl note"><span>${esc(L.raw.replace(/^#\s*/,""))}</span><span class="hint">${L.custom?"note · no metres":"note"}</span></div>`;
+  const main=`<div class="trl${L.warn||L.parts&&L.parts.some(p=>p.bad)?" warn":""}"><span>${esc(L.raw.split(/(?<!\d):\s*(?=\d)|\(/)[0].trim()||L.raw)}${L.warn?` <b class="trw">⚠ ${esc(L.warn)}</b>`:""}${L.custom?` <span class="hint">· custom</span>`:""}</span><span class="trm">${L.iv?"@"+trSec(L.iv):""}</span><span>${L.parts?"":trZp(L.z)}</span><span class="trm"><b>${trNum(L.m)}</b></span></div>`;
+  return main+(L.parts?L.parts.map(p=>`<div class="trl part"><span>${esc(p.raw.replace(/\b(rec|en ?[123]|sp ?[123])\b/ig,"").replace(/\s+/g," ").trim())}${!p.st&&L.st?` <span class="hint">· ${esc(L.st)}</span>`:""}</span><span></span><span>${trZp(p.z||L.z)}</span><span class="trm">${p.d*L.reps}</span></div>`).join(""):"")}
+function trPreview(S){return String(S.x||"").split("\n").map(trLineHtml).join("")||`<div class="hint" style="padding:4px 0">Type one set per line.</div>`}
+function trTotHtml(T){const z=TZ.concat([""]).filter(k=>T.z[k]);
+  return`<div class="trk"><div><span>Total</span><b>${trNum(T.m)} m</b></div><div><span>Time (about)</span><b>${T.sec?Math.round(T.sec/60)+" min":"–"}</b></div></div>
+  <div class="hint" style="margin:10px 0 4px">By training zone</div>${trBar(T.z,T.m)}
+  <table class="trzt">${TZ.map(k=>`<tr${T.z[k]?"":' class="zero"'}><td>${trZp(k)} <span class="hint">${TZN[k]}</span></td><td class="num">${T.z[k]?trNum(T.z[k])+" m":"–"}</td><td class="num hint">${T.z[k]&&T.m?Math.round(T.z[k]/T.m*100)+"%":""}</td></tr>`).join("")}${T.z[""]?`<tr><td>${trZp("")} <span class="hint">No zone</span></td><td class="num">${trNum(T.z[""])} m</td><td class="num hint">${Math.round(T.z[""]/T.m*100)}%</td></tr>`:""}</table>
+  <div class="hint" style="margin:10px 0 2px">By type</div><div class="trlst">${Object.keys(TTYN).filter(k=>T.ty[k]).map(k=>`${TTYN[k]} <b>${trNum(T.ty[k])}</b>`).join(" · ")||"–"}</div>
+  <div class="hint" style="margin:8px 0 2px">By stroke</div><div class="trlst">${TST.filter(k=>T.st[k]).map(k=>`${k} <b>${trNum(T.st[k])}</b>`).join(" · ")||"–"}</div>`}
+const trHelp=`<details class="trhelp"><summary>How to type a set</summary><div>
+ <p><code>8 x 100 Free @1:30 EN3</code> · <code>400 Free easy</code> · <code>6 x 50 Kick Back @1:00 EN1</code> · <code>3 x 200 Pull EN2 r20</code></p>
+ <p>Parts inside one rep, split with <b>+</b> after a colon:<br><code>4 x 100 @2:00 : 15 Kick SP3 + 35 Easy + 15 Free SP1 + 35 Fly EN2</code></p>
+ <p>Anything else counts if it has metres: <code>Relay games 300m REC</code>. A line with no metres, or starting with <b>#</b>, is a note.</p>
+ <p class="hint">Zones: REC EN1 EN2 EN3 SP1 SP2 SP3 (easy = REC) · Type: Swim, Kick, Pull, Drill · Stroke: Free/FR, Back/BK, Breast/BR, Fly/FL, IM, Choice · @1:30 = interval · r20 = 20 s rest. A part without a zone or stroke uses the line's.</p></div></details>`;
+function trBuilder(ses){const B=ui.trB||(ui.trB={sec:2,reps:"4",dist:"100",st:"Free",ty:"swim",z:"EN2",iv:"",note:"",parts:[]});
+  const sel=(id,v,opts)=>`<select data-trb="${id}" aria-label="${id}">${opts.map(([a,b])=>`<option value="${a}"${String(v)===String(a)?" selected":""}>${b}</option>`).join("")}</select>`;
+  const zO=[["","Zone"]].concat(TZ.map(z=>[z,z])),stO=[["","Stroke"]].concat(TST.map(s=>[s,s])),tyO=Object.entries(TTYN);
+  return`<details class="trbld"${ui.trBo?" open":""}><summary>Build a set with buttons</summary>
+   <div class="trbr">${sel("sec",B.sec,ses.secs.map((s,i)=>[i,s.n||"Section "+(i+1)]))}<input data-trb="reps" inputmode="numeric" value="${esc(B.reps)}" aria-label="Repeats" style="width:48px"> × <input data-trb="dist" inputmode="numeric" value="${esc(B.dist)}" aria-label="Distance" style="width:62px"> m
+   ${sel("st",B.st,stO)}${sel("ty",B.ty,tyO)}${sel("z",B.z,zO)}<input data-trb="iv" value="${esc(B.iv)}" placeholder="@1:30" aria-label="Interval" style="width:64px"><input data-trb="note" value="${esc(B.note)}" placeholder="note (e.g. build)" aria-label="Note" style="flex:1 1 120px"></div>
+   ${B.parts.map((p,i)=>`<div class="trbr part"><span class="hint">part ${i+1}</span><input data-trbp="${i}" data-k="d" inputmode="numeric" value="${esc(p.d)}" aria-label="Part metres" style="width:56px"> m ${sel("p"+i+"st",p.st,stO).replace('data-trb="p'+i+'st"',`data-trbp="${i}" data-k="st"`)}${sel("p"+i+"ty",p.ty,tyO).replace('data-trb="p'+i+'ty"',`data-trbp="${i}" data-k="ty"`)}${sel("p"+i+"z",p.z,zO).replace('data-trb="p'+i+'z"',`data-trbp="${i}" data-k="z"`)}<input data-trbp="${i}" data-k="note" value="${esc(p.note||"")}" placeholder="note" aria-label="Part note" style="flex:1 1 90px"><button type="button" class="chip" data-trbpx="${i}" aria-label="Remove part" style="cursor:pointer">✕</button></div>`).join("")}
+   <div class="row" style="margin:6px 0 0"><button type="button" class="chip" data-trbpart="1" style="cursor:pointer">+ Add part</button><button type="button" class="chip teal" data-trbadd="1" style="cursor:pointer;padding:6px 14px">Add to ${esc((ses.secs[B.sec]||{}).n||"section")}</button><span class="hint" id="trbprev">${esc(trBText())}</span></div></details>`}
+function trBText(){const B=ui.trB;if(!B)return"";const r=+B.reps||1,d=+B.dist||0,iv=String(B.iv||"").trim();
+  let t=(r>1?r+" x ":"")+d;if(B.parts.length){t+=" "+[B.ty&&B.ty!=="swim"?TTYN[B.ty]:"",B.st||"",iv?"@"+iv.replace(/^@/,""):"",B.z||""].filter(Boolean).join(" ")+" : "+B.parts.map(p=>[+p.d||0,p.ty&&p.ty!=="swim"?TTYN[p.ty]:"",p.st||"",p.note||"",p.z||""].filter(Boolean).join(" ")).join(" + ")}
+  else t+=" "+[B.ty&&B.ty!=="swim"?TTYN[B.ty]:"",B.st||"",B.note||"",iv?"@"+iv.replace(/^@/,""):"",B.z||""].filter(Boolean).join(" ");return t.replace(/\s+/g," ").trim()}
+function trEditor(ses,k){const T=trTotals(ses.secs),cp=ui.trCopy;
+  return`<div class="trgrid" id="trEd" data-k="${esc(k)}" data-id="${esc(ses.id)}"><div class="trcard">
+   <div class="row" style="justify-content:space-between;margin:0 0 8px"><button type="button" class="chip" data-trclose="1" style="cursor:pointer">‹ Back to week</button><span class="hint" id="trst">${esc(TR.st||"")}</span></div>
+   <div class="trhead"><input data-trf="t" value="${esc(ses.t||"")}" placeholder="Session title (e.g. Aerobic + speed)" aria-label="Title" style="flex:1 1 220px;font-weight:600">
+    <input type="date" data-trf="d" value="${esc(ses.d)}" aria-label="Date"><input type="time" data-trf="tm" value="${esc(ses.tm||"")}" aria-label="Start time" style="width:110px">
+    <select data-trf="g" aria-label="Who">${trWhoOpts(ses.g||"all")}</select></div>
+   <div class="row" style="margin:8px 0 0"><button type="button" class="chip" data-trcopy="1" style="cursor:pointer">⧉ Copy to…</button><button type="button" class="chip" data-trprint="1" style="cursor:pointer">🖨 Print</button><button type="button" class="chip" data-trtpl="1" style="cursor:pointer">☆ Save as template</button><button type="button" class="chip${ui.trDel?" danger":""}" data-trdel="1" style="cursor:pointer${ui.trDel?";color:var(--red);border-color:var(--red)":""}">${ui.trDel?"Tap again to delete":"🗑 Delete"}</button></div>
+   ${cp?`<div class="trcopy"><b>Copy this session to</b><input type="date" id="trcD" value="${esc(cp.d)}" aria-label="Copy to date"><select id="trcG" aria-label="Copy for">${trWhoOpts(cp.g)}</select><button type="button" class="chip teal" data-trcopygo="1" style="cursor:pointer;padding:6px 14px">Copy</button><button type="button" class="chip" data-trcopyx="1" style="cursor:pointer">Cancel</button></div>`:""}
+   ${ses.secs.map((S,i)=>`<div class="trsec"><div class="trsh"><input data-trsn="${i}" value="${esc(S.n)}" aria-label="Section name"><span class="hint" id="trsm${i}">${trNum(trSecM(S))} m</span>${ses.secs.length>1?`<button type="button" class="chip" data-trsx="${i}" title="Remove section" aria-label="Remove section" style="cursor:pointer">✕</button>`:""}</div>
+     <textarea data-trsx-t="${i}" rows="${Math.max(2,String(S.x||"").split("\n").length+1)}" placeholder="e.g. 4 x 100 Free @1:30 EN2" spellcheck="false">${esc(S.x||"")}</textarea>
+     <div class="trpv" id="trpv${i}">${trPreview(S)}</div></div>`).join("")}
+   <button type="button" class="chip" data-tradds="1" style="cursor:pointer;margin-top:8px">+ Add section</button>
+   ${trBuilder(ses)}
+   <label class="hint" style="display:block;margin-top:12px">Notes for coaches<textarea data-trf="note" rows="2" style="width:100%" placeholder="Focus, equipment, who's away…">${esc(ses.note||"")}</textarea></label>
+  </div><div class="trside"><div class="trcard" id="trtot">${trTotHtml(T)}</div>${trHelp}</div></div>`}
+function trainView(){if(!TR.idx){trIdx();return`<h2>Training</h2><p class="hint">Loading…</p>`}
+  const T0=hsToday();if(!ui.trDay)ui.trDay=T0;const mon=trMon(ui.trDay),k="tr-"+mon,W=trWeek(k);
+  if(!W)return`<h2>Training</h2><p class="hint">Loading the week…</p>`;
+  if(ui.trSes){const f=trFind(ui.trSes);if(f)return trEditor(f.s,f.k);ui.trSes=null}
+  calInit();const ph=ui.phases.find(p=>inR(addDays(mon,3),p.a,p.b));
+  const S=W.s.filter(s=>trShow(s.g)),WT=trTotals(S.flatMap(s=>s.secs)),G=grpData().list;
+  const days=[...Array(7)].map((_,i)=>addDays(mon,i));
+  const dm=d=>S.filter(s=>s.d===d).reduce((a,s)=>a+trTotals(s.secs).m,0);
+  const day=S.filter(s=>s.d===ui.trDay).sort((a,b)=>String(a.tm||"").localeCompare(String(b.tm||"")));
+  const f=new Date(mon+"T00:00:00Z"),l=new Date(addDays(mon,6)+"T00:00:00Z"),o={day:"numeric",month:"short",timeZone:"UTC"};
+  const nf=ui.trNew,tpl=TR.idx.tpl||[];
+  return`<h2 style="margin-bottom:2px">Training</h2><p class="hint" style="margin-top:0">Write each day's sessions for the team, a group or one swimmer. Totals add up by themselves. Only your club's coaches see this.</p>
+  <div class="row trwk"><button type="button" class="chip" data-trwk="-7" aria-label="Previous week" style="cursor:pointer">‹</button><b>${f.toLocaleDateString("en-GB",o)} – ${l.toLocaleDateString("en-GB",{...o,year:"numeric"})}</b>${ph?`<span class="chip" style="background:${PH_COL[ph.c]};color:#fff;border-color:transparent">${esc(ph.n)}</span>`:""}<button type="button" class="chip" data-trwk="7" aria-label="Next week" style="cursor:pointer">›</button>${mon!==trMon(T0)?`<button type="button" class="chip" data-trwk="0" style="cursor:pointer">This week</button>`:""}
+   <span style="flex:1"></span>${G.length?`<label class="hint">Show <select id="trG" aria-label="Show sessions for"><option value="all">All sessions</option>${G.map(g=>`<option value="${esc(g.id)}"${ui.trG===g.id?" selected":""}>${esc(g.name)}</option>`).join("")}</select></label>`:""}</div>
+  <div class="trdays">${days.map(d=>{const m=dm(d),n=S.filter(s=>s.d===d).length,x=new Date(d+"T00:00:00Z");return`<button type="button" class="trday${d===ui.trDay?" on":""}${d===T0?" today":""}" data-trday="${d}"><span>${x.toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"})} ${x.getUTCDate()}</span><b>${m?trNum(m):"–"}</b><small>${n?n+" session"+(n>1?"s":""):"&nbsp;"}</small></button>`}).join("")}</div>
+  <div class="trgrid"><div class="trcard"><div class="row" style="justify-content:space-between;margin:0 0 6px"><b style="font-family:var(--display);font-size:17px">${new Date(ui.trDay+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</b>${nf?"":`<button type="button" class="chip teal" data-trnew="1" style="cursor:pointer;padding:6px 14px">+ New session</button>`}</div>
+   ${nf?`<div class="trcopy"><b>New session</b><select id="trnG" aria-label="For">${trWhoOpts(ui.trG&&ui.trG!=="all"?ui.trG:"all")}</select><input type="time" id="trnT" value="16:00" aria-label="Start time" style="width:110px">
+     <select id="trnF" aria-label="Start from"><option value="">Blank session</option>${tpl.length?`<optgroup label="Templates">${tpl.map(t=>`<option value="t:${esc(t.id)}">${esc(t.n)} (${trNum(trTotals(t.secs).m)} m)</option>`).join("")}</optgroup>`:""}</select>
+     <button type="button" class="chip teal" data-trnewgo="1" style="cursor:pointer;padding:6px 14px">Create</button><button type="button" class="chip" data-trnewx="1" style="cursor:pointer">Cancel</button></div>`:""}
+   ${day.length?day.map(s=>{const t=trTotals(s.secs);return`<button type="button" class="trrow" data-tropen="${esc(s.id)}"><span class="trtm">${esc(s.tm||"")}</span><span class="trti"><b>${esc(s.t||"Session")}</b><small>${esc(trWho(s.g))}</small>${trBar(t.z,t.m)}</span><span class="trm"><b>${trNum(t.m)} m</b><small>${t.sec?Math.round(t.sec/60)+" min":""}</small></span></button>`}).join(""):`<p class="hint">No session on this day yet.</p>`}
+   ${tpl.length?`<details class="trhelp" style="margin-top:12px"><summary>Templates (${tpl.length})</summary><div>${tpl.map(t=>`<div class="row" style="margin:4px 0;justify-content:space-between"><span>${esc(t.n)} <span class="hint">${trNum(trTotals(t.secs).m)} m</span></span><button type="button" class="chip" data-trtplx="${esc(t.id)}" style="cursor:pointer">Remove</button></div>`).join("")}</div></details>`:""}
+  </div><div class="trside"><div class="trcard"><b style="font-family:var(--display);font-size:16px">This week${ui.trG&&ui.trG!=="all"?" · "+esc(trWho(ui.trG)):""}</b><div style="margin-top:8px">${trTotHtml(WT)}</div><p class="hint" style="margin:8px 0 0">${S.length} session${S.length===1?"":"s"}. When several groups train, the week adds them all up; choose a group above to see one.</p></div></div></div>`}
+function trPrint(ses){const T=trTotals(ses.secs),w=window.open("","_blank");if(!w){CTX.toast("Allow pop-ups to print.",true);return}
+  const d=new Date(ses.d+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  const ln=raw=>{const L=trParse(raw);if(!L)return"";if(L.note)return`<tr><td colspan="3" class="nt">${esc(L.raw.replace(/^#\s*/,""))}</td></tr>`;
+    return`<tr><td>${esc(L.raw)}</td><td>${L.parts?"":`<span class="z" style="background:${TZC[L.z||""][0]};color:${TZC[L.z||""][1]}">${L.z||""}</span>`}</td><td class="r">${trNum(L.m)}</td></tr>`};
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc((ses.t||"Session")+" · "+ses.d)}</title><style>body{font:14px/1.45 Sarabun,system-ui,sans-serif;margin:16mm;color:#111}h1{font-size:22px;margin:0}.s{color:#555;margin:2px 0 14px}h2{font-size:15px;margin:14px 0 4px;border-bottom:1.5px solid #111;display:flex;justify-content:space-between}table{width:100%;border-collapse:collapse}td{padding:4px 2px;border-bottom:1px solid #ddd;vertical-align:top}.r{text-align:right;white-space:nowrap;width:60px}.z{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.nt{color:#555;font-style:italic}.tot{margin-top:16px;display:flex;gap:24px;flex-wrap:wrap;font-size:13px}.tot b{font-size:18px}@page{size:A4;margin:0}</style></head><body>
+   <h1>${esc(ses.t||"Training session")}</h1><div class="s">${esc(d)}${ses.tm?" · "+esc(ses.tm):""} · ${esc(trWho(ses.g))} · ${esc(CLUB.short||"")}</div>
+   ${ses.secs.filter(S=>String(S.x||"").trim()).map(S=>`<h2><span>${esc(S.n)}</span><span>${trNum(trSecM(S))} m</span></h2><table>${String(S.x).split("\n").map(ln).join("")}</table>`).join("")}
+   ${ses.note?`<p class="nt">${esc(ses.note)}</p>`:""}
+   <div class="tot"><div>Total<br><b>${trNum(T.m)} m</b></div><div>Time<br><b>${T.sec?Math.round(T.sec/60)+" min":"–"}</b></div><div>${TZ.filter(z=>T.z[z]).map(z=>`${z} ${trNum(T.z[z])}`).join(" · ")}<br>${Object.keys(TTYN).filter(x=>T.ty[x]).map(x=>`${TTYN[x]} ${trNum(T.ty[x])}`).join(" · ")}</div></div>
+   <script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+/* Calendar: metres per day */
+function trCalDay(d){const L=TR.idx&&TR.idx.days[d];if(!L||!L.length)return"";const m=L.reduce((a,s)=>a+(+s.m||0),0);return`<span class="ctr" data-trgo="${d}" title="${L.length} training session${L.length>1?"s":""}">🏊 ${trKm(m)}</span>`}
+/* events */
+function trCur(){const e=document.getElementById("trEd");if(!e)return null;const f=trFind(e.dataset.id);return f}
+function trLive(){const f=trCur();if(!f)return;const ses=f.s;
+  ses.secs.forEach((S,i)=>{const pv=document.getElementById("trpv"+i);if(pv)pv.innerHTML=trPreview(S);const sm=document.getElementById("trsm"+i);if(sm)sm.textContent=trNum(trSecM(S))+" m"});
+  const t=document.getElementById("trtot");if(t)t.innerHTML=trTotHtml(trTotals(ses.secs));trSave(f.k)}
+async function trMove(f,nd){const nk=trKey(nd);if(nk===f.k){f.s.d=nd;trSave(f.k);return}
+  const W2=await trWeekNow(nk);TR.w[f.k].s=TR.w[f.k].s.filter(x=>x!==f.s);f.s.d=nd;W2.s.push(f.s);trSave(f.k,true);trSave(nk,true);ui.trDay=nd}
+document.getElementById("view").addEventListener("input",e=>{if(ui.tab!=="train")return;const f=trCur();const t=e.target;
+  if(t.dataset.trb!=null||t.dataset.trbp!=null){const B=ui.trB;if(t.dataset.trbp!=null)B.parts[+t.dataset.trbp][t.dataset.k]=t.value;else B[t.dataset.trb]=t.dataset.trb==="sec"?+t.value:t.value;const p=document.getElementById("trbprev");if(p)p.textContent=trBText();return}
+  if(!f)return;
+  if(t.dataset.trsxT!=null){f.s.secs[+t.dataset.trsxT].x=t.value;const n=t.value.split("\n").length+1;if(n>t.rows)t.rows=n;trLive()}
+  else if(t.dataset.trsn!=null){f.s.secs[+t.dataset.trsn].n=t.value;trSave(f.k)}
+  else if(t.dataset.trf==="t"||t.dataset.trf==="note"||t.dataset.trf==="tm"){f.s[t.dataset.trf]=t.value;trSave(f.k)}});
+document.getElementById("view").addEventListener("change",async e=>{if(ui.tab!=="train")return;const t=e.target;
+  if(t.id==="trG"){ui.trG=t.value;render();return}
+  if(t.dataset.trb!=null||t.dataset.trbp!=null){if(t.tagName==="SELECT"){ui.trBo=true;render()}return}
+  const f=trCur();if(!f)return;
+  if(t.dataset.trf==="g"){f.s.g=t.value;trSave(f.k)}
+  else if(t.dataset.trf==="d"&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){await trMove(f,t.value);render()}});
+document.getElementById("view").addEventListener("click",async e=>{if(ui.tab==="calendar"){const g=e.target.closest("[data-trgo]");if(g){ui.tab="train";ui.trDay=g.dataset.trgo;ui.trSes=null;render();window.scrollTo({top:0})}return}
+  if(ui.tab!=="train")return;const b=e.target.closest("button,summary");if(!b)return;const d=b.dataset;
+  if(b.tagName==="SUMMARY"){if(b.parentElement.classList.contains("trbld"))ui.trBo=!b.parentElement.open;return}
+  if(d.trwk!=null){ui.trDay=+d.trwk?addDays(ui.trDay,+d.trwk):hsToday();ui.trNew=false;render();return}
+  if(d.trday){ui.trDay=d.trday;ui.trNew=false;render();return}
+  if(d.trnew){ui.trNew=true;render();return}if(d.trnewx){ui.trNew=false;render();return}
+  if(d.trnewgo){const g=document.getElementById("trnG").value,tm=document.getElementById("trnT").value,fr=document.getElementById("trnF").value,k=trKey(ui.trDay);const W=await trWeekNow(k);
+    const tp=fr.startsWith("t:")?(TR.idx.tpl||[]).find(x=>x.id===fr.slice(2)):null;
+    const s={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:ui.trDay,tm,g,t:tp?tp.n:"",secs:tp?JSON.parse(JSON.stringify(tp.secs)):trNewSecs(),note:""};
+    W.s.push(s);ui.trNew=false;ui.trSes=s.id;ui.trDel=false;ui.trCopy=null;TR.st="";trSave(k);render();return}
+  if(d.tropen){ui.trSes=d.tropen;ui.trDel=false;ui.trCopy=null;TR.st="";render();window.scrollTo({top:0});return}
+  if(d.trtplx){TR.idx.tpl=TR.idx.tpl.filter(x=>x.id!==d.trtplx);trSaveIdx();render();return}
+  const f=trCur();if(!f)return;
+  if(d.trclose){ui.trSes=null;ui.trCopy=null;ui.trDel=false;render();return}
+  if(d.trdel){if(!ui.trDel){ui.trDel=true;render();return}TR.w[f.k].s=TR.w[f.k].s.filter(x=>x!==f.s);trSave(f.k,true);ui.trSes=null;ui.trDel=false;CTX.toast("Session deleted.");render();return}
+  if(d.trprint){trPrint(f.s);return}
+  if(d.trtpl){const n=(f.s.t||"").trim()||"Session "+f.s.d;TR.idx.tpl=(TR.idx.tpl||[]).filter(x=>x.n!==n).concat({id:"t"+Date.now().toString(36),n,secs:JSON.parse(JSON.stringify(f.s.secs))}).slice(-60);trSaveIdx();CTX.toast(`Saved as template "${n}".`);render();return}
+  if(d.trcopy){ui.trCopy={d:addDays(f.s.d,7),g:f.s.g||"all"};render();return}if(d.trcopyx){ui.trCopy=null;render();return}
+  if(d.trcopygo){const nd=document.getElementById("trcD").value,g=document.getElementById("trcG").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(nd)){CTX.toast("Choose a date.",true);return}
+    const nk=trKey(nd),W2=await trWeekNow(nk),c={...JSON.parse(JSON.stringify(f.s)),id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:nd,g};W2.s.push(c);trSave(nk,true);ui.trCopy=null;
+    CTX.toast(`Copied to ${new Date(nd+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})} · ${trWho(g)}.`);render();return}
+  if(d.tradds){f.s.secs.push({n:"Set "+(f.s.secs.length+1),x:""});trSave(f.k);render();return}
+  if(d.trsx!=null){const i=+d.trsx;if(String(f.s.secs[i].x||"").trim()&&!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Remove?";return}f.s.secs.splice(i,1);if(ui.trB&&ui.trB.sec>=f.s.secs.length)ui.trB.sec=0;trSave(f.k);render();return}
+  if(d.trbpart){ui.trB.parts.push({d:"25",st:"",ty:"",z:"",note:""});ui.trBo=true;render();return}
+  if(d.trbpx!=null){ui.trB.parts.splice(+d.trbpx,1);ui.trBo=true;render();return}
+  if(d.trbadd){const B=ui.trB,S=f.s.secs[B.sec]||f.s.secs[0];if(!(+B.dist>0)){CTX.toast("Type the distance first.",true);return}S.x=(String(S.x||"").replace(/\s+$/,"")+(S.x&&S.x.trim()?"\n":"")+trBText());B.parts=[];B.note="";ui.trBo=true;trSave(f.k);render();return}});
 /* ---------- v3.99 Season plan PDF: one landscape A4 page for the pool wall or for parents (no swimmer data on it) ---------- */
 function calPdfPh(){if(ui.cpPh==null){let v=null;try{v=localStorage.getItem("smt.calPdfPh")}catch(e){}ui.cpPh=v!=="0"}return ui.cpPh}
 document.getElementById("view").addEventListener("change",e=>{if(e.target.id!=="calPdfPh")return;ui.cpPh=e.target.checked;try{localStorage.setItem("smt.calPdfPh",ui.cpPh?"1":"0")}catch(err){}render()});
@@ -1880,18 +2102,79 @@ function hsCard(s,x,pm){const T=hsToday(),R=x.sw[s.id]||[],by={};
   const up=x.up?new Date(x.up):null,upS=up?up.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+", "+up.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"";
   let h=`<div class="hsnext"><div class="hstop"><div><div class="hslbl">${left>0?"Next meet":"Today"}</div><div class="hsname">${esc(x.n)}</div>
     <div class="hschips">${pm&&pm.tasa?`<span class="chip hstasa">TASA</span>`:""}<span class="chip hspool">${x.c===2?"25 m":"50 m"}</span><span class="hint">${esc(hsRange(x.s,x.e))}${pm&&pm.city?" · "+esc(pm.city):""}</span></div></div><div class="hscd">${cd}</div></div>
-    <div class="hssrc">✓ Heat sheet · updated ${esc(upS)}</div>`;
+    <div class="hssrc">✓ Heat sheet · updated ${esc(upS)}</div>${(()=>{const it=almParentItems(x,s),todo=it.filter(o=>almState(o.k,x.up)!=="on"),old=it.some(o=>almState(o.k,x.up)==="old");
+      return it.length?`<div class="almall">${todo.length?`<button type="button" class="chip teal" data-almpall="${esc(x.id)}|${esc(s.id)}" style="cursor:pointer;padding:7px 14px">🔔 ${old?"Update":"Add"} ${todo.length===it.length&&it.length>1?"all "+it.length+" alarms":todo.length===1?"alarm":todo.length+" alarms"} to my phone</button>`:`<span class="almok">✓ All alarms added</span>`}<span class="hint">Rings ${ALM_MIN} min before each swim</span></div>`:""})()}`;
   days.forEach((d,i)=>{const S=(x.ses||{})[d];
     h+=`<div class="hsday">${esc(hsDay(d))}${S&&(S[1]||S[0])?` <span>· ${S[1]?"warm-up "+esc(S[1]):""}${S[1]&&S[0]?" · ":""}${S[0]?"start "+esc(S[0]):""}</span>`:""}</div>
-    <div class="tw"><table class="hstbl">${i===0?`<thead><tr><th>Event</th><th class="num">Entry time</th><th>Heat · Lane</th>${times?`<th class="num">About</th>`:""}</tr></thead>`:""}<tbody>`;
+    <div class="tw"><table class="hstbl">${i===0?`<thead><tr><th>Event</th><th class="num">Entry time</th><th>Heat · Lane</th>${times?`<th class="num">About</th>`:""}<th></th></tr></thead>`:""}<tbody>`;
     by[d].sort((a,b)=>(parseInt(a[0],10)||0)-(parseInt(b[0],10)||0)).forEach(r=>{const e=x.ev[r[0]]||[],rel=!!e[7],dist=+e[1]||0,st=+e[2]||0;
       const nm=rel?`4×${dist/4} ${st===5?"Medley":STN[st]} relay`:`${dist} ${STN[st]||""}`;
       const sub=[(HSG[e[0]]||"")+(e[3]?" "+e[3]:""),rel&&r[7]?esc(r[7])+(r[6]?" · leg "+r[6]:""):"",r[4]?`seed ${r[4]} of ${e[5]}`:"no entry time"].filter(Boolean).join(" · ");
       h+=`<tr><td class="hsev"><b>#${esc(r[0])}</b> ${esc(nm)}<small>${sub}</small></td><td class="num t">${r[1]?esc(fmt(r[1])):"NT"}</td>
-        <td><span class="hshl"><b>H${r[2]}${e[4]?"/"+e[4]:""}</b><b class="l">L${r[3]}</b></span></td>${times?`<td class="num t">${esc(r[5]||"")}</td>`:""}</tr>`});
+        <td><span class="hshl"><b>H${r[2]}${e[4]?"/"+e[4]:""}</b><b class="l">L${r[3]}</b></span></td>${times?`<td class="num t">${esc(r[5]||"")}</td>`:""}<td style="text-align:right">${almWhen(x,r)?almBtn(almState(`${x.id}|${r[0]}|${s.id}`,x.up),`data-almp="${esc(x.id)}|${esc(s.id)}|${esc(r[0])}"`):""}</td></tr>`});
     h+=`</tbody></table></div>`});
   h+=`<p class="hint" style="margin:8px 0 0">${times?`“About” times come from the meet's timeline, and heats often start earlier, so please be at the pool before warm-up. `:""}Heats and lanes can still change before the meet. Finals are not shown here.</p></div>`;
   return h}
+/* ---------- v4.23 meet-day alarms (28 Dec 2026): "Add to my phone" makes a calendar file (.ics) with an alert 20 minutes before each heat's
+   "About" time (or the session start when the heat sheet has no heat times). Parents: one alarm per swim. Coaches (Meets tab): one alarm per event
+   with all their swimmers in it, so they can call them. Nothing is sent anywhere; the phone's own calendar rings, even without internet. ---------- */
+const ALM_MIN=20;
+const almNm=s=>String((s&&s.th)||"").trim().split(/\s+/)[0]||String((s&&s.en)||"").split(/\s+/)[0]||"";
+const almEvNm=e=>{const rel=!!e[7],dist=+e[1]||0,st=+e[2]||0;return rel?`4×${dist/4} ${st===5?"Medley":STN[st]} relay`:`${dist} ${STN[st]||""}`};
+function almWhen(x,r){const e=x.ev[r[0]]||[],d=e[6]||x.s,S=(x.ses||{})[d]||[],t=r[5]||S[0]||"";if(!/^\d{1,2}[:.]\d{2}$/.test(t))return null;const [h,m]=t.split(/[:.]/).map(Number);return{d,t:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"),est:!r[5]}}
+/* the "About" time is Thailand time (UTC+7, no summer time) → UTC for the calendar file */
+const almUtc=w=>{const [Y,M,D]=w.d.split("-").map(Number),[h,m]=w.t.split(":").map(Number);return new Date(Date.UTC(Y,M-1,D,h-7,m)).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z"};
+const almTx=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+const almFold=l=>{const out=[];let cur="",n=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(n+b>73){out.push(cur);cur=" "+ch;n=1+b}else{cur+=ch;n+=b}}out.push(cur);return out.join("\r\n")};
+/* items: {uid, w (from almWhen), title, desc, place} */
+function almIcs(items){const now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Swim Meets Thailand//SMT Coach//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  items.forEach(o=>{L.push("BEGIN:VEVENT","UID:"+o.uid,"DTSTAMP:"+now,"DTSTART:"+almUtc(o.w),"DURATION:PT10M","SUMMARY:"+almTx(o.title),"DESCRIPTION:"+almTx(o.desc));
+    if(o.place)L.push("LOCATION:"+almTx(o.place));
+    L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+almTx(o.title),"TRIGGER:-PT"+ALM_MIN+"M","END:VALARM","END:VEVENT")});
+  L.push("END:VCALENDAR");return L.map(almFold).join("\r\n")+"\r\n"}
+function almSave(items,fname){if(!items.length){CTX.toast("No heat times yet, so there's nothing to add.");return false}
+  const ics=almIcs(items),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics)}
+  else{const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=fname.replace(/[\\/:*?"<>|]+/g," ")+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  CTX.toast(items.length===1?"Open the file to add the alarm to your phone's calendar.":`Open the file to add ${items.length} alarms to your phone's calendar.`);return true}
+/* remembered on this device only: which alarms were added, and for which heat sheet version */
+const almK="smt-alarms";
+const almGet=()=>{try{return JSON.parse(localStorage.getItem(almK)||"{}")}catch(e){return{}}};
+function almMark(keys,up){try{const o=almGet(),T=hsToday();for(const k in o)if(String(o[k].d||"")<T)delete o[k];keys.forEach(k=>o[k.k]={u:up||0,d:k.d});localStorage.setItem(almK,JSON.stringify(o))}catch(e){}}
+const almState=(k,up)=>{const o=almGet()[k];return!o?"":String(o.u)===String(up||0)?"on":"old"};
+const almBtn=(st,attrs)=>st==="on"?`<span class="almok">✓ Added</span>`:`<button type="button" class="almb${st==="old"?" upd":""}" ${attrs} title="${ALM_MIN} minutes before">🔔 ${st==="old"?"Update":"Alarm"}</button>`;
+/* parent: one swimmer's swims */
+function almParentItems(x,s,only){return(x.sw[s.id]||[]).filter(r=>!only||String(r[0])===String(only)).map(r=>{const w=almWhen(x,r);if(!w)return null;const e=x.ev[r[0]]||[],nm=almEvNm(e);
+  return{k:`${x.id}|${r[0]}|${s.id}`,d:w.d,uid:`smt-${hsKey(x.id)}-${hsKey(r[0])}-${hsKey(s.id)}@smdata.in.th`,w,
+    title:`${almNm(s)} · #${r[0]} ${nm} · H${r[2]} L${r[3]}`,
+    desc:`${s.th||""}${s.en&&s.en!==s.th?" ("+s.en+")":""}\n${x.n}\nEvent ${r[0]} ${nm}${e[3]?" · "+e[3]:""}\nHeat ${r[2]}${e[4]?" of "+e[4]:""} · Lane ${r[3]}\n${w.est?"Session starts "+w.t+" (no heat time yet)":"About "+w.t+" (estimate: heats can start earlier)"}\nEntry time ${r[1]?fmt(r[1]):"NT"}\nAlarm ${ALM_MIN} min before. Swim Meets Thailand · smdata.in.th`}}).filter(Boolean)}
+/* coach: one alarm per event, listing every team swimmer in it */
+function almCoachItems(x,only){const by={},swOf=id=>D.sw.find(s=>s.id===id);
+  for(const id in x.sw)(x.sw[id]||[]).forEach(r=>{if(only&&String(r[0])!==String(only))return;(by[r[0]]||(by[r[0]]=[])).push([id,r])});
+  return Object.keys(by).map(no=>{const L=by[no].sort((a,b)=>(+a[1][2]-+b[1][2])||(+a[1][3]-+b[1][3])),e=x.ev[no]||[],w=almWhen(x,L[0][1]);if(!w)return null;const nm=almEvNm(e),rel=!!e[7];
+    const lines=rel?[...new Map(L.map(([id,r])=>[r[7]||"",r])).values()].map(r=>`${r[7]||"Relay"}: H${r[2]} L${r[3]}`):L.map(([id,r])=>{const s=swOf(id)||{};return`${s.th||id}: H${r[2]} L${r[3]}${r[5]&&r[5]!==w.t?" · about "+r[5]:""}`});
+    const who=rel?(lines.length>1?lines.length+" teams":(L[0][1][7]||"relay")):L.length===1?almNm(swOf(L[0][0])):L.length+" swimmers";
+    return{k:`${x.id}|${no}|coach`,d:w.d,uid:`smt-${hsKey(x.id)}-${hsKey(no)}-coach-${hsKey(CLUB.short||"")}@smdata.in.th`,w,
+      title:`#${no} ${nm} · ${who}`,
+      desc:`${x.n}\nEvent ${no} ${nm}${e[3]?" · "+e[3]:""}\n${w.est?"Session starts "+w.t+" (no heat time yet)":"First heat with your swimmers: about "+w.t}\n\n${lines.join("\n")}\n\nAlarm ${ALM_MIN} min before. Swim Meets Thailand · smdata.in.th`}}).filter(Boolean).sort((a,b)=>(a.w.d+a.w.t).localeCompare(b.w.d+b.w.t))}
+/* coach Meets tab: heat sheets of coming meets with the team's swimmers */
+function almCoachBox(){const T=hsToday(),HS=(D.hs||[]).filter(x=>(x.e||x.s)>=T).sort((a,b)=>String(a.s).localeCompare(String(b.s)));if(!HS.length)return"";
+  return HS.map((x,xi)=>{const items=almCoachItems(x),nSw=Object.keys(x.sw).length,todo=items.filter(o=>almState(o.k,x.up)!=="on").length,anyOld=items.some(o=>almState(o.k,x.up)==="old");
+    const byDay={};items.forEach(o=>(byDay[o.w.d]||(byDay[o.w.d]=[])).push(o));
+    const up=x.up?new Date(x.up).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"";
+    return`<details class="almbox"${xi===0?" open":""}><summary><span class="almh"><b>Heat sheet · ${esc(x.n)}</b><span class="hint">${esc(hsRange(x.s,x.e))} · ${nSw} swimmer${nSw===1?"":"s"} · ${items.length} event${items.length===1?"":"s"}${up?" · updated "+esc(up):""}</span></span></summary>
+      <div class="row" style="margin:8px 0 4px">${items.length?(todo?`<button type="button" class="chip teal" data-almall="${esc(x.id)}" style="cursor:pointer;padding:7px 14px">🔔 ${anyOld?"Update":"Add"} ${todo===items.length?"all "+items.length:todo} alarm${todo===1?"":"s"} to my phone</button>`:`<span class="almok">✓ All ${items.length} alarms added</span>`):`<span class="hint">No heat times in this heat sheet yet.</span>`}
+      <span class="hint">One alarm per event, ${ALM_MIN} min before, listing your swimmers' heats and lanes.</span></div>
+      ${Object.keys(byDay).sort().map(d=>`<div class="hsday">${esc(hsDay(d))}</div><div class="tw"><table class="hstbl almtbl"><tbody>${byDay[d].map(o=>{const no=o.k.split("|")[1];return`<tr><td class="num t">${esc(o.w.t)}${o.w.est?"*":""}</td><td class="hsev">${esc(o.title)}<small>${esc(o.desc.split("\n\n")[1]||"").replace(/\n/g," · ")}</small></td><td style="text-align:right">${almBtn(almState(o.k,x.up),`data-almev="${esc(x.id)}|${esc(no)}"`)}</td></tr>`}).join("")}</tbody></table></div>`).join("")}
+      ${items.some(o=>o.w.est)?`<p class="hint" style="margin:6px 0 0">* No heat time yet: the session start time is used.</p>`:""}</details>`}).join("")}
+document.getElementById("view").addEventListener("click",e=>{const t=e.target.closest("[data-almall],[data-almev],[data-almp],[data-almpall]");if(!t)return;
+  const find=id=>(D.hs||[]).find(x=>String(x.id)===String(id));let x,items;
+  if(t.dataset.almall!=null){x=find(t.dataset.almall);if(!x)return;items=almCoachItems(x).filter(o=>almState(o.k,x.up)!=="on");if(almSave(items,x.n+" alarms"))almMark(items,x.up)}
+  else if(t.dataset.almev!=null){const [id,no]=t.dataset.almev.split("|");x=find(id);if(!x)return;items=almCoachItems(x,no);if(almSave(items,x.n+" #"+no))almMark(items,x.up)}
+  else{const [id,sid,no]=(t.dataset.almp||t.dataset.almpall).split("|");x=find(id);const s=D.sw.find(q=>String(q.id)===sid);if(!x||!s)return;
+    items=almParentItems(x,s,t.dataset.almp?no:null);if(t.dataset.almpall)items=items.filter(o=>almState(o.k,x.up)!=="on");if(almSave(items,almNm(s)+" "+x.n))almMark(items,x.up)}
+  render()});
 function hsPast(s){const Y=hsToday().slice(0,4),M=new Map();
   const add=(mid,p,rd)=>{const m=D.meets[mid];if(!m||String(m.s).slice(0,4)!==Y)return;const o=M.get(mid)||M.set(mid,{n:0,g:[0,0,0]}).get(mid);o.n++;if(p>=1&&p<=3&&!/^P/i.test(rd||""))o.g[p-1]++};
   s.rs.forEach(r=>add(r[0],r[6],r[9]));(s.rl||[]).forEach(x=>add(x.m,x.p,x.rd));
@@ -1912,6 +2195,7 @@ function meetsView(){const T=hsToday(),HS=(D.hs||[]).filter(x=>(x.e||x.s)>=T).so
 document.getElementById("view").addEventListener("click",e=>{if(ui.tab!=="meets")return;const t=e.target.closest("button");if(!t)return;
   if(t.dataset.hsres!=null){ui.from="meets";ui.sel=+t.dataset.hsres;ui.tab="team";render();window.scrollTo({top:0})}
   else if(t.dataset.hscert){ui.tab="cert";render();window.scrollTo({top:0})}});
+CTX.rerenderTr=()=>{if((ui.tab==="train"&&!document.getElementById("trEd"))||ui.tab==="calendar")render()};
 CTX.rerender=()=>{if(ui.tab==="meets")render();else if(ui.tab==="club"&&!ui.cpDirty){ui.cp=null;render()}};
 /* ---------- v4.01 Club profile (4 Dec 2026): the coach fills in club details, contacts and tax-invoice details once;
    every change goes to SMT (Admin → Requests) and only counts after SMT approves. Never in public data or for parents. ---------- */
@@ -1985,7 +2269,7 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===ui.tab));{const nv=document.getElementById('tabs'),sb=nv.querySelector('[aria-selected=true]');if(sb&&nv.scrollWidth>nv.clientWidth){const l=sb.offsetLeft-nv.offsetLeft,r=l+sb.offsetWidth;if(l<nv.scrollLeft)nv.scrollLeft=l-8;else if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth+8}}
   const note=ui.allNote;ui.allNote="";
   if(!CLUB.free&&!D.sw.length&&!(ui.tab==="team"&&ui.mng)&&ui.tab!=="club"){view.innerHTML=`<h2>Welcome, ${esc(CLUB.name)}</h2><p>Your team is empty. Add your swimmers first; every page fills in from their results.</p><button class="chip teal" id="emptyMng" style="cursor:pointer;font:600 15px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:9px 18px">Manage team</button>`;return}
-  view.innerHTML=ui.tab==="team"?(ui.mng?manageView():ui.sel!=null?swimmerView():teamView()):ui.tab==="calendar"?calendarView():ui.tab==="goals"?goalsView():ui.tab==="power"?powerTabView():ui.tab==="event"?eventView():ui.tab==="relay"?relayView():ui.tab==="reports"?reportsView():ui.tab==="cert"?certView():ui.tab==="meets"?meetsView():ui.tab==="club"?clubView():entriesView();
+  view.innerHTML=ui.tab==="team"?(ui.mng?manageView():ui.sel!=null?swimmerView():teamView()):ui.tab==="calendar"?calendarView():ui.tab==="train"?trainView():ui.tab==="goals"?goalsView():ui.tab==="power"?powerTabView():ui.tab==="event"?eventView():ui.tab==="relay"?relayView():ui.tab==="reports"?reportsView():ui.tab==="cert"?certView():ui.tab==="meets"?meetsView():ui.tab==="club"?clubView():entriesView();
   view.querySelectorAll("[data-mixed]").forEach(x=>x.indeterminate=true);
   if(note){const p=document.createElement("p");p.className="hint";p.style.color="var(--gold)";p.textContent=note;const r=view.querySelector(".tw");if(r)r.before(p)}
   autosave();
@@ -2491,7 +2775,7 @@ function grpSave(){const G=grpData(),ids=new Set(D.sw.map(x=>x.id)),gs=new Set(G
   clearTimeout(grpT);grpT=setTimeout(()=>{if(CTX.saveGroups)CTX.saveGroups({list:G.list,of:G.of})},400)}
 function grpEditor(){const G=grpData(),opts=cur=>`<option value="">No group</option>`+G.list.map(g=>`<option value="${esc(g.id)}"${cur===g.id?" selected":""}>${esc(g.name)}</option>`).join("");
   let h=`<div class="relaycard grped"><div class="row" style="justify-content:space-between;margin:0 0 4px"><b style="font-family:var(--display);font-size:18px">Training groups</b><button type="button" class="chip teal" data-grpclose="1" style="cursor:pointer;padding:6px 16px">Done</button></div>
-   <p class="hint" style="margin:0 0 10px">Your own groups. Only your club sees them. Each swimmer is in one group, and you can move them any time. Then choose a group at the top of Swimmers, Team, Ranking, Relay builder and Meet entries.</p>`;
+   <p class="hint" style="margin:0 0 10px">Your own groups. Only your club sees them. Each swimmer is in one group, and you can move them any time. Then choose a group at the top of Swimmers, Team, Ranking, Relay builder and Meets.</p>`;
   if(!G.list.length)h+=`<button type="button" class="chip teal" data-grppreset="1" style="cursor:pointer;padding:7px 14px;margin:0 0 10px">Start with Beginner · Stroke development · Squad · Elite</button>`;
   h+=`<div class="grplist">${G.list.map((g,k)=>`<div class="grprow"><button type="button" class="grpdot" style="--gc:${grpCol(g)}" data-grpcol="${k}" title="Change colour" aria-label="Change colour of ${esc(g.name)}"></button><input class="grpname" data-grpname="${k}" value="${esc(g.name)}" maxlength="30" aria-label="Group name"><span class="hint grpn">${grpCount(g.id)} swimmer${grpCount(g.id)===1?"":"s"}</span><span class="grpbt">${k?`<button type="button" class="sick" data-grpup="${k}" aria-label="Move ${esc(g.name)} up">↑</button>`:""}<button type="button" class="sick" data-grpdel="${k}">Delete</button></span></div>`).join("")}</div>
    <div class="row grpadd"><input id="grpNew" placeholder="New group name" maxlength="30" aria-label="New group name"><button type="button" class="chip" data-grpadd="1" style="cursor:pointer;padding:6px 14px">+ Add group</button></div>`;
@@ -2942,8 +3226,8 @@ function emHub(){
   const pill=(k,lab)=>cnt[k]||k==="all"?`<button type="button" class="emf${F===k?" on":""}${k==="CNX"||k==="RaceSwim"?" emf-"+k.toLowerCase():""}" data-emorg="${k}" aria-pressed="${F===k}">${lab} <span class="emfn">${cnt[k]}</span></button>`:"";
   let bar=`<div class="embar">${org.length?`<div class="emfs" role="group" aria-label="Organiser">${pill("SMT","SMT")}${pill("CNX","CNX")}${pill("RaceSwim","RaceSwim")}${pill("all","All")}</div>`:""}
     ${L.length>1?`<label class="emsort">Sort <select id="emSort" aria-label="Sort meets"><option value="date">Meet date</option><option value="close"${so==="close"?" selected":""}>Closing soon</option></select></label>`:""}</div>`;
-  if(!cur)return `<h2>Meet entries</h2>${bar}<div class="lock">No upcoming meets here yet.</div>`;
-  const blocks=bar+meetBlocks(L,cur);
+  if(!cur)return `<h2>Meets</h2>${almCoachBox()}${bar}<div class="lock">No upcoming meets here yet.</div>`;
+  const blocks=almCoachBox()+bar+meetBlocks(L,cur);
   if(!emOrg(cur))return smtEntriesView(cur,blocks);
   const og=emOrg(cur),inCal=(calInit(),ui.cmeets.some(x=>x.n===cur.name&&x.a===cur.start));
   return blocks+`<h2 style="margin-bottom:2px">${esc(cur.name)} <span class="orgb org-${og.toLowerCase()}">${og}</span></h2>
@@ -3512,6 +3796,7 @@ async function coachPage(clubId,PV,PAR){
     requestTransfer:async(id,reason,note,taken)=>{const s=pub.byId.get(id);await DB.requestTransfer({swimmerId:id,swimmerName:s?(s.nameTh||s.nameEn):id,toClub:CLUB.id,toClubName:CLUB.name,fromClub:taken.id||"",fromClubName:taken.name||"",reason,note});CTX.myTransfers=await DB.myTransfers(CLUB.id).catch(()=>CTX.myTransfers.concat({swimmerId:id,status:"open",swimmerName:s&&s.nameTh}))},
     saveCalendar:v=>DB.setData(CLUB.id,"calendar",v).catch(e=>toast("Couldn't save the calendar: "+friendly(e),true)),
     saveGroups:v=>DB.setData(CLUB.id,"groups",v).catch(e=>toast("Couldn't save the groups: "+friendly(e),true)),
+    trGet:k=>DB.getData(CLUB.id,k),trSet:(k,v)=>DB.setData(CLUB.id,k,v),
     saveToday:v=>DB.setData(CLUB.id,"today",v).catch(e=>toast("Couldn't save today's times: "+friendly(e),true)),
     saveSettings:v=>DB.setData(CLUB.id,"settings",v).catch(()=>{}),
     orgMeets:meets.filter(m=>orgOf(m)&&m.start&&(m.end||m.start)>=today).sort((x,y)=>x.start.localeCompare(y.start)),
@@ -3524,7 +3809,7 @@ async function coachPage(clubId,PV,PAR){
     mcApply:(m,fn)=>DB.applyEntry(m.id,CLUB.id,cur=>({clubName:CLUB.name,...fn(cur)})),
     friendly,rankAt,get people(){return PEOPLE}};
   if(PV){const no=async()=>{toast("Preview only: nothing is saved.");return{ok:false,preview:true}};
-    ["addSwimmer","releaseSwimmer","suggestCorrection","editNewSwimmer","addNewSwimmer","requestTransfer","saveCalendar","saveToday","saveGroups","mcRequest","mcSave","mcApply","syncTeam"].forEach(k=>CTX[k]=no);
+    ["addSwimmer","releaseSwimmer","suggestCorrection","editNewSwimmer","addNewSwimmer","requestTransfer","saveCalendar","saveToday","saveGroups","trSet","mcRequest","mcSave","mcApply","syncTeam"].forEach(k=>CTX[k]=no);
     CTX.saveSettings=async()=>{};CTX.loadCorrections=async()=>{};CTX.entryMeets=[];CTX.orgMeets=[];CTX.expired=false;CLUB.soon=[];CLUB.over=0}
   document.title=CLUB.short+" · SMT Coach";
   $("#clubName").textContent=CLUB.name;$("#clubName").classList.toggle("thn",/[\u0e00-\u0e7f]/.test(CLUB.name||""));
@@ -3746,7 +4031,7 @@ async function adminPage(){
         <div class="row" style="margin:0"><button class="chip teal" data-pqcopy="link" style="cursor:pointer">Copy link</button><button class="chip teal" data-pqcopy="msg" style="cursor:pointer">Copy LINE message</button><button class="chip" data-pqsave="1" style="cursor:pointer">Save QR picture</button><button class="chip" data-pqnew="1" style="cursor:pointer;color:var(--red);border-color:var(--red)">New QR code (old one stops working)</button></div>
         <details style="margin-top:8px"${A.pqEdit?" open":""}><summary class="hint" style="cursor:pointer">LINE message${PROFILE&&PROFILE.pqTpl?" (your own wording)":""}</summary>${A.pqEdit?`<p class="hint" style="margin:6px 0 4px">Write your message. <b>{club}</b> becomes the club name and <b>{link}</b> the parent link (added at the end if you leave it out). The same wording is used for every club.</p><textarea id="pqTplIn" rows="11" style="width:100%;font-size:13px;line-height:1.5">${escH(pqTpl())}</textarea><div class="row" style="margin:6px 0 0"><button class="chip teal" data-pqtpl="save" style="cursor:pointer">Save message</button><button class="chip" data-pqtpl="cancel" style="cursor:pointer">Cancel</button><button class="chip" data-pqtpl="reset" style="cursor:pointer">Back to SMT's standard message</button></div>`:`<pre class="pqmsg">${escH(msg)}</pre><button class="chip" data-pqtpl="edit" style="cursor:pointer;margin-top:6px">✎ Edit message</button>`}</details></div></div></div>`}
       h+=`<div class="addm" style="margin:0 0 14px"><b style="font-family:var(--display);font-size:16px">Preview any team</b>
-        <p class="hint" style="margin:0">See any club in the results as a coach would: team, swimmers, rankings, goals, relays and reports, for example to show a club before it signs up. Read-only: nothing is saved and no coach slots are used. Meet entries are hidden.</p>
+        <p class="hint" style="margin:0">See any club in the results as a coach would: team, swimmers, rankings, goals, relays and reports, for example to show a club before it signs up. Read-only: nothing is saved and no coach slots are used. Meets are hidden.</p>
         <div class="row" style="margin:6px 0 0;align-items:center"><input type="text" id="pvName" placeholder="Type part of a club name" style="min-width:280px" autocomplete="off"><button class="chip teal" data-pvfind="1" style="cursor:pointer;padding:7px 14px">Find</button></div><div id="pvList" style="margin-top:6px"></div>
         <b style="font-family:var(--display);font-size:16px;display:block;margin-top:12px">Preview as a parent</b>
         <p class="hint" style="margin:0">See exactly what a parent sees for one swimmer (Swimmers and Goals, no coach insights). Read-only.</p>
@@ -3971,7 +4256,7 @@ boot();
 function feeForm(e,op){const F=e.fees||{},B=(F.swAge||[]).concat([{},{},{}]).slice(0,3),L=F.late||{},v=x=>x==null?"":escH(String(x));
   const dists=[...new Set((e.events||[]).filter(x=>!(x.r>1)).map(x=>+x.d))].sort((a,b)=>a-b),nNo=Object.keys(F.evNo||{}).length;
   const box=(id,val,ph,w)=>`<input id="${id}" type="number" min="0" step="any" value="${v(val)}" placeholder="${ph||"0"}" style="width:${w||90}px">`;
-  return `<details class="feebox"${feeOn(e)||op?" open":""}><summary><b>Entry fees</b> <span class="hint">${feeOn(e)?"set":"optional · coaches see the total in Meet entries and the entry list PDF"}</span></summary>
+  return `<details class="feebox"${feeOn(e)||op?" open":""}><summary><b>Entry fees</b> <span class="hint">${feeOn(e)?"set":"optional · coaches see the total in Meets and the entry list PDF"}</span></summary>
    <p class="hint" style="margin:6px 0 10px">Fill in only what this meet charges, in baht. Everything filled in is added together. Only SMT staff can change fees.</p>
    <div class="feegrid">
     <label class="hint">Team fee (once per club)<br>${box("fTeam",F.team)}</label>
