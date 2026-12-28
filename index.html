@@ -488,6 +488,10 @@ html:not(.ready) .boot{display:block}
 .radarwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
 @media (max-width:640px){.radarwrap{grid-template-columns:minmax(0,1fr)}}
 .qfact li{margin:2px 0}
+.qcard{border:1px solid var(--line,#e3e6ea);border-radius:10px;padding:8px 12px;margin:4px 0 8px;max-width:640px}.qhd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.qok{color:var(--good);font-weight:600;font-size:13px}.qno{color:var(--muted,#6b7280);font-size:13px}
+.qgrid{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;align-items:center}.qst{font-size:12px;font-weight:600;color:var(--muted,#6b7280);text-transform:uppercase;letter-spacing:.04em}
+.qev{display:flex;flex-wrap:wrap;gap:4px}.qchip{display:inline-flex;gap:5px;align-items:baseline;border:1px solid #bfe3cc;background:#eef8f1;color:#14532d;border-radius:6px;padding:1px 8px;font-size:13px;font-variant-numeric:tabular-nums}.qchip small{font-size:11px;color:#3f6f52}
 .badge.club{background:#8a5a2b;color:#fff;margin-left:4px}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--red);color:var(--red-ink);font:700 12px var(--body);letter-spacing:0;vertical-align:1px}
 .meetblk h4{margin:0;font:700 19px var(--display);text-transform:uppercase;letter-spacing:.03em}
@@ -1493,7 +1497,14 @@ function idCard(s){
         return(cur.length?`<div style="grid-column:1/-1"><dt>Current records</dt><dd class="reclist">${cur.map(x=>line(x,x.cat==="NR"?"nr":"agr")).join("<br>")}</dd></div>`:"")+
           (old.length?`<div style="grid-column:1/-1"><dt>Former records</dt><dd class="reclist">${old.map(x=>line(x,"fmr")).join("<br>")}</dd></div>`:"")})()}
       ${(()=>{const rep=representation(s);return rep.length?`<div style="grid-column:1/-1"><dt>Represented</dt><dd>${rep.map(x=>`<div style="margin-top:2px">${ttEn(x.t)}: <b>${esc(x.team)}</b></div><ul class="qfact" style="margin:2px 0 6px;padding-left:20px">${x.list.map(m=>`<li>${esc(m.meet)} <small style="display:inline">· ${m.date?new Date(m.date+"T00:00:00").toLocaleDateString("en-GB",{month:"short",year:"numeric"}):""}</small></li>`).join("")}</ul>`).join("")}</dd></div>`:""})()}
-      ${(()=>{const Q=qualifiedFor(s);return Q.length?`<div style="grid-column:1/-1"><dt>Qualifying times</dt><dd><ul class="qfact" style="margin:0;padding-left:18px">${Q.map(q=>`<li><b>${esc(q.L.name)}</b>${q.age!=null?` <small style="display:inline">(age ${q.age})</small>`:""}: ${q.ok.length?`<span style="color:var(--good);font-weight:600">✓ qualified in ${q.ok.length} event${q.ok.length>1?"s":""}</span> · ${q.ok.map(x=>`${x.d}m ${SHORT[x.st]} ${x.c}${x.lv?` (${x.lv})`:""}`).join(", ")}`:"not qualified yet"}${q.close&&!q.ok.length?` · closest: ${q.close.d}m ${SHORT[q.close.st]} ${q.close.c}, ${q.close.gap.toFixed(2)} s to go`:""}</li>`).join("")}</ul></dd></div>`:""})()}
+      ${(()=>{const Q=qualifiedFor(s);if(!Q.length)return"";
+        const card=q=>{const lv=[...new Set(q.ok.map(x=>x.lv||""))],one=lv.length===1,cs=[...new Set(q.ok.map(x=>x.c))],oneC=cs.length===1;
+          const by=STROKES.filter(st=>q.ok.some(x=>x.st===st));
+          return`<div class="qcard"><div class="qhd"><b>${esc(q.L.name)}</b>${q.age!=null?`<span class="hint">age ${q.age}</span>`:""}${q.ok.length?`<span class="qok">✓ Qualified · ${q.ok.length} event${q.ok.length>1?"s":""}</span>`:`<span class="qno">Not qualified yet</span>`}</div>
+          ${q.ok.length?`${one&&lv[0]||oneC?`<div class="hint" style="margin:2px 0 6px">${one&&lv[0]?`Standard: <b>${esc(lv[0])}</b>`:""}${one&&lv[0]&&oneC?" · ":""}${oneC?esc(cs[0]):""}</div>`:""}
+          <div class="qgrid">${by.map(st=>`<span class="qst">${SHORT[st]}</span><span class="qev">${q.ok.filter(x=>x.st===st).map(x=>`<span class="qchip" title="${esc(x.d+"m "+SHORT[x.st]+" "+x.c+(x.lv?" · "+x.lv:""))}"><b>${x.d}</b> ${fmt(x.t)}${oneC?"":` <small>${esc(x.c)}</small>`}${one?"":` <small>${esc(x.lv||"")}</small>`}</span>`).join("")}</span>`).join("")}</div>`:""}
+          ${q.close&&!q.ok.length?`<div class="hint">Closest: ${q.close.d}m ${SHORT[q.close.st]} ${esc(q.close.c)}, <b>${q.close.gap.toFixed(2)} s</b> to go</div>`:""}</div>`};
+        return`<div style="grid-column:1/-1"><dt>Qualifying times</dt><dd>${Q.map(card).join("")}</dd></div>`})()}
       ${fact("First meet",first?esc(first.meet||"—"):"",first?fdate(first.date):"")}
       ${fact("Latest meet",last?esc(last.meet||"—"):"",last?fdate(last.date):"")}
       ${fact("Meets",String(meets),`${real.length} swims`)}
