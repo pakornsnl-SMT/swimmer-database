@@ -890,7 +890,7 @@ table.trzt{width:100%;font-size:13px;margin-top:4px}table.trzt td{padding:2px 2p
 .trhelp{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px;font-size:13px}.trhelp summary,.trbld summary{cursor:pointer;font-weight:600;color:#0f6e56}.trhelp code{background:var(--teal-soft);border-radius:4px;padding:1px 5px;font-size:12.5px}
 .trbld{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.trbr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.trbr.part{padding-left:14px;flex-wrap:nowrap}.trbr.part input[data-k="note"]{min-width:0}.trbr input,.trbr select{font-size:13px}
 .trpick{flex-basis:100%;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 10px;margin-top:6px}.trpbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.trpbar b{font-size:13px;color:#0f6e56}
-.trpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;max-height:280px;overflow:auto;margin-top:6px}.trpr{display:flex;gap:6px;align-items:center;font-size:13.5px;padding:3px 2px;cursor:pointer;border-radius:6px}.trpr:hover{background:var(--teal-soft)}
+.trpl{display:flex;flex-direction:column;max-height:320px;overflow:auto;margin-top:6px;border-top:1px solid var(--line)}.trpr{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 4px;cursor:pointer;border-bottom:1px solid var(--line);white-space:nowrap}.trpr:hover{background:var(--teal-soft)}.trpr input{flex:none;width:17px;height:17px;margin:0}.trpr .trpn{flex:none}.trpr .trpe{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13px}.trpr .grpp{flex:none}
 .ctr{font-size:11px;color:#085041;background:#e1f5ee;border-radius:4px;padding:1px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.trgrid{grid-template-columns:1fr}.trside{position:static}.trday b{font-size:12px}.trday small{display:none}.trl{grid-template-columns:minmax(0,1fr) 44px 40px 44px}}
 /* v3.99 certificates */
@@ -952,7 +952,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.26 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.28 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1550,10 +1550,15 @@ function calendarView(){calInit();trIdx();
    ("8 x 100 Free @1:30 EN3", "4 x 100 @2:00 : 15 Kick SP3 + 35 Easy + 15 Free SP1 + 35 Fly EN2", "Relay games 300m REC") and the app adds up metres, the 7
    training zones, type (swim/pull/kick/drill), stroke and time. Saved privately per club: one record per week (tr-YYYY-MM-DD, the Monday) plus a small index
    ("training": metres per day for the week strip and Calendar, and templates). Coaches and SMT admin only; parents and previews never see it. ---------- */
-const TZ=["REC","EN1","EN2","EN3","SP1","SP2","SP3"];
-const TZC={REC:["#EFEFEF","#444444","#B3B3B3"],EN1:["#E1F5EE","#085041","#5DCAA5"],EN2:["#E6F1FB","#0C447C","#85B7EB"],EN3:["#EEEDFE","#3C3489","#AFA9EC"],SP1:["#FAEEDA","#633806","#EF9F27"],SP2:["#FAECE7","#712B13","#F0997B"],SP3:["#FCEBEB","#791F1F","#E24B4A"],"":["#f3f4f6","#6b7280","#d1d5db"]};
-const TZN={REC:"Recovery",EN1:"Aerobic base",EN2:"Aerobic threshold",EN3:"Aerobic overload (VO2)",SP1:"Lactate tolerance",SP2:"Lactate peak",SP3:"Sprint / power"};
-const TZP={REC:120,EN1:110,EN2:100,EN3:95,SP1:110,SP2:130,SP3:160,"":110};   /* seconds per 100 incl. rest, only used when a line has no @interval */
+/* v4.28 zone systems: the club picks one (USA or Olbrecht); only that system's names are shown and counted */
+const TZS={usa:{nm:"USA",z:["REC","EN1","EN2","EN3","SP1","SP2","SP3"],easy:"REC",n:{REC:"Recovery",EN1:"Aerobic base",EN2:"Aerobic threshold",EN3:"Aerobic overload (VO2)",SP1:"Lactate tolerance",SP2:"Lactate peak",SP3:"Sprint / power"},p:{REC:120,EN1:110,EN2:100,EN3:95,SP1:110,SP2:130,SP3:160}},
+  olb:{nm:"Olbrecht",z:["REG","AEC1","AEC2","AEP","ANC","ANP","S"],easy:"REG",n:{REG:"Recovery",AEC1:"Aerobic capacity, extensive",AEC2:"Aerobic capacity, intensive",AEP:"Aerobic power (VO2max)",ANC:"Anaerobic capacity",ANP:"Anaerobic power",S:"Speed / sprint"},p:{REG:120,AEC1:110,AEC2:100,AEP:120,ANC:150,ANP:140,S:160}}};
+let TZK="usa",TZ=TZS.usa.z;
+const TZC={REC:["#EFEFEF","#444444","#B3B3B3"],EN1:["#E1F5EE","#085041","#5DCAA5"],EN2:["#E6F1FB","#0C447C","#85B7EB"],EN3:["#EEEDFE","#3C3489","#AFA9EC"],SP1:["#FAEEDA","#633806","#EF9F27"],SP2:["#FAECE7","#712B13","#F0997B"],SP3:["#FCEBEB","#791F1F","#E24B4A"],REG:["#EFEFEF","#444444","#B3B3B3"],AEC1:["#E1F5EE","#085041","#5DCAA5"],AEC2:["#E6F1FB","#0C447C","#85B7EB"],AEP:["#EEEDFE","#3C3489","#AFA9EC"],ANC:["#FAEEDA","#633806","#EF9F27"],ANP:["#FAECE7","#712B13","#F0997B"],S:["#FCEBEB","#791F1F","#E24B4A"],"":["#f3f4f6","#6b7280","#d1d5db"]};
+let TZN=TZS.usa.n;
+let TZP={...TZS.usa.p,"":110};   /* seconds per 100 incl. rest, only used when a line has no @interval */
+function trUseSys(k){TZK=TZS[k]?k:"usa";const S=TZS[TZK];TZ=S.z;TZN=S.n;TZP={...S.p,"":110}}
+const TZW=/\b(rec|reg|en ?[123]|sp ?[123]|aec ?[12]?|aep|anc|anp)\b/i,TZWS=/(?<![\d@:.])\bS\b/;
 const TTY={swim:1,pull:1.05,kick:1.5,drill:1.25};
 const TST=["Free","Back","Breast","Fly","IM","Choice"],TTYN={swim:"Swim",pull:"Pull",kick:"Kick",drill:"Drill"};
 const TR={idx:null,idxP:null,w:{},wP:{},saveT:{},st:""};
@@ -1563,7 +1568,8 @@ const trSec=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStar
 const trKm=m=>m>=1000?(Math.round(m/100)/10).toLocaleString("en-GB")+" km":m+" m";
 const trNum=n=>Math.round(n).toLocaleString("en-GB");
 function trTok(s,o){const w=" "+s.toLowerCase()+" ";
-  const z=w.match(/\b(rec|en ?[123]|sp ?[123])\b/);if(z)o.z=z[1].replace(" ","").toUpperCase();else if(/\b(easy|ez|loose|loosen|recovery|swim ?down|warm ?down)\b/.test(w))o.z=o.z||"REC";
+  let z=(w.match(TZW)||[])[1];if(z){z=z.replace(" ","").toUpperCase();if(z==="AEC")z="AEC1"}else if(TZWS.test(s))z="S";
+  if(z){if(TZ.includes(z))o.z=z;else{const e=TZS[TZK].easy;if((z==="REC"||z==="REG")){o.z=e}else o.zbad=z}}else if(/\b(easy|ez|loose|loosen|recovery|swim ?down|warm ?down)\b/.test(w))o.z=o.z||TZS[TZK].easy;
   if(/\b(kick|kk|kic)\b/.test(w))o.ty="kick";else if(/\b(pull|pl|paddles?|buoy)\b/.test(w))o.ty="pull";else if(/\b(drill|drills|dr|scull|sculling)\b/.test(w))o.ty="drill";else if(/\bswim\b/.test(w))o.ty="swim";
   if(/\b(im|medley)\b/.test(w))o.st="IM";else if(/\b(fly|fl|bf|butterfly)\b/.test(w))o.st="Fly";else if(/\b(breast|br|bs|breaststroke)\b/.test(w))o.st="Breast";
   else if(/\b(back|bk|backstroke)\b/.test(w))o.st="Back";else if(/\b(free|freestyle|fr|fs|frs)\b/.test(w))o.st="Free";else if(/\b(choice|ch|nf|non-free|stroke)\b/.test(w))o.st="Choice";
@@ -1577,7 +1583,7 @@ function trParse(raw){const t=String(raw||"").trim();if(!t)return null;if(/^#/.t
   else if((m=s.match(/^(\d+)\s*x\s*(\d+)\s*(?:m\b)?/i))){reps=+m[1];dist=+m[2]}
   else if((m=s.match(/^(\d+)\s*(?:m\b)?(?=[\s@:(]|$)/i))&&+m[1]>=10){dist=+m[1]}
   else m=null;
-  if(!m||!dist){const L=trTok(t,{raw:t,custom:true});const mm=t.match(/(\d{2,5})\s*m\b/i);L.m=mm?+mm[1]:0;if(!L.m)L.note=true;return L}
+  if(!m||!dist){const L=trTok(t,{raw:t,custom:true});const mm=t.match(/(\d{2,5})\s*m\b/i);L.m=mm?+mm[1]:0;if(!L.m)L.note=true;else if(L.zbad)L.warn=`${L.zbad} isn't ${TZK==="olb"?"an Olbrecht":"a USA"} zone`;return L}
   let rest=s.slice(m[0].length),head=rest,pt="";
   if(rest.includes("+")){let i=-1;const c=rest.search(/(?<!\d):\s*(?=\d)/),p=rest.indexOf("("),f=rest.indexOf("+");
     if(c>=0&&c<f)i=c;else if(p>=0&&p<f)i=p;
@@ -1586,6 +1592,7 @@ function trParse(raw){const t=String(raw||"").trim();if(!t)return null;if(/^#/.t
   const L=trTok(head,{raw:t,reps,dist,m:reps*dist,iv:trIv(rest),rest:trRest(head)});
   if(pt){L.parts=pt.split("+").map(x=>x.trim()).filter(Boolean).map(x=>{const pm=x.match(/^(\d+)\s*(?:m\b)?/i);const P=trTok(x,{raw:x,d:pm?+pm[1]:0});if(!pm)P.bad=true;return P});
     const sum=L.parts.reduce((a,p)=>a+p.d,0);if(sum!==dist)L.warn=`parts = ${sum} of ${dist}`}
+  const zb=[L.zbad].concat((L.parts||[]).map(p=>p.zbad)).filter(Boolean);if(zb.length)L.warn=(L.warn?L.warn+" · ":"")+(u=>`${u.join(", ")} ${u.length>1?"aren't "+(TZK==="olb"?"Olbrecht":"USA")+" zones":"isn't "+(TZK==="olb"?"an Olbrecht":"a USA")+" zone"}`)([...new Set(zb)]);
   return L}
 /* a parsed line → pieces {m,z,ty,st,sec} for the totals */
 function trPieces(L){if(!L||L.note)return[];
@@ -1601,15 +1608,15 @@ const trSecM=S=>Math.round(String(S.x||"").split("\n").reduce((a,l)=>a+trPieces(
 const trZp=z=>{const c=TZC[z||""];return`<span class="trz" style="background:${c[0]};color:${c[1]}"${z?` title="${TZN[z]}"`:""}>${z||"–"}</span>`};
 function trBar(zm,tot){if(!tot)return`<div class="trbar"></div>`;return`<div class="trbar">${TZ.concat([""]).filter(z=>zm[z]).map(z=>`<i style="width:${zm[z]/tot*100}%;background:${TZC[z][2]}" title="${z||"No zone"} ${trNum(zm[z])} m"></i>`).join("")}</div>`}
 /* data */
-function trIdx(){if(TR.idx)return TR.idx;if(!TR.idxP)TR.idxP=CTX.trGet("training").then(v=>{TR.idx=v&&v.days?v:{days:{},tpl:[]};TR.idx.tpl=TR.idx.tpl||[];CTX.rerenderTr&&CTX.rerenderTr()}).catch(e=>{TR.idx={days:{},tpl:[]};TR.err=e;CTX.toast("Couldn't load training: "+CTX.friendly(e),true)});return null}
+function trIdx(){if(TR.idx)return TR.idx;if(!TR.idxP)TR.idxP=CTX.trGet("training").then(v=>{TR.idx=v&&v.days?v:{days:{},tpl:[]};TR.idx.tpl=TR.idx.tpl||[];trUseSys(TR.idx.zs||"usa");CTX.rerenderTr&&CTX.rerenderTr()}).catch(e=>{TR.idx={days:{},tpl:[]};TR.err=e;CTX.toast("Couldn't load training: "+CTX.friendly(e),true)});return null}
 function trWeek(k){if(TR.w[k])return TR.w[k];if(!TR.wP[k])TR.wP[k]=CTX.trGet(k).then(v=>{TR.w[k]=v&&Array.isArray(v.s)?v:{s:[]};CTX.rerenderTr&&CTX.rerenderTr()}).catch(e=>{TR.w[k]={s:[]};CTX.toast("Couldn't load this week: "+CTX.friendly(e),true)});return null}
 async function trWeekNow(k){if(TR.w[k])return TR.w[k];const v=await CTX.trGet(k).catch(()=>null);TR.w[k]=v&&Array.isArray(v.s)?v:{s:[]};return TR.w[k]}
 function trIdxSync(k){const W=TR.w[k];if(!W||!TR.idx)return;const days=TR.idx.days,mon=k.slice(3);for(let i=0;i<7;i++)delete days[addDays(mon,i)];
   W.s.forEach(s=>{(days[s.d]||(days[s.d]=[])).push({id:s.id,g:s.g,t:s.t||"",tm:s.tm||"",m:trTotals(s.secs).m})})}
 function trSave(k,now){const st=document.getElementById("trst");if(st)st.textContent="Saving…";TR.st="Saving…";clearTimeout(TR.saveT[k]);
-  TR.saveT[k]=setTimeout(async()=>{try{const W=TR.w[k];trIdxSync(k);await CTX.trSet(k,{s:W.s,at:Date.now()});await CTX.trSet("training",{days:TR.idx.days,tpl:TR.idx.tpl,at:Date.now()});TR.st="✓ Saved"}
+  TR.saveT[k]=setTimeout(async()=>{try{const W=TR.w[k];trIdxSync(k);await CTX.trSet(k,{s:W.s,at:Date.now()});await CTX.trSet("training",{days:TR.idx.days,tpl:TR.idx.tpl,zs:TZK,at:Date.now()});TR.st="✓ Saved"}
     catch(e){TR.st="Not saved";CTX.toast("Couldn't save the training: "+CTX.friendly(e),true)}const q=document.getElementById("trst");if(q)q.textContent=TR.st},now?0:900)}
-function trSaveIdx(){CTX.trSet("training",{days:TR.idx.days,tpl:TR.idx.tpl,at:Date.now()}).catch(e=>CTX.toast("Couldn't save: "+CTX.friendly(e),true))}
+function trSaveIdx(){CTX.trSet("training",{days:TR.idx.days,tpl:TR.idx.tpl,zs:TZK,at:Date.now()}).catch(e=>CTX.toast("Couldn't save: "+CTX.friendly(e),true))}
 /* who a session is for */
 const trMs=g=>g&&g.startsWith("ms:")?g.slice(3).split(",").filter(Boolean):null;
 const trGOf=ids=>ids.length===1?"sw:"+ids[0]:"ms:"+ids.join(",");
@@ -1621,14 +1628,14 @@ function trPicker(ctx){const P=ui.trPick;if(!P||P.ctx!==ctx)return"";const sel=n
   const L=D.sw.slice().sort((a,b)=>String(a.th).localeCompare(String(b.th),"th")).filter(s=>{if(gf==="all")return true;const g=grpOfS(s);return gf==="none"?!g:!!g&&g.id===gf});
   return`<div class="trpick"><div class="trpbar"><input id="trpQ" value="${esc(P.q||"")}" placeholder="Search name" aria-label="Search swimmers" style="flex:1 1 140px">${G.length?`<select id="trpG" aria-label="Group"><option value="all">All groups</option>${G.map(g=>`<option value="${esc(g.id)}"${gf===g.id?" selected":""}>${esc(g.name)}</option>`).join("")}<option value="none"${gf==="none"?" selected":""}>No group</option></select>`:""}
    <b id="trpN">${sel.size} chosen</b><button type="button" class="chip" data-trpall="1" style="cursor:pointer">Tick all shown</button>${sel.size?`<button type="button" class="chip" data-trpclr="1" style="cursor:pointer">Clear</button>`:""}${ctx==="ed"?`<button type="button" class="chip teal" data-trpdone="1" style="cursor:pointer;padding:5px 14px">Done</button>`:""}</div>
-   <div class="trpl">${L.map(s=>{const nm=(String(s.th||"")+" "+String(s.en||"")).toLowerCase();return`<label class="trpr"${q&&!nm.includes(q)?' style="display:none"':""} data-nm="${esc(nm)}"><input type="checkbox" data-trpk="${esc(s.id)}"${sel.has(s.id)?" checked":""}> ${esc(s.th)}${s.en&&s.en!==s.th?` <span class="hint">${esc(s.en)}</span>`:""}</label>`}).join("")||`<span class="hint">No swimmers in this group.</span>`}</div></div>`}
+   <div class="trpl">${L.map(s=>{const nm=(String(s.th||"")+" "+String(s.en||"")).toLowerCase();return`<label class="trpr"${q&&!nm.includes(q)?' style="display:none"':""} data-nm="${esc(nm)}"><input type="checkbox" data-trpk="${esc(s.id)}"${sel.has(s.id)?" checked":""}><span class="trpn">${esc(s.th)}</span><span class="trpe">${s.en&&s.en!==s.th?esc(s.en):""}</span>${grpPill(s)}</label>`}).join("")||`<span class="hint">No swimmers in this group.</span>`}</div></div>`}
 const trNewSecs=()=>[{n:"Warm-up",x:""},{n:"Pre-set",x:""},{n:"Main set",x:""},{n:"Cool-down",x:""}];
 function trFind(id){for(const k in TR.w){const s=TR.w[k].s.find(x=>x.id===id);if(s)return{k,s}}return null}
 /* views */
 function trLineHtml(raw){const L=trParse(raw);if(!L)return"";
   if(L.note)return`<div class="trl note"><span>${esc(L.raw.replace(/^#\s*/,""))}</span><span class="hint">${L.custom?"note · no metres":"note"}</span></div>`;
   const main=`<div class="trl${L.warn||L.parts&&L.parts.some(p=>p.bad)?" warn":""}"><span>${esc(L.raw.split(/(?<!\d):\s*(?=\d)|\(/)[0].trim()||L.raw)}${L.warn?` <b class="trw">⚠ ${esc(L.warn)}</b>`:""}${L.custom?` <span class="hint">· custom</span>`:""}</span><span class="trm">${L.iv?"@"+trSec(L.iv):""}</span><span>${L.parts?"":trZp(L.z)}</span><span class="trm"><b>${trNum(L.m)}</b></span></div>`;
-  return main+(L.parts?L.parts.map(p=>`<div class="trl part"><span>${esc(p.raw.replace(/\b(rec|en ?[123]|sp ?[123])\b/ig,"").replace(/\s+/g," ").trim())}${!p.st&&L.st?` <span class="hint">· ${esc(L.st)}</span>`:""}</span><span></span><span>${trZp(p.z||L.z)}</span><span class="trm">${p.d*L.reps}</span></div>`).join(""):"")}
+  return main+(L.parts?L.parts.map(p=>`<div class="trl part"><span>${esc(p.raw.replace(/\b(rec|reg|en ?[123]|sp ?[123]|aec ?[12]?|aep|anc|anp)\b/ig,"").replace(TZWS,"").replace(/\s+/g," ").trim())}${!p.st&&L.st?` <span class="hint">· ${esc(L.st)}</span>`:""}</span><span></span><span>${trZp(p.z||L.z)}</span><span class="trm">${p.d*L.reps}</span></div>`).join(""):"")}
 function trPreview(S){return String(S.x||"").split("\n").map(trLineHtml).join("")||`<div class="hint" style="padding:4px 0">Type one set per line.</div>`}
 function trTotHtml(T){const z=TZ.concat([""]).filter(k=>T.z[k]);
   return`<div class="trk"><div><span>Total</span><b>${trNum(T.m)} m</b></div><div><span>Time (about)</span><b>${T.sec?Math.round(T.sec/60)+" min":"–"}</b></div></div>
@@ -1636,12 +1643,12 @@ function trTotHtml(T){const z=TZ.concat([""]).filter(k=>T.z[k]);
   <table class="trzt">${TZ.map(k=>`<tr${T.z[k]?"":' class="zero"'}><td>${trZp(k)} <span class="hint">${TZN[k]}</span></td><td class="num">${T.z[k]?trNum(T.z[k])+" m":"–"}</td><td class="num hint">${T.z[k]&&T.m?Math.round(T.z[k]/T.m*100)+"%":""}</td></tr>`).join("")}${T.z[""]?`<tr><td>${trZp("")} <span class="hint">No zone</span></td><td class="num">${trNum(T.z[""])} m</td><td class="num hint">${Math.round(T.z[""]/T.m*100)}%</td></tr>`:""}</table>
   <div class="hint" style="margin:10px 0 2px">By type</div><div class="trlst">${Object.keys(TTYN).filter(k=>T.ty[k]).map(k=>`${TTYN[k]} <b>${trNum(T.ty[k])}</b>`).join(" · ")||"–"}</div>
   <div class="hint" style="margin:8px 0 2px">By stroke</div><div class="trlst">${TST.filter(k=>T.st[k]).map(k=>`${k} <b>${trNum(T.st[k])}</b>`).join(" · ")||"–"}</div>`}
-const trHelp=`<details class="trhelp"><summary>How to type a set</summary><div>
- <p><code>8 x 100 Free @1:30 EN3</code> · <code>400 Free easy</code> · <code>6 x 50 Kick Back @1:00 EN1</code> · <code>3 x 200 Pull EN2 r20</code></p>
- <p>Parts inside one rep, split with <b>+</b> after a colon:<br><code>4 x 100 @2:00 : 15 Kick SP3 + 35 Easy + 15 Free SP1 + 35 Fly EN2</code></p>
- <p>Anything else counts if it has metres: <code>Relay games 300m REC</code>. A line with no metres, or starting with <b>#</b>, is a note.</p>
- <p class="hint">Zones: REC EN1 EN2 EN3 SP1 SP2 SP3 (easy = REC) · Type: Swim, Kick, Pull, Drill · Stroke: Free/FR, Back/BK, Breast/BR, Fly/FL, IM, Choice · @1:30 = interval · r20 = 20 s rest. A part without a zone or stroke uses the line's.</p></div></details>`;
-function trBuilder(ses){const B=ui.trB||(ui.trB={sec:2,reps:"4",dist:"100",st:"Free",ty:"swim",z:"EN2",iv:"",note:"",parts:[]});
+const trHelp=()=>{const Z=TZ,o=TZK==="olb";return`<details class="trhelp"><summary>How to type a set</summary><div>
+ <p><code>8 x 100 Free @1:30 ${Z[3]}</code> · <code>400 Free easy</code> · <code>6 x 50 Kick Back @1:00 ${Z[1]}</code> · <code>3 x 200 Pull ${Z[2]} r20</code></p>
+ <p>Parts inside one rep, split with <b>+</b> after a colon:<br><code>4 x 100 @2:00 : 15 Kick ${Z[6]} + 35 Easy + 15 Free ${Z[4]} + 35 Fly ${Z[2]}</code></p>
+ <p>Anything else counts if it has metres: <code>Relay games 300m ${Z[0]}</code>. A line with no metres, or starting with <b>#</b>, is a note.</p>
+ <p class="hint">Zones (${TZS[TZK].nm}): ${Z.join(" ")} (easy = ${Z[0]}) · Type: Swim, Kick, Pull, Drill · Stroke: Free/FR, Back/BK, Breast/BR, Fly/FL, IM, Choice · @1:30 = interval · r20 = 20 s rest. A part without a zone or stroke uses the line's.</p></div></details>`};
+function trBuilder(ses){const B=ui.trB||(ui.trB={sec:2,reps:"4",dist:"100",st:"Free",ty:"swim",z:TZ[2],iv:"",note:"",parts:[]});if(B.z&&!TZ.includes(B.z))B.z=TZ[2];B.parts.forEach(p=>{if(p.z&&!TZ.includes(p.z))p.z=""});
   const sel=(id,v,opts)=>`<select data-trb="${id}" aria-label="${id}">${opts.map(([a,b])=>`<option value="${a}"${String(v)===String(a)?" selected":""}>${b}</option>`).join("")}</select>`;
   const zO=[["","Zone"]].concat(TZ.map(z=>[z,z])),stO=[["","Stroke"]].concat(TST.map(s=>[s,s])),tyO=Object.entries(TTYN);
   return`<details class="trbld"${ui.trBo?" open":""}><summary>Build a set with buttons</summary>
@@ -1666,7 +1673,7 @@ function trEditor(ses,k){const T=trTotals(ses.secs),cp=ui.trCopy;
    <button type="button" class="chip" data-tradds="1" style="cursor:pointer;margin-top:8px">+ Add section</button>
    ${trBuilder(ses)}
    <label class="hint" style="display:block;margin-top:12px">Notes for coaches<textarea data-trf="note" rows="2" style="width:100%" placeholder="Focus, equipment, who's away…">${esc(ses.note||"")}</textarea></label>
-  </div><div class="trside"><div class="trcard" id="trtot">${trTotHtml(T)}</div>${trHelp}</div></div>`}
+  </div><div class="trside"><div class="trcard" id="trtot">${trTotHtml(T)}</div>${trHelp()}</div></div>`}
 function trainView(){if(!TR.idx){trIdx();return`<h2>Training</h2><p class="hint">Loading…</p>`}
   const T0=hsToday();if(!ui.trDay)ui.trDay=T0;const mon=trMon(ui.trDay),k="tr-"+mon,W=trWeek(k);
   if(!W)return`<h2>Training</h2><p class="hint">Loading the week…</p>`;
@@ -1680,7 +1687,8 @@ function trainView(){if(!TR.idx){trIdx();return`<h2>Training</h2><p class="hint"
   const nf=ui.trNew,tpl=TR.idx.tpl||[];
   return`<h2 style="margin-bottom:2px">Training</h2><p class="hint" style="margin-top:0">Write each day's sessions for the team, a group or one swimmer. Totals add up by themselves. Only your club's coaches see this.</p>
   <div class="row trwk"><button type="button" class="chip" data-trwk="-7" aria-label="Previous week" style="cursor:pointer">‹</button><b>${f.toLocaleDateString("en-GB",o)} – ${l.toLocaleDateString("en-GB",{...o,year:"numeric"})}</b>${ph?`<span class="chip" style="background:${PH_COL[ph.c]};color:#fff;border-color:transparent">${esc(ph.n)}</span>`:""}<button type="button" class="chip" data-trwk="7" aria-label="Next week" style="cursor:pointer">›</button>${mon!==trMon(T0)?`<button type="button" class="chip" data-trwk="0" style="cursor:pointer">This week</button>`:""}
-   <span style="flex:1"></span>${G.length?`<label class="hint">Show <select id="trG" aria-label="Show sessions for"><option value="all">All sessions</option>${G.map(g=>`<option value="${esc(g.id)}"${ui.trG===g.id?" selected":""}>${esc(g.name)}</option>`).join("")}</select></label>`:""}</div>
+   <span style="flex:1"></span>${G.length?`<label class="hint">Show <select id="trG" aria-label="Show sessions for"><option value="all">All sessions</option>${G.map(g=>`<option value="${esc(g.id)}"${ui.trG===g.id?" selected":""}>${esc(g.name)}</option>`).join("")}</select></label>`:""}<label class="hint">Zones <select id="trZS" aria-label="Zone system">${Object.entries(TZS).map(([k,v])=>`<option value="${k}"${(ui.trZsAsk||TZK)===k?" selected":""}>${v.nm} (${v.z[0]}–${v.z[6]})</option>`).join("")}</select></label></div>
+  ${ui.trZsAsk&&ui.trZsAsk!==TZK?(()=>{const n=Object.values(TR.idx.days||{}).reduce((a,L)=>a+L.length,0),to=TZS[ui.trZsAsk];return`<div class="trcopy"><span><b>Switch your club to ${to.nm} zones (${to.z.join(", ")})?</b><br><span class="hint">This is for all your club's coaches.${n?` ${n===1?"1 session already written keeps the words it has, so its":n+" sessions already written keep the words they have, so their"} ${TZS[TZK].nm} zones will show orange until you change them.`:""}</span></span><button type="button" class="chip teal" data-trzsgo="1" style="cursor:pointer;padding:6px 14px">Switch</button><button type="button" class="chip" data-trzsx="1" style="cursor:pointer">Cancel</button></div>`})():""}
   <div class="trdays">${days.map(d=>{const m=dm(d),n=S.filter(s=>s.d===d).length,x=new Date(d+"T00:00:00Z");return`<button type="button" class="trday${d===ui.trDay?" on":""}${d===T0?" today":""}" data-trday="${d}"><span>${x.toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"})} ${x.getUTCDate()}</span><b>${m?trNum(m):"–"}</b><small>${n?n+" session"+(n>1?"s":""):"&nbsp;"}</small></button>`}).join("")}</div>
   <div class="trgrid"><div class="trcard"><div class="row" style="justify-content:space-between;margin:0 0 6px"><b style="font-family:var(--display);font-size:17px">${new Date(ui.trDay+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</b>${nf?"":`<button type="button" class="chip teal" data-trnew="1" style="cursor:pointer;padding:6px 14px">+ New session</button>`}</div>
    ${nf?`<div class="trcopy"><b>New session</b><select id="trnG" aria-label="For">${trWhoOpts(ui.trNG||(ui.trG&&ui.trG!=="all"?ui.trG:"all"))}</select><input type="time" id="trnT" value="${esc(ui.trNT||"16:00")}" aria-label="Start time" style="width:110px">
@@ -1717,6 +1725,7 @@ document.getElementById("view").addEventListener("input",e=>{if(ui.tab!=="train"
   else if(t.dataset.trf==="t"||t.dataset.trf==="note"||t.dataset.trf==="tm"){f.s[t.dataset.trf]=t.value;trSave(f.k)}});
 document.getElementById("view").addEventListener("change",async e=>{if(ui.tab!=="train")return;const t=e.target;
   if(t.id==="trG"){ui.trG=t.value;render();return}
+  if(t.id==="trZS"){ui.trZsAsk=t.value===TZK?null:t.value;render();return}
   if(t.id==="trnT"){ui.trNT=t.value;return}if(t.id==="trnF"){ui.trNF=t.value;return}
   if(t.id==="trpG"){ui.trPick.gf=t.value;render();return}
   if(t.dataset.trpk!=null){const P=ui.trPick;if(!P)return;const set=new Set(P.ids);t.checked?set.add(t.dataset.trpk):set.delete(t.dataset.trpk);P.ids=D.sw.map(x=>x.id).filter(id=>set.has(id));
@@ -1733,6 +1742,8 @@ document.getElementById("view").addEventListener("click",async e=>{if(ui.tab==="
   if(b.tagName==="SUMMARY"){if(b.parentElement.classList.contains("trbld"))ui.trBo=!b.parentElement.open;return}
   if(d.trwk!=null){ui.trDay=+d.trwk?addDays(ui.trDay,+d.trwk):hsToday();ui.trNew=false;render();return}
   if(d.trday){ui.trDay=d.trday;ui.trNew=false;render();return}
+  if(d.trzsgo){trUseSys(ui.trZsAsk);ui.trZsAsk=null;if(ui.trB){ui.trB.z=TZ[2];ui.trB.parts=[]}trSaveIdx();CTX.toast(`Your club now uses ${TZS[TZK].nm} zones.`);render();return}
+  if(d.trzsx){ui.trZsAsk=null;render();return}
   if(d.trnew){ui.trNew=true;ui.trNG=null;ui.trNF="";ui.trPick=null;render();return}if(d.trnewx){ui.trNew=false;ui.trPick=null;render();return}
   if(d.trpall){const P=ui.trPick;if(!P)return;const set=new Set(P.ids);document.querySelectorAll("#view .trpr").forEach(r=>{if(r.style.display!=="none"){const c=r.querySelector("[data-trpk]");set.add(c.dataset.trpk)}});P.ids=D.sw.map(x=>x.id).filter(id=>set.has(id));
     if(P.ctx==="ed"){const f=trCur();if(f&&P.ids.length){f.s.g=trGOf(P.ids);trSave(f.k)}}else if(P.ctx==="copy"&&ui.trCopy&&P.ids.length)ui.trCopy.g=trGOf(P.ids);render();return}
