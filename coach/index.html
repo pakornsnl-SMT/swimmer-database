@@ -889,6 +889,8 @@ table.trzt{width:100%;font-size:13px;margin-top:4px}table.trzt td{padding:2px 2p
 .trcopy{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--teal-soft);border-radius:10px;padding:8px 10px;margin:8px 0}
 .trhelp{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px;font-size:13px}.trhelp summary,.trbld summary{cursor:pointer;font-weight:600;color:#0f6e56}.trhelp code{background:var(--teal-soft);border-radius:4px;padding:1px 5px;font-size:12.5px}
 .trbld{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.trbr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.trbr.part{padding-left:14px;flex-wrap:nowrap}.trbr.part input[data-k="note"]{min-width:0}.trbr input,.trbr select{font-size:13px}
+.trpick{flex-basis:100%;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 10px;margin-top:6px}.trpbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.trpbar b{font-size:13px;color:#0f6e56}
+.trpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;max-height:280px;overflow:auto;margin-top:6px}.trpr{display:flex;gap:6px;align-items:center;font-size:13.5px;padding:3px 2px;cursor:pointer;border-radius:6px}.trpr:hover{background:var(--teal-soft)}
 .ctr{font-size:11px;color:#085041;background:#e1f5ee;border-radius:4px;padding:1px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.trgrid{grid-template-columns:1fr}.trside{position:static}.trday b{font-size:12px}.trday small{display:none}.trl{grid-template-columns:minmax(0,1fr) 44px 40px 44px}}
 /* v3.99 certificates */
@@ -950,7 +952,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.25 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.26 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1609,9 +1611,17 @@ function trSave(k,now){const st=document.getElementById("trst");if(st)st.textCon
     catch(e){TR.st="Not saved";CTX.toast("Couldn't save the training: "+CTX.friendly(e),true)}const q=document.getElementById("trst");if(q)q.textContent=TR.st},now?0:900)}
 function trSaveIdx(){CTX.trSet("training",{days:TR.idx.days,tpl:TR.idx.tpl,at:Date.now()}).catch(e=>CTX.toast("Couldn't save: "+CTX.friendly(e),true))}
 /* who a session is for */
-function trWho(g){if(!g||g==="all")return"All swimmers";if(g.startsWith("sw:")){const s=D.sw.find(x=>x.id===g.slice(3));return s?s.th:"Swimmer"}const G=grpData().list.find(x=>x.id===g);return G?G.name:"Group"}
-function trWhoOpts(cur){const G=grpData().list;return`<option value="all"${cur==="all"?" selected":""}>All swimmers</option>${G.length?`<optgroup label="Groups">${G.map(g=>`<option value="${esc(g.id)}"${cur===g.id?" selected":""}>${esc(g.name)} (${grpCount(g.id)})</option>`).join("")}</optgroup>`:""}<optgroup label="One swimmer">${D.sw.slice().sort((a,b)=>String(a.th).localeCompare(String(b.th),"th")).map(s=>`<option value="sw:${esc(s.id)}"${cur==="sw:"+s.id?" selected":""}>${esc(s.th)}</option>`).join("")}</optgroup>`}
-function trShow(g){const f=ui.trG||"all";if(f==="all"||!g||g==="all")return true;if(g===f)return true;if(g.startsWith("sw:")){const s=D.sw.find(x=>x.id===g.slice(3));const G=s?grpOfS(s):null;return!!G&&G.id===f}return false}
+const trMs=g=>g&&g.startsWith("ms:")?g.slice(3).split(",").filter(Boolean):null;
+const trGOf=ids=>ids.length===1?"sw:"+ids[0]:"ms:"+ids.join(",");
+const trFirst=id=>{const s=D.sw.find(x=>x.id===id);return s?String(s.th||s.en||"").trim().split(/\s+/)[0]:"?"};
+function trWho(g){if(!g||g==="all")return"All swimmers";const ms=trMs(g);if(ms){if(!ms.length)return"Choose swimmers";const n=ms.map(trFirst);return`${n.length} swimmers: ${n.length>4?n.slice(0,3).join(", ")+" +"+(n.length-3):n.join(", ")}`}if(g.startsWith("sw:")){const s=D.sw.find(x=>x.id===g.slice(3));return s?s.th:"Swimmer"}const G=grpData().list.find(x=>x.id===g);return G?G.name:"Group"}
+function trWhoOpts(cur){const G=grpData().list;return`<option value="all"${cur==="all"?" selected":""}>All swimmers</option>${(()=>{const ms=trMs(cur);return`<option value="pick"${ms||cur==="pick"?" selected":""}>${ms&&ms.length?ms.length+" swimmers (tick list)":"Choose swimmers…"}</option>`})()}${G.length?`<optgroup label="Groups">${G.map(g=>`<option value="${esc(g.id)}"${cur===g.id?" selected":""}>${esc(g.name)} (${grpCount(g.id)})</option>`).join("")}</optgroup>`:""}<optgroup label="One swimmer">${D.sw.slice().sort((a,b)=>String(a.th).localeCompare(String(b.th),"th")).map(s=>`<option value="sw:${esc(s.id)}"${cur==="sw:"+s.id?" selected":""}>${esc(s.th)}</option>`).join("")}</optgroup>`}
+function trShow(g){const f=ui.trG||"all";if(f==="all"||!g||g==="all")return true;if(g===f)return true;if(g.startsWith("sw:")){const s=D.sw.find(x=>x.id===g.slice(3));const G=s?grpOfS(s):null;return!!G&&G.id===f}const ms=trMs(g);if(ms)return ms.some(id=>{const s=D.sw.find(x=>x.id===id),G=s?grpOfS(s):null;return!!G&&G.id===f});return false}
+function trPicker(ctx){const P=ui.trPick;if(!P||P.ctx!==ctx)return"";const sel=new Set(P.ids),G=grpData().list,gf=P.gf||"all",q=String(P.q||"").toLowerCase();
+  const L=D.sw.slice().sort((a,b)=>String(a.th).localeCompare(String(b.th),"th")).filter(s=>{if(gf==="all")return true;const g=grpOfS(s);return gf==="none"?!g:!!g&&g.id===gf});
+  return`<div class="trpick"><div class="trpbar"><input id="trpQ" value="${esc(P.q||"")}" placeholder="Search name" aria-label="Search swimmers" style="flex:1 1 140px">${G.length?`<select id="trpG" aria-label="Group"><option value="all">All groups</option>${G.map(g=>`<option value="${esc(g.id)}"${gf===g.id?" selected":""}>${esc(g.name)}</option>`).join("")}<option value="none"${gf==="none"?" selected":""}>No group</option></select>`:""}
+   <b id="trpN">${sel.size} chosen</b><button type="button" class="chip" data-trpall="1" style="cursor:pointer">Tick all shown</button>${sel.size?`<button type="button" class="chip" data-trpclr="1" style="cursor:pointer">Clear</button>`:""}${ctx==="ed"?`<button type="button" class="chip teal" data-trpdone="1" style="cursor:pointer;padding:5px 14px">Done</button>`:""}</div>
+   <div class="trpl">${L.map(s=>{const nm=(String(s.th||"")+" "+String(s.en||"")).toLowerCase();return`<label class="trpr"${q&&!nm.includes(q)?' style="display:none"':""} data-nm="${esc(nm)}"><input type="checkbox" data-trpk="${esc(s.id)}"${sel.has(s.id)?" checked":""}> ${esc(s.th)}${s.en&&s.en!==s.th?` <span class="hint">${esc(s.en)}</span>`:""}</label>`}).join("")||`<span class="hint">No swimmers in this group.</span>`}</div></div>`}
 const trNewSecs=()=>[{n:"Warm-up",x:""},{n:"Pre-set",x:""},{n:"Main set",x:""},{n:"Cool-down",x:""}];
 function trFind(id){for(const k in TR.w){const s=TR.w[k].s.find(x=>x.id===id);if(s)return{k,s}}return null}
 /* views */
@@ -1647,9 +1657,9 @@ function trEditor(ses,k){const T=trTotals(ses.secs),cp=ui.trCopy;
    <div class="row" style="justify-content:space-between;margin:0 0 8px"><button type="button" class="chip" data-trclose="1" style="cursor:pointer">‹ Back to week</button><span class="hint" id="trst">${esc(TR.st||"")}</span></div>
    <div class="trhead"><input data-trf="t" value="${esc(ses.t||"")}" placeholder="Session title (e.g. Aerobic + speed)" aria-label="Title" style="flex:1 1 220px;font-weight:600">
     <input type="date" data-trf="d" value="${esc(ses.d)}" aria-label="Date"><input type="time" data-trf="tm" value="${esc(ses.tm||"")}" aria-label="Start time" style="width:110px">
-    <select data-trf="g" aria-label="Who">${trWhoOpts(ses.g||"all")}</select></div>
+    <select data-trf="g" aria-label="Who">${trWhoOpts(ses.g||"all")}</select>${trMs(ses.g)&&!(ui.trPick&&ui.trPick.ctx==="ed")?`<button type="button" class="chip" data-trpopen="1" style="cursor:pointer" title="${esc(trWho(ses.g))}">✎ ${esc(trWho(ses.g))}</button>`:""}</div>${trPicker("ed")}
    <div class="row" style="margin:8px 0 0"><button type="button" class="chip" data-trcopy="1" style="cursor:pointer">⧉ Copy to…</button><button type="button" class="chip" data-trprint="1" style="cursor:pointer">🖨 Print</button><button type="button" class="chip" data-trtpl="1" style="cursor:pointer">☆ Save as template</button><button type="button" class="chip${ui.trDel?" danger":""}" data-trdel="1" style="cursor:pointer${ui.trDel?";color:var(--red);border-color:var(--red)":""}">${ui.trDel?"Tap again to delete":"🗑 Delete"}</button></div>
-   ${cp?`<div class="trcopy"><b>Copy this session to</b><input type="date" id="trcD" value="${esc(cp.d)}" aria-label="Copy to date"><select id="trcG" aria-label="Copy for">${trWhoOpts(cp.g)}</select><button type="button" class="chip teal" data-trcopygo="1" style="cursor:pointer;padding:6px 14px">Copy</button><button type="button" class="chip" data-trcopyx="1" style="cursor:pointer">Cancel</button></div>`:""}
+   ${cp?`<div class="trcopy"><b>Copy this session to</b><input type="date" id="trcD" value="${esc(cp.d)}" aria-label="Copy to date"><select id="trcG" aria-label="Copy for">${trWhoOpts(cp.g)}</select><button type="button" class="chip teal" data-trcopygo="1" style="cursor:pointer;padding:6px 14px">Copy</button><button type="button" class="chip" data-trcopyx="1" style="cursor:pointer">Cancel</button>${trPicker("copy")}</div>`:""}
    ${ses.secs.map((S,i)=>`<div class="trsec"><div class="trsh"><input data-trsn="${i}" value="${esc(S.n)}" aria-label="Section name"><span class="hint" id="trsm${i}">${trNum(trSecM(S))} m</span>${ses.secs.length>1?`<button type="button" class="chip" data-trsx="${i}" title="Remove section" aria-label="Remove section" style="cursor:pointer">✕</button>`:""}</div>
      <textarea data-trsx-t="${i}" rows="${Math.max(2,String(S.x||"").split("\n").length+1)}" placeholder="e.g. 4 x 100 Free @1:30 EN2" spellcheck="false">${esc(S.x||"")}</textarea>
      <div class="trpv" id="trpv${i}">${trPreview(S)}</div></div>`).join("")}
@@ -1673,9 +1683,9 @@ function trainView(){if(!TR.idx){trIdx();return`<h2>Training</h2><p class="hint"
    <span style="flex:1"></span>${G.length?`<label class="hint">Show <select id="trG" aria-label="Show sessions for"><option value="all">All sessions</option>${G.map(g=>`<option value="${esc(g.id)}"${ui.trG===g.id?" selected":""}>${esc(g.name)}</option>`).join("")}</select></label>`:""}</div>
   <div class="trdays">${days.map(d=>{const m=dm(d),n=S.filter(s=>s.d===d).length,x=new Date(d+"T00:00:00Z");return`<button type="button" class="trday${d===ui.trDay?" on":""}${d===T0?" today":""}" data-trday="${d}"><span>${x.toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"})} ${x.getUTCDate()}</span><b>${m?trNum(m):"–"}</b><small>${n?n+" session"+(n>1?"s":""):"&nbsp;"}</small></button>`}).join("")}</div>
   <div class="trgrid"><div class="trcard"><div class="row" style="justify-content:space-between;margin:0 0 6px"><b style="font-family:var(--display);font-size:17px">${new Date(ui.trDay+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</b>${nf?"":`<button type="button" class="chip teal" data-trnew="1" style="cursor:pointer;padding:6px 14px">+ New session</button>`}</div>
-   ${nf?`<div class="trcopy"><b>New session</b><select id="trnG" aria-label="For">${trWhoOpts(ui.trG&&ui.trG!=="all"?ui.trG:"all")}</select><input type="time" id="trnT" value="16:00" aria-label="Start time" style="width:110px">
-     <select id="trnF" aria-label="Start from"><option value="">Blank session</option>${tpl.length?`<optgroup label="Templates">${tpl.map(t=>`<option value="t:${esc(t.id)}">${esc(t.n)} (${trNum(trTotals(t.secs).m)} m)</option>`).join("")}</optgroup>`:""}</select>
-     <button type="button" class="chip teal" data-trnewgo="1" style="cursor:pointer;padding:6px 14px">Create</button><button type="button" class="chip" data-trnewx="1" style="cursor:pointer">Cancel</button></div>`:""}
+   ${nf?`<div class="trcopy"><b>New session</b><select id="trnG" aria-label="For">${trWhoOpts(ui.trNG||(ui.trG&&ui.trG!=="all"?ui.trG:"all"))}</select><input type="time" id="trnT" value="${esc(ui.trNT||"16:00")}" aria-label="Start time" style="width:110px">
+     <select id="trnF" aria-label="Start from"><option value="">Blank session</option>${tpl.length?`<optgroup label="Templates">${tpl.map(t=>`<option value="t:${esc(t.id)}"${ui.trNF==="t:"+t.id?" selected":""}>${esc(t.n)} (${trNum(trTotals(t.secs).m)} m)</option>`).join("")}</optgroup>`:""}</select>
+     <button type="button" class="chip teal" data-trnewgo="1" style="cursor:pointer;padding:6px 14px">Create</button><button type="button" class="chip" data-trnewx="1" style="cursor:pointer">Cancel</button>${trPicker("new")}</div>`:""}
    ${day.length?day.map(s=>{const t=trTotals(s.secs);return`<button type="button" class="trrow" data-tropen="${esc(s.id)}"><span class="trtm">${esc(s.tm||"")}</span><span class="trti"><b>${esc(s.t||"Session")}</b><small>${esc(trWho(s.g))}</small>${trBar(t.z,t.m)}</span><span class="trm"><b>${trNum(t.m)} m</b><small>${t.sec?Math.round(t.sec/60)+" min":""}</small></span></button>`}).join(""):`<p class="hint">No session on this day yet.</p>`}
    ${tpl.length?`<details class="trhelp" style="margin-top:12px"><summary>Templates (${tpl.length})</summary><div>${tpl.map(t=>`<div class="row" style="margin:4px 0;justify-content:space-between"><span>${esc(t.n)} <span class="hint">${trNum(trTotals(t.secs).m)} m</span></span><button type="button" class="chip" data-trtplx="${esc(t.id)}" style="cursor:pointer">Remove</button></div>`).join("")}</div></details>`:""}
   </div><div class="trside"><div class="trcard"><b style="font-family:var(--display);font-size:16px">This week${ui.trG&&ui.trG!=="all"?" · "+esc(trWho(ui.trG)):""}</b><div style="margin-top:8px">${trTotHtml(WT)}</div><p class="hint" style="margin:8px 0 0">${S.length} session${S.length===1?"":"s"}. When several groups train, the week adds them all up; choose a group above to see one.</p></div></div></div>`}
@@ -1699,6 +1709,7 @@ function trLive(){const f=trCur();if(!f)return;const ses=f.s;
 async function trMove(f,nd){const nk=trKey(nd);if(nk===f.k){f.s.d=nd;trSave(f.k);return}
   const W2=await trWeekNow(nk);TR.w[f.k].s=TR.w[f.k].s.filter(x=>x!==f.s);f.s.d=nd;W2.s.push(f.s);trSave(f.k,true);trSave(nk,true);ui.trDay=nd}
 document.getElementById("view").addEventListener("input",e=>{if(ui.tab!=="train")return;const f=trCur();const t=e.target;
+  if(t.id==="trpQ"){if(ui.trPick)ui.trPick.q=t.value;const q=t.value.toLowerCase();document.querySelectorAll("#view .trpr").forEach(r=>r.style.display=!q||r.dataset.nm.includes(q)?"":"none");return}
   if(t.dataset.trb!=null||t.dataset.trbp!=null){const B=ui.trB;if(t.dataset.trbp!=null)B.parts[+t.dataset.trbp][t.dataset.k]=t.value;else B[t.dataset.trb]=t.dataset.trb==="sec"?+t.value:t.value;const p=document.getElementById("trbprev");if(p)p.textContent=trBText();return}
   if(!f)return;
   if(t.dataset.trsxT!=null){f.s.secs[+t.dataset.trsxT].x=t.value;const n=t.value.split("\n").length+1;if(n>t.rows)t.rows=n;trLive()}
@@ -1706,30 +1717,42 @@ document.getElementById("view").addEventListener("input",e=>{if(ui.tab!=="train"
   else if(t.dataset.trf==="t"||t.dataset.trf==="note"||t.dataset.trf==="tm"){f.s[t.dataset.trf]=t.value;trSave(f.k)}});
 document.getElementById("view").addEventListener("change",async e=>{if(ui.tab!=="train")return;const t=e.target;
   if(t.id==="trG"){ui.trG=t.value;render();return}
+  if(t.id==="trnT"){ui.trNT=t.value;return}if(t.id==="trnF"){ui.trNF=t.value;return}
+  if(t.id==="trpG"){ui.trPick.gf=t.value;render();return}
+  if(t.dataset.trpk!=null){const P=ui.trPick;if(!P)return;const set=new Set(P.ids);t.checked?set.add(t.dataset.trpk):set.delete(t.dataset.trpk);P.ids=D.sw.map(x=>x.id).filter(id=>set.has(id));
+    const n=document.getElementById("trpN");if(n)n.textContent=P.ids.length+" chosen";
+    if(P.ctx==="ed"){const f=trCur();if(f&&P.ids.length){f.s.g=trGOf(P.ids);trSave(f.k)}}else if(P.ctx==="copy"&&ui.trCopy)ui.trCopy.g=P.ids.length?trGOf(P.ids):"pick";return}
+  if(t.id==="trnG"){ui.trNG=t.value;ui.trPick=t.value==="pick"?{ctx:"new",ids:[],gf:ui.trG&&ui.trG!=="all"?ui.trG:"all",q:""}:null;render();return}
+  if(t.id==="trcG"){if(t.value==="pick"){const ms=trMs(ui.trCopy.g);ui.trPick={ctx:"copy",ids:ms||[],gf:"all",q:""};ui.trCopy.g=ms&&ms.length?ui.trCopy.g:"pick"}else{ui.trPick=null;ui.trCopy.g=t.value}render();return}
   if(t.dataset.trb!=null||t.dataset.trbp!=null){if(t.tagName==="SELECT"){ui.trBo=true;render()}return}
   const f=trCur();if(!f)return;
-  if(t.dataset.trf==="g"){f.s.g=t.value;trSave(f.k)}
+  if(t.dataset.trf==="g"){if(t.value==="pick"){const g=f.s.g||"";ui.trPick={ctx:"ed",ids:trMs(g)||(g.startsWith("sw:")?[g.slice(3)]:[]),gf:"all",q:""}}else{f.s.g=t.value;ui.trPick=null;trSave(f.k)}render()}
   else if(t.dataset.trf==="d"&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){await trMove(f,t.value);render()}});
 document.getElementById("view").addEventListener("click",async e=>{if(ui.tab==="calendar"){const g=e.target.closest("[data-trgo]");if(g){ui.tab="train";ui.trDay=g.dataset.trgo;ui.trSes=null;render();window.scrollTo({top:0})}return}
   if(ui.tab!=="train")return;const b=e.target.closest("button,summary");if(!b)return;const d=b.dataset;
   if(b.tagName==="SUMMARY"){if(b.parentElement.classList.contains("trbld"))ui.trBo=!b.parentElement.open;return}
   if(d.trwk!=null){ui.trDay=+d.trwk?addDays(ui.trDay,+d.trwk):hsToday();ui.trNew=false;render();return}
   if(d.trday){ui.trDay=d.trday;ui.trNew=false;render();return}
-  if(d.trnew){ui.trNew=true;render();return}if(d.trnewx){ui.trNew=false;render();return}
-  if(d.trnewgo){const g=document.getElementById("trnG").value,tm=document.getElementById("trnT").value,fr=document.getElementById("trnF").value,k=trKey(ui.trDay);const W=await trWeekNow(k);
+  if(d.trnew){ui.trNew=true;ui.trNG=null;ui.trNF="";ui.trPick=null;render();return}if(d.trnewx){ui.trNew=false;ui.trPick=null;render();return}
+  if(d.trpall){const P=ui.trPick;if(!P)return;const set=new Set(P.ids);document.querySelectorAll("#view .trpr").forEach(r=>{if(r.style.display!=="none"){const c=r.querySelector("[data-trpk]");set.add(c.dataset.trpk)}});P.ids=D.sw.map(x=>x.id).filter(id=>set.has(id));
+    if(P.ctx==="ed"){const f=trCur();if(f&&P.ids.length){f.s.g=trGOf(P.ids);trSave(f.k)}}else if(P.ctx==="copy"&&ui.trCopy&&P.ids.length)ui.trCopy.g=trGOf(P.ids);render();return}
+  if(d.trpclr){ui.trPick.ids=[];if(ui.trPick.ctx==="copy"&&ui.trCopy)ui.trCopy.g="pick";render();return}
+  if(d.trpdone){ui.trPick=null;render();return}
+  if(d.trpopen){const f=trCur();if(f)ui.trPick={ctx:"ed",ids:trMs(f.s.g)||[],gf:"all",q:""};render();return}
+  if(d.trnewgo){let g=document.getElementById("trnG").value;if(g==="pick"){const ids=(ui.trPick&&ui.trPick.ids)||[];if(!ids.length){CTX.toast("Tick at least one swimmer.",true);return}g=trGOf(ids)}const tm=document.getElementById("trnT").value,fr=document.getElementById("trnF").value,k=trKey(ui.trDay);const W=await trWeekNow(k);
     const tp=fr.startsWith("t:")?(TR.idx.tpl||[]).find(x=>x.id===fr.slice(2)):null;
     const s={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:ui.trDay,tm,g,t:tp?tp.n:"",secs:tp?JSON.parse(JSON.stringify(tp.secs)):trNewSecs(),note:""};
-    W.s.push(s);ui.trNew=false;ui.trSes=s.id;ui.trDel=false;ui.trCopy=null;TR.st="";trSave(k);render();return}
-  if(d.tropen){ui.trSes=d.tropen;ui.trDel=false;ui.trCopy=null;TR.st="";render();window.scrollTo({top:0});return}
+    W.s.push(s);ui.trNew=false;ui.trPick=null;ui.trSes=s.id;ui.trDel=false;ui.trCopy=null;TR.st="";trSave(k);render();return}
+  if(d.tropen){ui.trPick=null;ui.trSes=d.tropen;ui.trDel=false;ui.trCopy=null;TR.st="";render();window.scrollTo({top:0});return}
   if(d.trtplx){TR.idx.tpl=TR.idx.tpl.filter(x=>x.id!==d.trtplx);trSaveIdx();render();return}
   const f=trCur();if(!f)return;
-  if(d.trclose){ui.trSes=null;ui.trCopy=null;ui.trDel=false;render();return}
+  if(d.trclose){ui.trPick=null;ui.trSes=null;ui.trCopy=null;ui.trDel=false;render();return}
   if(d.trdel){if(!ui.trDel){ui.trDel=true;render();return}TR.w[f.k].s=TR.w[f.k].s.filter(x=>x!==f.s);trSave(f.k,true);ui.trSes=null;ui.trDel=false;CTX.toast("Session deleted.");render();return}
   if(d.trprint){trPrint(f.s);return}
   if(d.trtpl){const n=(f.s.t||"").trim()||"Session "+f.s.d;TR.idx.tpl=(TR.idx.tpl||[]).filter(x=>x.n!==n).concat({id:"t"+Date.now().toString(36),n,secs:JSON.parse(JSON.stringify(f.s.secs))}).slice(-60);trSaveIdx();CTX.toast(`Saved as template "${n}".`);render();return}
-  if(d.trcopy){ui.trCopy={d:addDays(f.s.d,7),g:f.s.g||"all"};render();return}if(d.trcopyx){ui.trCopy=null;render();return}
-  if(d.trcopygo){const nd=document.getElementById("trcD").value,g=document.getElementById("trcG").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(nd)){CTX.toast("Choose a date.",true);return}
-    const nk=trKey(nd),W2=await trWeekNow(nk),c={...JSON.parse(JSON.stringify(f.s)),id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:nd,g};W2.s.push(c);trSave(nk,true);ui.trCopy=null;
+  if(d.trcopy){ui.trCopy={d:addDays(f.s.d,7),g:f.s.g||"all"};render();return}if(d.trcopyx){ui.trCopy=null;ui.trPick=null;render();return}
+  if(d.trcopygo){const nd=document.getElementById("trcD").value;let g=document.getElementById("trcG").value;if(g==="pick"){const ids=(ui.trPick&&ui.trPick.ids)||[];if(!ids.length){CTX.toast("Tick at least one swimmer.",true);return}g=trGOf(ids)}if(!/^\d{4}-\d{2}-\d{2}$/.test(nd)){CTX.toast("Choose a date.",true);return}
+    const nk=trKey(nd),W2=await trWeekNow(nk),c={...JSON.parse(JSON.stringify(f.s)),id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:nd,g};W2.s.push(c);trSave(nk,true);ui.trCopy=null;ui.trPick=null;
     CTX.toast(`Copied to ${new Date(nd+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})} · ${trWho(g)}.`);render();return}
   if(d.tradds){f.s.secs.push({n:"Set "+(f.s.secs.length+1),x:""});trSave(f.k);render();return}
   if(d.trsx!=null){const i=+d.trsx;if(String(f.s.secs[i].x||"").trim()&&!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Remove?";return}f.s.secs.splice(i,1);if(ui.trB&&ui.trB.sec>=f.s.secs.length)ui.trB.sec=0;trSave(f.k);render();return}
