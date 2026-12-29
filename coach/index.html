@@ -902,6 +902,10 @@ td.mtact{width:168px;min-width:168px;white-space:nowrap}
 .qbxs{display:flex;flex-wrap:wrap;gap:5px}.qbx{display:inline-flex;gap:5px;align-items:baseline;border-radius:7px;padding:2px 8px;font-size:13px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
 .qbx.ok{background:var(--green-soft,#e8f6ee);color:#14532d}.qbx.cl{background:#fdecec;color:#9b1c1c}.qbx span{font-size:11.5px;opacity:.75}.qbx i{font-style:normal;font-weight:600}.qbx:hover{outline:1px solid currentColor}
 @media(max-width:700px){.qbody{padding-left:4px}.qen{width:78px}}
+/* v4.34 unofficial note + ranking places */
+.unoff{border:1px solid #c9d6ee;background:#f2f6fd;color:#23345e;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.55;margin:0 0 14px}.unoff a{color:#1d4fb8;font-weight:600}.unoff .en{color:#5a6886;font-size:12px}
+.unoff.sm{display:inline-block;padding:3px 10px;font-size:12px;margin:0 0 8px}
+.pill.qrk{background:#e3ecfb;color:#1d4fb8}.pill.qnx{background:#eef0f3;color:#4b5563}.qbx.rk{background:#e3ecfb;color:#163f99}.qbx.nx{background:#eef0f3;color:#374151}
 /* v3.99 certificates */
 .certprev{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px;text-align:center}.certprev img{width:100%;max-width:520px;border-radius:6px;box-shadow:0 4px 18px rgba(20,33,61,.18)}
 .certlist{display:flex;flex-direction:column;gap:8px}.certrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
@@ -961,7 +965,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.33 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.34 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1102,7 +1106,7 @@ function eventView(){
   const keys=[...new Set(sw.flatMap(s=>s.evs.map(e=>e.k)))].sort((a,b)=>{const[x,y]=a.split("-").map(Number),[p,q]=b.split("-").map(Number);return x-p||y-q});
   const ages=[...new Set(sw.map(s=>s.age))].sort((a,b)=>a-b);
   const rows=sw.filter(s=>s.g===ui.eg&&(ui.ea==="all"||s.age==+ui.ea)&&grpOk(s)).map(s=>({s,e:s.evs.find(e=>e.k===ui.ev)})).filter(x=>x.e).sort((a,b)=>a.e.pb.t-b.e.pb.t);
-  return `<h2>Who is fastest in the team</h2><p class="hint" style="margin-top:0">Pick an event to rank ${CLUB.short} swimmers by personal best. <b>Thailand</b> shows where each swimmer ranks in the whole SMT system against swimmers of the same age (birth year) and gender, this season.</p>
+  return `<h2>Who is fastest in the team</h2>${unoff(1)}<p class="hint" style="margin-top:0">Pick an event to rank ${CLUB.short} swimmers by personal best. <b>Thailand</b> shows where each swimmer ranks in the whole SMT system against swimmers of the same age (birth year) and gender, this season.</p>
   <div class="row"><select id="evSel" aria-label="Event">${keys.map(k=>{const[a,b]=k.split("-");return `<option value="${k}"${k===ui.ev?" selected":""}>${b} ${SN[a]}</option>`}).join("")}</select>
   ${segBtns("eg",[["M","Boys"],["F","Girls"]])}
   <select id="eaSel" aria-label="Age"><option value="all">All ages</option>${ages.map(a=>`<option value="${a}"${ui.ea==a?" selected":""}>Age ${a}</option>`).join("")}</select>${grpSel()}</div>
@@ -1249,33 +1253,39 @@ function tagStd(s,k){const T=D.tag;if(!T||!T.t.length)return null;const age=(T.a
 function qualRows(){
   return sw.flatMap(s=>s.evs.map(e=>{const l=e.list.filter(r=>r.d>=BIG.qFrom&&r.d<=BIG.qTo);if(!l.length)return null;
     const th=tagStd(s,e.k);if(!th)return null;const q=th[3],best=l.reduce((a,r)=>r.t<a.t?r:a);
-    return{s,e,q,lv:th[2],best,ok:best.t<=q,gap:best.t-q,pct:(best.t-q)/q}}).filter(Boolean));
+    const G=(D.tagR||{})[s.g+"|"+e.k+"|"+(ui.course||1)+"|"+th[5]+"|"+th[6]],sid=(D.sw[s.i]||{}).id;
+    const ok=best.t<=q,rin=!ok&&!!G&&G.ins.has(sid),nx=!ok&&!rin&&!!G&&G.next.includes(sid);
+    return{s,e,q,lv:th[2],best,ok,gap:best.t-q,pct:(best.t-q)/q,G,pos:G?G.pos.get(sid):null,rin,nx,gapIn:G&&G.lastT>0&&isFinite(G.lastT)?best.t-G.lastT:null}}).filter(Boolean));
 }
 function qualView(){
   if(D.tag.from)BIG.qFrom=D.tag.from;if(D.tag.to)BIG.qTo=D.tag.to;
   if(!D.tag.t.some(x=>x[4]===(ui.course||1)))return`<div class="lock" style="border-style:solid;border-color:var(--line)"><b style="color:var(--ink);font-family:var(--display)">These qualifying times are for ${(ui.course||1)===1?"25":"50"} m pool swims.</b><br>Switch to the ${(ui.course||1)===1?"25":"50"} m pool at the top to see who has qualified.</div>`;
-  ui.qv=ui.qv||"sw";const R=qualRows(),ok=R.filter(x=>x.ok),close=R.filter(x=>!x.ok&&x.pct<=.02);
+  ui.qv=ui.qv||"sw";const R=qualRows(),ok=R.filter(x=>x.ok),rin=R.filter(x=>x.rin),nx=R.filter(x=>x.nx),close=R.filter(x=>!x.ok&&!x.rin&&x.pct<=.02);
   const swOk=new Set(ok.map(x=>x.s.i)),evs=[...new Set(R.map(x=>x.e.k))].sort((a,b)=>{const[x,y]=a.split("-").map(Number),[p,q]=b.split("-").map(Number);return x-p||y-q});
   const days=Math.ceil((new Date(BIG.a)-new Date(new Date().toDateString()))/864e5);
   let h=`<div class="relaycard" style="border-color:var(--red);margin-bottom:14px"><div class="row" style="justify-content:space-between;margin:0"><div><span class="pill" style="background:var(--red);color:#fff">A meet</span> <b style="font:700 20px var(--display);letter-spacing:.02em;text-transform:uppercase">${BIG.n}</b><div class="hint">${shortDate(BIG.a)} – ${shortDate(BIG.b)} · qualifying swims from ${shortDate(BIG.qFrom)} to ${shortDate(BIG.qTo)} · ${POOL()}</div></div><div style="text-align:right"><b style="font:700 30px var(--display);color:var(--red)">${days}</b><div class="hint">days to go</div></div></div></div>
-  <div class="kpis"><div class="kpi"><b>${swOk.size} <small style="font:400 15px var(--body);color:var(--muted)">of ${sw.length}</small></b><span>swimmers qualified</span></div><div class="kpi"><b>${ok.length}</b><span>qualified swims</span></div><div class="kpi"><b>${close.length}</b><span>within 2% of the time</span></div><div class="kpi"><b>${new Set(ok.map(x=>x.e.k)).size}</b><span>events with a ${CLUB.short} qualifier</span></div></div>
-  <div class="row">${segBtns("qv",[["sw","By swimmer"],["ev","By event"]])}<span class="hint"><span class="pill pill-green">✓ qualified</span> <span class="pill pill-gold">close (within 2%)</span></span></div>`;
-  if(ui.qv==="sw"){const by=sw.map(s=>({s,ok:ok.filter(x=>x.s===s),cl:close.filter(x=>x.s===s)})).filter(x=>x.ok.length||x.cl.length).sort((a,b)=>b.ok.length-a.ok.length||b.cl.length-a.cl.length||thCmp(a.s,b.s));
+  <div class="kpis"><div class="kpi"><b>${swOk.size} <small style="font:400 15px var(--body);color:var(--muted)">of ${sw.length}</small></b><span>swimmers qualified</span></div><div class="kpi"><b>${ok.length}</b><span>qualified swims</span></div><div class="kpi"><b style="color:#1d4fb8">${rin.length}</b><span>in by ranking (for now)</span></div><div class="kpi"><b>${close.length}</b><span>within 2% of the time</span></div><div class="kpi"><b>${new Set(ok.map(x=>x.e.k)).size}</b><span>events with a ${CLUB.short} qualifier</span></div></div>
+  <div class="row">${segBtns("qv",[["sw","By swimmer"],["ev","By event"]])}<span class="hint"><span class="pill pill-green">✓ qualified</span> <span class="pill qrk">in by ranking</span> <span class="pill qnx">next in line</span> <span class="pill pill-gold">close (within 2%)</span></span></div>`;
+  if(ui.qv==="sw"){const by=sw.map(s=>({s,ok:ok.filter(x=>x.s===s),rk:rin.filter(x=>x.s===s),nx:nx.filter(x=>x.s===s),cl:close.filter(x=>x.s===s)})).filter(x=>x.ok.length||x.rk.length||x.nx.length||x.cl.length).sort((a,b)=>b.ok.length-a.ok.length||b.rk.length-a.rk.length||b.cl.length-a.cl.length||b.nx.length-a.nx.length||thCmp(a.s,b.s));
     h+=`<div class="tw"><table><thead><tr><th>Swimmer</th><th class="num">Qualified</th><th>Events</th></tr></thead><tbody>${by.length?by.map(x=>`<tr class="click" data-sw="${x.s.i}"><td style="white-space:nowrap"><span class="nm">${nmH(x.s.th)}</span> <span class="en">· ${x.s.g==="M"?"B":"G"} ${x.s.age}</span></td><td class="num"><b style="color:${x.ok.length?"var(--good)":"var(--muted)"}">${x.ok.length}</b></td>
-      <td><div class="row" style="margin:0;gap:5px">${x.ok.map(q=>`<span class="pill pill-green">✓ ${evShort(q.e.k)} ${fmt(q.best.t)}</span>`).join("")}${x.cl.map(q=>`<span class="pill pill-gold">${evShort(q.e.k)} · ${(q.gap/100).toFixed(2)} s to go</span>`).join("")}</div></td></tr>`).join(""):`<tr><td colspan="3" class="hint">No qualified or close swims yet.</td></tr>`}</tbody></table></div>`}
+      <td><div class="row" style="margin:0;gap:5px">${x.ok.map(q=>`<span class="pill pill-green">✓ ${evShort(q.e.k)} ${fmt(q.best.t)}</span>`).join("")}${x.rk.map(q=>`<span class="pill qrk" title="Ranked ${q.pos} of ${q.G.n} in the age group; ${q.G.Q} qualified, ${q.G.fs} places">${evShort(q.e.k)} ${fmt(q.best.t)} · #${q.pos}/${q.G.fs}</span>`).join("")}${x.cl.map(q=>`<span class="pill pill-gold">${evShort(q.e.k)} · ${(q.gap/100).toFixed(2)} s to go</span>`).join("")}${x.nx.map(q=>`<span class="pill qnx" title="Next in line for a ranking place">${evShort(q.e.k)} · #${q.pos}, ${q.gapIn!=null?(q.gapIn/100).toFixed(2)+" s to a place":"next in line"}</span>`).join("")}</div></td></tr>`).join(""):`<tr><td colspan="3" class="hint">No qualified, ranked or close swims yet.</td></tr>`}</tbody></table></div>`}
   else{/* v4.33: one line per event (counts); tap to see boys / girls / close as small boxes */
     ui.qOpen=ui.qOpen||{};const fn=x=>String(x.s.th||"").trim().split(/\s+/)[0];
-    const box=(x,cl)=>`<span class="qbx ${cl?"cl":"ok"}" data-sw="${x.s.i}" data-k="${x.e.k}" title="${esc(x.s.th)} · ${fmt(x.best.t)}${cl?" · "+(x.gap/100).toFixed(2)+" s to go":""}"><b>${esc(fn(x))}</b> <span>${x.s.age}</span> ${cl?`<i>${(x.gap/100).toFixed(2)} s</i>`:fmt(x.best.t)}</span>`;
+    const box=(x,cl)=>cl==="rk"||cl==="nx"?`<span class="qbx ${cl}" data-sw="${x.s.i}" data-k="${x.e.k}" title="${esc(x.s.th)} · ${fmt(x.best.t)} · #${x.pos} in age group (${x.G.fs} places, ${x.G.Q} qualified)"><b>${esc(fn(x))}</b> <span>${x.s.age}</span> ${cl==="rk"?fmt(x.best.t)+` <i>#${x.pos}/${x.G.fs}</i>`:`<i>#${x.pos} · ${x.gapIn!=null?(x.gapIn/100).toFixed(2)+" s":""}</i>`}</span>`:`<span class="qbx ${cl?"cl":"ok"}" data-sw="${x.s.i}" data-k="${x.e.k}" title="${esc(x.s.th)} · ${fmt(x.best.t)}${cl?" · "+(x.gap/100).toFixed(2)+" s to go":""}"><b>${esc(fn(x))}</b> <span>${x.s.age}</span> ${cl?`<i>${(x.gap/100).toFixed(2)} s</i>`:fmt(x.best.t)}</span>`;
     const line=(lab,L,cl)=>L.length?`<div class="qln"><span class="qlb">${lab}</span><div class="qbxs">${L.map(x=>box(x,cl)).join("")}</div></div>`:"";
     h+=`<div class="row" style="margin:6px 0 4px"><button type="button" class="chip" data-qall="1" style="cursor:pointer">Open all</button><button type="button" class="chip" data-qall="0" style="cursor:pointer">Close all</button></div><div class="qevs">${evs.map(k=>{
       const o=ok.filter(x=>x.e.k===k).sort((a,b)=>a.best.t-b.best.t),c=close.filter(x=>x.e.k===k).sort((a,b)=>a.pct-b.pct),bo=o.filter(x=>x.s.g==="M"),gi=o.filter(x=>x.s.g==="F");
-      return`<details class="qev"${ui.qOpen[k]?" open":""} data-qk="${k}"${o.length||c.length?"":' style="opacity:.55"'}><summary><b class="qen">${evShort(k)}</b><span class="qsum">${o.length?`<span class="pill pill-green">✓ ${bo.length} boy${bo.length===1?"":"s"} · ${gi.length} girl${gi.length===1?"":"s"}</span>`:`<span class="hint">no qualifier yet</span>`}${c.length?` <span class="pill pill-gold">${c.length} close</span>`:""}</span><span class="qar">▸</span></summary>
-        <div class="qbody">${line("Boys",bo)}${line("Girls",gi)}${line("Close",c,1)}${o.length||c.length?"":`<span class="hint">Nobody qualified or within 2% yet.</span>`}</div></details>`}).join("")}</div>`}
+      const rk=rin.filter(x=>x.e.k===k).sort((a,b)=>a.best.t-b.best.t),nn=nx.filter(x=>x.e.k===k).sort((a,b)=>a.gapIn-b.gapIn);
+      return`<details class="qev"${ui.qOpen[k]?" open":""} data-qk="${k}"${o.length||c.length||rk.length?"":' style="opacity:.55"'}><summary><b class="qen">${evShort(k)}</b><span class="qsum">${o.length?`<span class="pill pill-green">✓ ${bo.length} boy${bo.length===1?"":"s"} · ${gi.length} girl${gi.length===1?"":"s"}</span>`:`<span class="hint">no qualifier yet</span>`}${rk.length?` <span class="pill qrk">${rk.length} in by ranking</span>`:""}${c.length?` <span class="pill pill-gold">${c.length} close</span>`:""}</span><span class="qar">▸</span></summary>
+        <div class="qbody">${line("Boys",bo)}${line("Girls",gi)}${line("Ranked",rk,"rk")}${line("Close",c,1)}${line("Next",nn,"nx")}${o.length||c.length||rk.length||nn.length?"":`<span class="hint">Nobody qualified, ranked or within 2% yet.</span>`}</div></details>`}).join("")}</div>`}
+  h+=`<p class="hint"><b>In by ranking</b> (TASA rule 7.5): in each event, age group and gender, everyone with the qualifying time swims; if fewer qualify than the field size (50 m: 50 · 100 m: 40 · 200 m and 400 m: 30 · 800 m and 1500 m: 16), the fastest others fill the places. Places can change until ${shortDate(BIG.qTo)}. #23/40 = 23rd fastest in the age group, 40 places. Next in line = the first swimmers just outside.</p>`;
   h+=`<p class="hint">Qualifying times: ${esc(D.tag.n)}, published by SMT (${[...new Set(D.tag.t.map(x=>x[2]).filter(Boolean))].length} age groups). Each swimmer's best time from ${shortDate(BIG.qFrom)} to ${shortDate(BIG.qTo)} counts; age is the age in ${D.tag.ay||BIG.a.slice(0,4)}. Updated whenever SMT publishes new results.</p>`;
   return h;
 }
+/* v4.34: SMT ranks are for reference; TASA publishes the official ones */
+const unoff=(sm)=>sm?`<p class="unoff sm">ⓘ อันดับไม่เป็นทางการ · Unofficial. Official: <a href="https://www.thaiaquatics.or.th/" target="_blank" rel="noopener">thaiaquatics.or.th</a></p>`:`<div class="unoff"><b>ⓘ อันดับนี้เป็นข้อมูลอ้างอิงจาก Swim Meets Thailand ไม่ใช่อันดับอย่างเป็นทางการ</b><br>โปรดตรวจสอบอันดับและสิทธิ์การแข่งขันอย่างเป็นทางการที่ สมาคมกีฬาว่ายน้ำแห่งประเทศไทย · <a href="https://www.thaiaquatics.or.th/" target="_blank" rel="noopener">www.thaiaquatics.or.th</a><br><span class="en">Unofficial ranking for reference only. Official rankings and qualification: Thailand Aquatic Sports Association, www.thaiaquatics.or.th</span></div>`;
 function goalsView(){
-  ui.gm=ui.gm||"top";const top=`<div class="row" style="margin-bottom:14px">${segBtns("gm",[["q","April Championship 2027"],["top","Thailand top 3 / 8 / 16"]])}</div>`;
+  ui.gm=ui.gm||"top";const top=`<div class="row" style="margin-bottom:14px">${segBtns("gm",[["q","April Championship 2027"],["top","Thailand top 3 / 8 / 16"]])}</div>${unoff()}`;
   if(ui.gm==="q")return top+(D.tag&&D.tag.t.length?qualView():`<div class="lock" style="border-style:solid;border-color:var(--line)"><b style="color:var(--ink);font-family:var(--display)">Qualifying times not published yet.</b><br>When the official qualifying times are out, SMT adds them here and you will see who has qualified and who is close.</div>`);
   return top+goalsTop();
 }
@@ -1367,7 +1377,7 @@ function closestTarget(s){const c=[];
   return c.sort((a,b)=>a.g/a.t-b.g/b.t).slice(0,3)}
 function swTargets(s){
   const W=D.std.t.length>0,cl=closestTarget(s),rows=s.evs.filter(e=>stdOf(s,e.k,"A")||stdOf(s,e.k,"B")||recOf(s,e.k,"AG")||recOf(s,e.k,"NR"));if(!rows.length)return"";
-  return `<h3 style="margin-top:22px">Standards and records</h3>
+  return `<h3 style="margin-top:22px">Standards and records</h3>${unoff(1)}
   ${cl.length?`<div class="row">${cl.map(x=>`<span class="chip" style="font-size:13px;padding:5px 12px;border-color:var(--gold)"><b style="color:var(--gold)">${(x.g/100).toFixed(2)} s</b> to ${x.n} · ${evShort(x.e.k)}</span>`).join("")}</div>`:""}
   <div class="tw"><table class="tgt"><thead><tr><th>Event</th><th class="num pbc">PB</th><th class="num">Points</th>${W?`<th class="num">World Champs A<br><span class="en" style="text-transform:none">${esc((String(D.std.n||"").match(/([A-Z][a-z]+)\s+(20\d\d)/)||[]).slice(1).join(" "))}</span></th><th class="num">World Champs B</th>`:""}<th class="num">Age group record<br><span class="en" style="text-transform:none">${agOf(s.age)||"–"}</span></th><th class="num">National record</th></tr></thead><tbody>
   ${rows.map(e=>{const pb=e.pb.t,p=pts(s,e.k,pb),sb=stdBest(e),ar=recOf(s,e.k,"AG"),nr=recOf(s,e.k,"NR");
@@ -1386,7 +1396,7 @@ function swTimesToBeat(s){const L=ttbRows(s);if(!L.length)return"";
   const wins=L.filter(x=>x.nx).sort((a,b)=>(a.b-a.nx.t)/a.b-(b.b-b.nx.t)/b.b).slice(0,3);
   const bar=x=>{const g=Math.max(2,Math.min(3,x.n)/x.n*100),bl=Math.max(2,(Math.min(8,x.n)-Math.min(3,x.n))/x.n*100);
     return `<span class="ttbar" title="#${x.r} of ${x.n}"><i class="g" style="width:${g.toFixed(1)}%"></i><i class="b" style="left:${g.toFixed(1)}%;width:${bl.toFixed(1)}%"></i><i class="me" style="left:calc(${Math.min(99,(x.r-.5)/x.n*100).toFixed(1)}% - 2px)"></i></span>`};
-  return `<h3 style="margin-top:22px">Times to beat <span class="en" style="text-transform:none;letter-spacing:0">· Thailand ranking ${YEAR}, ${s.g==="M"?"boys":"girls"} born ${s.by} (age ${s.age}), ${POOL()}</span></h3>
+  return `${unoff(1)}<h3 style="margin-top:22px">Times to beat <span class="en" style="text-transform:none;letter-spacing:0">· Thailand ranking ${YEAR}, ${s.g==="M"?"boys":"girls"} born ${s.by} (age ${s.age}), ${POOL()}</span></h3>
   ${wins.length?`<div class="row ttwins"><span class="hint">Quick wins</span>${wins.map(x=>`<span class="chip ttwin">⚡ <b>${((x.b-x.nx.t)/100).toFixed(2)} s</b> to #${x.nx.rk} · ${evShort(x.e.k)}</span>`).join("")}</div>`:""}
   <div class="tw"><table class="ttb"><thead><tr><th>Event</th><th class="num">Best ${YEAR}</th><th class="num"><span class="hide-sm">Next place up</span><span class="phi">Next up</span></th><th class="num">Top 8</th><th class="num hide-sm">Top 3</th><th class="hide-sm">Ranking</th></tr></thead><tbody>
   ${L.map(x=>`<tr><td>${evShort(x.e.k)}</td><td class="num"><span class="t">${fmt(x.b)}</span><div>${rkPill(x.r,x.n)}</div></td>
@@ -3578,6 +3588,23 @@ function buildData(pub,rosterIds,year){
   const pack=st=>st?{n:st.name||"",from:st.from||"",to:st.to||"",ay:+st.ageYear||0,t:(st.times||[]).filter(t=>SNUM[t.st]).map(t=>[t.g,SNUM[t.st]+"-"+t.d,t.lv,Math.round(t.t*100),t.c==="LCM"?1:2,t.lo==null?-1:+t.lo,t.hi==null?-1:+t.hi])}:{n:"",from:"",to:"",ay:0,t:[]};
   const std=pack(SL.find(l=>/world/i.test(l.name||"")));
   const tag=pack(SL.find(l=>/thai/i.test(l.name||"")&&/age\s*group/i.test(l.name||""))||SL.find(l=>/age\s*group/i.test(l.name||"")));
+  /* v4.34 "In by ranking" (TASA rule 7.5, confirmed 29 Dec 2026): per event, age group and gender, everyone with the qualifying time swims;
+     if fewer than the field size qualify, the fastest others fill the places (50 m 50 · 100 m 40 · 200/400 m 30 · 800/1500 m 16).
+     All Thai swimmers in SMT, best time in the qualifying period, age = age in the list's year, ties at the last place all get in. */
+  const tagR={};
+  if(tag.t.length){const ay=tag.ay||+String(tag.to||year).slice(0,4),grp=new Map(),B=new Map();
+    tag.t.forEach(x=>{const gk=x[0]+"|"+x[1]+"|"+x[4];(grp.get(gk)||grp.set(gk,[]).get(gk)).push(x)});
+    for(const s of pub.swimmers){if(!thai(s)||!s.birthYear||(s.gender!=="M"&&s.gender!=="F"))continue;const age=ay-s.birthYear;
+      for(const k in s.rs){const a=s.rs[k];if(!valid(a))continue;const ek=a[2]+"-"+a[3],L=grp.get(s.gender+"|"+ek+"|"+a[4])||grp.get("X|"+ek+"|"+a[4]);if(!L)continue;
+        const dt=dateOf(a);if(!dt||(tag.from&&dt<tag.from)||(tag.to&&dt>tag.to))continue;
+        const x=L.find(y=>(y[5]<0||age>=y[5])&&(y[6]<0||age<=y[6]));if(!x)continue;
+        const key=s.gender+"|"+ek+"|"+a[4]+"|"+x[5]+"|"+x[6];let b=B.get(key);if(!b)B.set(key,b=new Map());const o=b.get(s.id);if(o==null||a[7]<o)b.set(s.id,a[7])}}
+    B.forEach((b,key)=>{const [g,ek,c,lo,hi]=key.split("|"),L=grp.get(g+"|"+ek+"|"+c)||grp.get("X|"+ek+"|"+c),q=Math.max(...L.filter(y=>String(y[5])===lo&&String(y[6])===hi).map(y=>y[3]));
+      const arr=[...b.entries()].map(([id,t])=>({id,t})).sort((x,y)=>x.t-y.t),fs=({50:50,100:40,200:30,400:30,800:16,1500:16})[+ek.split("-")[1]]||0;
+      const Q=arr.filter(x=>x.t<=q).length,non=arr.filter(x=>x.t>q),spots=Math.max(0,fs-Q),lastT=!spots?-1:non.length>=spots?non[spots-1].t:Infinity;
+      const pos=new Map();arr.forEach(x=>pos.set(x.id,1+arr.filter(y=>y.t<x.t).length));
+      const ins=new Set(non.filter(x=>x.t<=lastT).map(x=>x.id)),next=spots?non.filter(x=>!ins.has(x.id)).slice(0,3).map(x=>x.id):[];
+      tagR[key]={fs,q,Q,spots,lastT,n:arr.length,pos,ins,next,inN:ins.size}})}
   /* full sorted ranking lists only for the team's birth years and genders (Times to beat) */
   const pre=new Set(sw.map(x=>x.g+x.by+"|")),tl={};sorted.forEach((ts,key)=>{if(pre.has(key.slice(0,key.indexOf("|")+1)))tl[key]=ts});
   /* coach insights (14 Nov 2026): pacing of the Thailand top 8 (same birth year, this year) and where today's top 3
@@ -3595,7 +3622,7 @@ function buildData(pub,rosterIds,year){
       if(Object.keys(out).length)ins.champ[key]={from:by-3,to:by-1,ages:out}}});
   /* v4.00 heat sheets of coming meets, only the team's own swimmers (parent app, Meets tab) */
   const tdy=new Date().toLocaleDateString("en-CA"),hs=Object.entries(pub.heats||{}).filter(([,x])=>x&&x.sw&&(x.e||x.s)>=tdy).map(([id,x])=>{const w={};rosterIds.forEach(i=>{if(x.sw[i])w[i]=x.sw[i]});return{id,n:x.n,s:x.s,e:x.e,c:x.c,src:x.src,up:x.up,ses:x.ses||{},ev:x.ev||{},sw:w}}).filter(x=>Object.keys(x.sw).length);
-  return{meets,sw,thr,tl,rec,std,tag,dir,ins,hs,pub:String(pub.published||"").slice(0,10)};
+  return{meets,sw,thr,tl,rec,std,tag,tagR,dir,ins,hs,pub:String(pub.published||"").slice(0,10)};
 }
 
 /* ---------- start ---------- */
