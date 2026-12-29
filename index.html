@@ -488,6 +488,9 @@ html:not(.ready) .boot{display:block}
 .radarwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
 @media (max-width:640px){.radarwrap{grid-template-columns:minmax(0,1fr)}}
 .qfact li{margin:2px 0}
+.unoff{border:1px solid #c9d6ee;background:#f2f6fd;color:#23345e;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.55;margin:0 0 12px}.unoff a{color:#1d4fb8;font-weight:600}.unoff .unen{color:#5a6886;font-size:12px}
+.unoff.sm{display:inline-block;padding:3px 10px;font-size:12px;margin:2px 0 6px}
+.qchip.rk{border-color:#c6d6f5;background:#e9f0fc;color:#163f99}.qchip.rk small{color:#3c5a9c}.qrkn{color:#1d4fb8;font-weight:600;font-size:13px}
 .qcard{border:1px solid var(--line,#e3e6ea);border-radius:10px;padding:8px 12px;margin:4px 0 8px;max-width:640px}.qhd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .qok{color:var(--good);font-weight:600;font-size:13px}.qno{color:var(--muted,#6b7280);font-size:13px}
 .qgrid{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;align-items:center}.qst{font-size:12px;font-weight:600;color:var(--muted,#6b7280);text-transform:uppercase;letter-spacing:.04em}
@@ -700,6 +703,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 
   <!-- RANKINGS -->
   <section id="view-rankings" hidden>
+    <div class="unoff"><b>ⓘ อันดับนี้เป็นข้อมูลอ้างอิงจาก Swim Meets Thailand ไม่ใช่อันดับอย่างเป็นทางการ</b><br>โปรดตรวจสอบอันดับและสิทธิ์การแข่งขันอย่างเป็นทางการที่ สมาคมกีฬาว่ายน้ำแห่งประเทศไทย · <a href="https://www.thaiaquatics.or.th/" target="_blank" rel="noopener">www.thaiaquatics.or.th</a><br><span class="unen">Unofficial ranking for reference only. Official rankings and qualification: Thailand Aquatic Sports Association, www.thaiaquatics.or.th</span></div>
     <div class="panel rk-ctl">
       <div class="shortcuts" id="shortcuts">
         <button class="shortcut" data-sc="LCM" aria-pressed="false"><b>Top 100 LCM</b><span>50 m pool · every event · women &amp; men</span></button>
@@ -736,6 +740,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 
   <!-- RECORDS -->
   <section id="view-records" hidden>
+    <div class="unoff"><b>ⓘ อันดับนี้เป็นข้อมูลอ้างอิงจาก Swim Meets Thailand ไม่ใช่อันดับอย่างเป็นทางการ</b><br>โปรดตรวจสอบอันดับและสิทธิ์การแข่งขันอย่างเป็นทางการที่ สมาคมกีฬาว่ายน้ำแห่งประเทศไทย · <a href="https://www.thaiaquatics.or.th/" target="_blank" rel="noopener">www.thaiaquatics.or.th</a><br><span class="unen">Records compiled by SMT for reference. Official records and rankings: Thailand Aquatic Sports Association, www.thaiaquatics.or.th</span></div>
     <div class="panel">
       <div class="prof-hd" style="margin-bottom:10px"><h2 id="recTitle">Records</h2><span class="sub" id="recSub"></span></div>
       <div class="rk-top">
@@ -1500,11 +1505,12 @@ function idCard(s){
       ${(()=>{const Q=qualifiedFor(s);if(!Q.length)return"";
         const card=q=>{const lv=[...new Set(q.ok.map(x=>x.lv||""))],one=lv.length===1,cs=[...new Set(q.ok.map(x=>x.c))],oneC=cs.length===1;
           const by=STROKES.filter(st=>q.ok.some(x=>x.st===st));
-          return`<div class="qcard"><div class="qhd"><b>${esc(q.L.name)}</b>${q.age!=null?`<span class="hint">age ${q.age}</span>`:""}${q.ok.length?`<span class="qok">✓ Qualified · ${q.ok.length} event${q.ok.length>1?"s":""}</span>`:`<span class="qno">Not qualified yet</span>`}</div>
+          return`<div class="qcard"><div class="qhd"><b>${esc(q.L.name)}</b>${q.age!=null?`<span class="hint">age ${q.age}</span>`:""}${q.ok.length?`<span class="qok">✓ Qualified · ${q.ok.length} event${q.ok.length>1?"s":""}</span>`:q.rk&&q.rk.length?"":`<span class="qno">Not qualified yet</span>`}${q.rk&&q.rk.length?`<span class="qrkn">In by ranking · ${q.rk.length} event${q.rk.length>1?"s":""} (for now)</span>`:""}</div>
           ${q.ok.length?`${one&&lv[0]||oneC?`<div class="hint" style="margin:2px 0 6px">${one&&lv[0]?`Standard: <b>${esc(lv[0])}</b>`:""}${one&&lv[0]&&oneC?" · ":""}${oneC?esc(cs[0]):""}</div>`:""}
           <div class="qgrid">${by.map(st=>`<span class="qst">${SHORT[st]}</span><span class="qev">${q.ok.filter(x=>x.st===st).map(x=>`<span class="qchip" title="${esc(x.d+"m "+SHORT[x.st]+" "+x.c+(x.lv?" · "+x.lv:""))}"><b>${x.d}</b> ${fmt(x.t)}${oneC?"":` <small>${esc(x.c)}</small>`}${one?"":` <small>${esc(x.lv||"")}</small>`}</span>`).join("")}</span>`).join("")}</div>`:""}
-          ${q.close&&!q.ok.length?`<div class="hint">Closest: ${q.close.d}m ${SHORT[q.close.st]} ${esc(q.close.c)}, <b>${q.close.gap.toFixed(2)} s</b> to go</div>`:""}</div>`};
-        return`<div style="grid-column:1/-1"><dt>Qualifying times</dt><dd>${Q.map(card).join("")}</dd></div>`})()}
+          ${q.rk&&q.rk.length?`<div class="qgrid" style="margin-top:6px"><span class="qst">Ranked</span><span class="qev">${q.rk.map(x=>`<span class="qchip rk" title="${esc(x.d+"m "+SHORT[x.st]+" · "+x.pos+"th fastest in the age group · "+x.fs+" places, "+x.Q+" qualified")}"><b>${x.d} ${SHORT[x.st]}</b> ${fmt(x.t)} <small>#${x.pos}/${x.fs}</small></span>`).join("")}</span></div><div class="hint" style="margin-top:4px">In by ranking (TASA rule 7.5): fewer swimmers than the places have the time, so the fastest others fill them. Can change until ${esc(q.L.to?fdate(q.L.to):"the end of the period")}.</div>`:""}
+          ${q.close&&!q.ok.length&&!(q.rk&&q.rk.length)?`<div class="hint">Closest: ${q.close.d}m ${SHORT[q.close.st]} ${esc(q.close.c)}, <b>${q.close.gap.toFixed(2)} s</b> to go</div>`:""}</div>`};
+        return`<div style="grid-column:1/-1"><dt>Qualifying times</dt><dd><p class="unoff sm">ⓘ ไม่เป็นทางการ · Unofficial. Official qualification: <a href="https://www.thaiaquatics.or.th/" target="_blank" rel="noopener">thaiaquatics.or.th</a></p>${Q.map(card).join("")}</dd></div>`})()}
       ${fact("First meet",first?esc(first.meet||"—"):"",first?fdate(first.date):"")}
       ${fact("Latest meet",last?esc(last.meet||"—"):"",last?fdate(last.date):"")}
       ${fact("Meets",String(meets),`${real.length} swims`)}
@@ -1923,6 +1929,27 @@ function targetsHtml(s,st,d,c,pb){
   return`<div class="vcard"><h4>Targets</h4>${rows.join("")}</div>`;
 }
 /* events a swimmer has qualified in, for each qualifying list (shown on the profile) */
+/* v263 / site: "In by ranking" for the Thailand Age Group list (TASA rule 7.5, confirmed 29 Dec 2026): per event, age group and
+   gender everyone with the qualifying time swims; if fewer qualify than the field size (50 m 50 · 100 m 40 · 200/400 m 30 · 800/1500 m 16)
+   the fastest Thai swimmers without the time fill the places (ties at the last place all get in). Age = age in the list's year. */
+const isTagList=L=>/age\s*group/i.test(L&&L.name||"");
+const RP_FS={50:50,100:40,200:30,400:30,800:16,1500:16},RP=new WeakMap();
+function rankPlaces(L){const c=RP.get(L);if(c&&c.n===state.swimmers.length&&c.r===state.bySw)return c.m;
+  const ay=+L.ageYear||new Date().getFullYear(),grp=new Map(),B=new Map();
+  L.times.forEach(x=>{const k=x.g+"|"+x.c+"|"+x.st+"|"+x.d;(grp.get(k)||grp.set(k,[]).get(k)).push(x)});
+  state.swimmers.forEach(s=>{if(!s.gender||!s.birthYear||!isThai(s))return;const age=ay-s.birthYear;
+    resOf(s.id).forEach(r=>{if(!valid(r)||(L.from&&r.date<L.from)||(L.to&&r.date>L.to))return;const G=grp.get(s.gender+"|"+r.course+"|"+r.stroke+"|"+(+r.distance))||grp.get("X|"+r.course+"|"+r.stroke+"|"+(+r.distance));if(!G)return;
+      const x=G.find(y=>(y.lo<0||age>=y.lo)&&(y.hi<0||age<=y.hi));if(!x)return;const key=s.gender+"|"+r.course+"|"+r.stroke+"|"+(+r.distance)+"|"+x.lo+"|"+x.hi;
+      let b=B.get(key);if(!b)B.set(key,b=new Map());const o=b.get(s.id);if(o==null||r.time<o)b.set(s.id,r.time)})});
+  const m=new Map();B.forEach((b,key)=>{const[g,c,st,d,lo,hi]=key.split("|"),G=grp.get(g+"|"+c+"|"+st+"|"+d)||grp.get("X|"+c+"|"+st+"|"+d),q=Math.max(...G.filter(y=>String(y.lo)===lo&&String(y.hi)===hi).map(y=>y.t));
+    const arr=[...b.entries()].sort((x,y)=>x[1]-y[1]),fs=RP_FS[+d]||0,Q=arr.filter(x=>x[1]<=q+.001).length,non=arr.filter(x=>x[1]>q+.001),sp=Math.max(0,fs-Q);
+    const last=!sp?-1:non.length>=sp?non[sp-1][1]:Infinity,pos=new Map();arr.forEach(x=>pos.set(x[0],1+arr.filter(y=>y[1]<x[1]).length));
+    m.set(key,{fs,Q,n:arr.length,pos,ins:new Set(non.filter(x=>x[1]<=last).map(x=>x[0]))})});
+  RP.set(L,{n:state.swimmers.length,r:state.bySw,m});return m}
+function rankedFor(L,s){if(!isTagList(L)||!s.gender||!s.birthYear||!isThai(s))return[];const m=rankPlaces(L),ay=+L.ageYear||new Date().getFullYear(),age=ay-s.birthYear,out=[],seen=new Set();
+  L.times.filter(x=>(x.g==="X"||x.g===s.gender)&&(x.lo<0||age>=x.lo)&&(x.hi<0||age<=x.hi)).forEach(x=>{const key=s.gender+"|"+x.c+"|"+x.st+"|"+x.d+"|"+x.lo+"|"+x.hi;if(seen.has(key))return;seen.add(key);
+    const G=m.get(key);if(!G||!G.ins.has(s.id))return;const b=bestIn(s.id,x.st,x.d,x.c,L.from,L.to);if(b)out.push({st:x.st,d:+x.d,c:x.c,t:b.time,pos:G.pos.get(s.id),fs:G.fs,Q:G.Q})});
+  return out.sort((a,b)=>STROKES.indexOf(a.st)-STROKES.indexOf(b.st)||a.d-b.d)}
 function qualifiedFor(s){
   if(!s.gender)return[];
   return(stdDoc.lists||[]).map(L=>{const ag=stdHasAge(L);if(ag&&!s.birthYear)return null;const age=ag?(+L.ageYear||new Date().getFullYear())-s.birthYear:null;const lvs=stdLevels(L);const seen=new Set(),ok=[];let close=null;
@@ -1930,7 +1957,7 @@ function qualifiedFor(s){
       const T=stdTime(L,s,x.st,x.d,x.c);const b=bestIn(s.id,x.st,x.d,x.c,L.from,L.to);if(!b||!T)return;
       const lv=lvs.find(l=>{const t=stdTime(L,s,x.st,x.d,x.c,l);return t&&b.time<=t.t+.001});
       if(lv!=null)ok.push({st:x.st,d:x.d,c:x.c,t:b.time,lv});else{const gap=b.time-T.t;if(!close||gap/T.t<close.gap/close.T)close={st:x.st,d:x.d,c:x.c,gap,T:T.t}}});
-    ok.sort((a,b)=>STROKES.indexOf(a.st)-STROKES.indexOf(b.st)||a.d-b.d);return{L,age,ok,close}}).filter(q=>q&&(q.ok.length||q.close));
+    ok.sort((a,b)=>STROKES.indexOf(a.st)-STROKES.indexOf(b.st)||a.d-b.d);const rk=rankedFor(L,s);return{L,age,ok,close,rk}}).filter(q=>q&&(q.ok.length||q.close||q.rk.length));
 }
 /* everyone who has a qualifying time for list L (best swim in the period, per event and pool) */
 function qualifierRows(L,thaiOnly){
@@ -4531,7 +4558,7 @@ async function buildPortfolio(s,o){
   const evKeys=[...evs.keys()].sort((a,b)=>{const[sa,da,ca]=a.split("|"),[sb,db,cb]=b.split("|");return ca.localeCompare(cb)||STROKES.indexOf(sa)-STROKES.indexOf(sb)||da-db});
   const doc={titleTh:"แฟ้มสะสมผลงานนักกีฬาว่ายน้ำ",titleEn:"Swimmer Performance Portfolio",issue,code:await portfolioCode(s,issue),
     sub:`${esc(s.nameTh||s.nameEn)}${s.nameTh&&s.nameEn?` · ${esc(s.nameEn)}`:""}<br>ช่วงเวลา / Period: ${y0===y1?y0:`${y0} – ${y1}`}`,
-    runSub:s.nameEn||s.nameTh,foot:"ข้อมูลจากการแข่งขันที่ดำเนินการหรือบันทึกโดย Swim Meets Thailand · Compiled from meets run or recorded by Swim Meets Thailand",blocks:[]};
+    runSub:s.nameEn||s.nameTh,foot:"ข้อมูลจากการแข่งขันที่ดำเนินการหรือบันทึกโดย Swim Meets Thailand · Compiled from meets run or recorded by Swim Meets Thailand · ไม่ใช่อันดับอย่างเป็นทางการ อันดับทางการ: www.thaiaquatics.or.th · Unofficial; official rankings: www.thaiaquatics.or.th",blocks:[]};
   const B=doc.blocks;
   const age=s.birthYear?new Date().getFullYear()-s.birthYear:null;
   B.push(sec("ข้อมูลนักกีฬา","Athlete profile"));
@@ -4601,7 +4628,7 @@ async function buildRankingsReport(topN,layout,names){
   const issue=today();const ageTxt=ui.kAge?(ui.kAge.startsWith("g:")?(()=>{const g=AGE_GROUPS.find(x=>x[0]===ui.kAge);if(g)return g[1];const[lo,hi]=ui.kAge.slice(2).split("-").map(Number);return lo<=0?`${hi} & under`:hi>=99?`${lo} & over`:`${lo}–${hi}`})():ui.kAge.slice(2)):"";
   const crit=[`สระ / Pool: ${poolBi(ui.kCourse)}`,`ช่วงเวลา / Period: ${ui.kFrom||ui.kTo?`${ui.kFrom?rDate(ui.kFrom):"…"} – ${ui.kTo?rDate(ui.kTo):"…"}`:"ทั้งหมด / all time"}`,
     `อายุ / Age: ${ageTxt?esc(ageTxt)+` (นับตามปีเกิด ณ ปี ${ageRefYear()} / by birth year in ${ageRefYear()})`:"ทุกรุ่น / all ages"}`,`สัญชาติ / Nationality: ${ui.kNat==="all"?"ทุกสัญชาติ / all nationalities":ui.kNat==="non"?"เฉพาะนักกีฬาต่างชาติ / non-Thai swimmers only":"เฉพาะนักกีฬาไทย / Thai swimmers only"}`,`ทีม / Team: ${ui.kClub?esc(`${ttTh(ui.kClub[0])} ${ui.kClub.slice(2)} / ${ttEn(ui.kClub[0])} ${ui.kClub.slice(2)}`):"ทั้งหมด / all teams"}${ui.kClub&&ui.kClub[0]!=="C"?" — เฉพาะการแข่งขันในนามทีมนี้ / only swims representing this team":""}`];
-  const doc={titleTh:"รายงานอันดับนักกีฬาว่ายน้ำ",titleEn:"Swimming Rankings Report",issue,code:"",sub:crit.join("<br>"),foot:"อันดับจากเวลาที่ดีที่สุดของนักกีฬาแต่ละคน · Ranked by each swimmer's best time",blocks:[]};
+  const doc={titleTh:"รายงานอันดับนักกีฬาว่ายน้ำ",titleEn:"Swimming Rankings Report",issue,code:"",sub:crit.join("<br>"),foot:"อันดับจากเวลาที่ดีที่สุดของนักกีฬาแต่ละคน · Ranked by each swimmer's best time · ไม่ใช่อันดับอย่างเป็นทางการ อันดับทางการ: www.thaiaquatics.or.th · Unofficial; official rankings: www.thaiaquatics.or.th",blocks:[]};
   const B=doc.blocks;
   const cols=dense
     ?(()=>{const one=names!=="both";const W=one?{nm:"22%",club:"21%",meet:"24%"}:{nm:"31%",club:"18%",meet:"12%"};
@@ -4629,7 +4656,7 @@ async function buildRankingsReport(topN,layout,names){
     ptsGroups().forEach(g=>{const l=L[g];if(!l.length)return;
       B.push({t:"table",caption:`${g==="A"?"หญิงและชายรวมกัน":g==="F"?"หญิง":"ชาย"} · ${ptsGLabel(g)} <span class="en">(${l.length} ranked${l.length>topN?`, top ${topN} shown`:""})</span>`,cols:pc,rows:prow(l),dense});sig.push(g+":"+l.slice(0,topN).map(o=>o.r.swimmerId+o.p).join(","))});
     doc.titleTh="รายงานอันดับนักกีฬาว่ายน้ำตามคะแนน";doc.titleEn=`Swimming Rankings by Points — Top ${topN} ${ui.kCourse}`;
-    doc.foot="อันดับจากคะแนน World Aquatics ของผลงานที่ดีที่สุดของนักกีฬาแต่ละคน · Ranked by the World Aquatics points of each swimmer's best swim";
+    doc.foot="อันดับจากคะแนน World Aquatics ของผลงานที่ดีที่สุดของนักกีฬาแต่ละคน · Ranked by the World Aquatics points of each swimmer's best swim · ไม่ใช่อันดับอย่างเป็นทางการ อันดับทางการ: www.thaiaquatics.or.th · Unofficial; official rankings: www.thaiaquatics.or.th";
     if(!B.length)B.push({t:"html",html:`<p>ไม่พบผลการแข่งขันตามเงื่อนไข · No results match these criteria.</p>`});
     B.push({t:"html",cls:"rp-note",html:(dense?"ชื่อ สังกัด และรายการแข่งขันที่ยาวจะถูกย่อ; (R) = เวลาช่วงแรกของการว่ายผลัด; วันที่ = วว/ดด/ปป (ค.ศ.) · Long names, clubs and meet names are shortened; (R) = relay lead-off split; dates are dd/mm/yy. ":"")
       +`นักกีฬาแต่ละคนปรากฏครั้งเดียว ด้วยคะแนนสูงสุดจากทุกรายการเดี่ยวในช่วงเวลาที่กำหนด คำนวณจากเวลาฐาน World Aquatics (${esc(btLabel(ui.kCourse))}) · Each swimmer appears once with the highest-scoring individual swim in the period, using World Aquatics base times (${esc(btLabel(ui.kCourse))}). Points are fairest within an age group.`});
@@ -4885,7 +4912,7 @@ async function downloadRankingsXlsx(topN,m){
   else{const[st,d]=ui.kEvent.split("|");add(st,d,ui.kGender,topList(rankPool(ui.kCourse,ui.kGender),st,d))}
   if(!rows.length){msg(m,"There's nothing to export for these filters.",false);return}
   const ageTxt=ui.kAge?(ui.kAge.startsWith("a:")?ui.kAge.slice(2):((AGE_GROUPS.find(g=>g[0]===ui.kAge)||[0,ui.kAge.slice(2).replace("-","–")])[1])):"All ages";
-  const crit=[["Swim Meets Thailand — rankings"],[],["Created",today()],["Pool",ui.kCourse==="LCM"?"50 m (LCM)":"25 m (SCM)"],["Events",ui.kMode==="points"?"Top by points: each swimmer's best swim in any individual event":ui.kMode==="all"?"Every event":ui.kEvent.replace("|"," ")+" m · "+(ui.kGender==="F"?"Women":"Men")],
+  const crit=[["Swim Meets Thailand — rankings"],["Unofficial ranking for reference only. Official rankings: Thailand Aquatic Sports Association, www.thaiaquatics.or.th"],[],["Created",today()],["Pool",ui.kCourse==="LCM"?"50 m (LCM)":"25 m (SCM)"],["Events",ui.kMode==="points"?"Top by points: each swimmer's best swim in any individual event":ui.kMode==="all"?"Every event":ui.kEvent.replace("|"," ")+" m · "+(ui.kGender==="F"?"Women":"Men")],
     ["Period",ui.kFrom||ui.kTo?`${ui.kFrom||"…"} to ${ui.kTo||"…"}`:"All time"],["Age (by birth year)",ageTxt],["Team",ui.kClub?teamText(ui.kClub):"All teams"],["Nationality",natText()],["Swimmers per list",`Top ${topN}`],
     ["Points",`World Aquatics points, base times 50 m pool ${btLabel("LCM")}, 25 m pool ${btLabel("SCM")}`],["Note",ui.kMode==="points"?"Each swimmer appears once per list (women, men), ranked by the WA points of their best individual swim in the period. Relay lead-off splits are included.":"Each swimmer appears once per list with their best time in the period. Relay lead-off splits are included."]];
   const wb=XLSX.utils.book_new();
