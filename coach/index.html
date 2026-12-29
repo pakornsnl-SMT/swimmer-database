@@ -965,7 +965,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.35 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.36 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1608,9 +1608,30 @@ function trTok(s,o){const w=" "+s.toLowerCase()+" ";
   return o}
 function trIv(s){let m=s.match(/@\s*(\d{1,2})[:.](\d{2})\b/);if(m)return +m[1]*60+ +m[2];m=s.match(/@\s*(\d{1,3})\b/);if(m){const n=+m[1];return n>=100?Math.floor(n/100)*60+n%100:n}return 0}
 function trRest(s){const m=s.match(/\b(?:r|rest)\s*(\d{1,3})\s*(?:s|sec)?\b/i)||s.match(/\b(\d{1,3})\s*(?:s|sec|")\s*(?:rest|r)\b/i);return m?+m[1]:0}
+/* repeated sets (v4.36): "2x(4x100 Free @1:25, 2x100 IM @1:45)", "(…)x2", "3 rounds (…)"; nested brackets OK */
+function trClose(s,i){let d=0;for(let j=i;j<s.length;j++){if(s[j]==="(")d++;else if(s[j]===")"){d--;if(!d)return j}}return -1}
+function trSplit(s){const out=[];let d=0,b=0;for(let j=0;j<s.length;j++){const c=s[j];if(c==="(")d++;else if(c===")")d--;
+    else if(!d&&(c===";"||(c===","&&!(/\d/.test(s[j-1]||"")&&/^\d{3}(?!\d)/.test(s.slice(j+1))))||(c==="/"&&/^\s*\d/.test(s.slice(j+1))))){out.push(s.slice(b,j));b=j+1}}
+  out.push(s.slice(b));return out.map(x=>x.trim()).filter(Boolean)}
+function trGrp(t){const s=t.replace(/[×*]/g,"x").trim();let reps=0,inner=null,m;
+  if((m=s.match(/^(\d+)\s*(?:x|rounds?|times|รอบ)\s*:?\s*(?=\()/i))){const o=m[0].length,c=trClose(s,o);if(c<0)return null;const after=s.slice(c+1).trim();if(after&&!/^#/.test(after))return null;reps=+m[1];inner=s.slice(o+1,c)}
+  else if(s[0]==="("){const c=trClose(s,0);if(c<0)return null;const after=s.slice(c+1).trim();if((m=after.match(/^x\s*(\d+)$/i)||after.match(/^(\d+)\s*(?:rounds?|times|รอบ)$/i))){reps=+m[1];inner=s.slice(1,c)}else return null}
+  else return null;
+  if(!(reps>=1&&reps<=99))return null;
+  inner=inner.trim();while(inner[0]==="("&&trClose(inner,0)===inner.length-1)inner=inner.slice(1,-1).trim();
+  const items=trSplit(inner).map(trParse).filter(Boolean);if(!items.some(x=>x.m>0))return null;
+  const sum=items.reduce((a,x)=>a+(x.m||0),0),w=items.map(x=>x.warn).filter(Boolean);
+  return{raw:t,grp:true,reps,items,sum,m:reps*sum,...(w.length?{warn:[...new Set(w)].join(" · ")}:{})}}
+/* a section's lines with repeat blocks: a line "2x", "x2" or "2 rounds" repeats the lines under it until an empty line */
+const TRHDR=/^\s*(?:(\d+)\s*[x×*]|[x×*]\s*(\d+)|(\d+)\s*(?:rounds?|times|รอบ))\s*:?\s*$/i;
+function trLines(x){const out=[];let k=1,h=null;String(x||"").split("\n").forEach(raw=>{const m=raw.match(TRHDR);
+    if(m){const n=+(m[1]||m[2]||m[3]);if(n>=1&&n<=99){h={raw,hdr:true,n,m:0,k:1};out.push(h);k=n;return}}
+    if(!raw.trim()){k=1;h=null;out.push({raw,k:1});return}
+    const L=trParse(raw);if(h&&L)h.m+=(L.m||0)*k;out.push({raw,k,L,inBlk:!!h})});return out}
 /* one typed line → {reps,dist,m,iv,rest,z,ty,st,parts,warn} or a custom/note line */
 function trParse(raw){const t=String(raw||"").trim();if(!t)return null;if(/^#/.test(t))return{raw:t,note:true,m:0};
-  const s=t.replace(/[×*]/g,"x");let m,reps=1,dist=0;
+  if(t.includes("(")){const G=trGrp(t);if(G)return G}
+  const s=t.replace(/[×*]/g,"x").replace(/(\d),(\d{3})(?!\d)/g,"$1$2");let m,reps=1,dist=0;
   if((m=s.match(/^(\d+)\s*x\s*(\d+)\s*x\s*(\d+)\s*(?:m\b)?/i))){reps=+m[1]*+m[2];dist=+m[3]}
   else if((m=s.match(/^(\d+)\s*x\s*(\d+)\s*(?:m\b)?/i))){reps=+m[1];dist=+m[2]}
   else if((m=s.match(/^(\d+)\s*(?:m\b)?(?=[\s@:(]|$)/i))&&+m[1]>=10){dist=+m[1]}
@@ -1628,15 +1649,16 @@ function trParse(raw){const t=String(raw||"").trim();if(!t)return null;if(/^#/.t
   return L}
 /* a parsed line → pieces {m,z,ty,st,sec} for the totals */
 function trPieces(L){if(!L||L.note)return[];
+  if(L.grp)return L.items.flatMap(trPieces).map(p=>({...p,m:p.m*L.reps,sec:p.sec*L.reps}));
   const pc=(m,o)=>{const z=o.z||"",ty=o.ty||"swim";return{m,z,ty,st:o.st||"Choice",sec:m/100*(TZP[z]||110)*(TTY[ty]||1)}};
   if(L.custom)return[pc(L.m,L)];
   let P;if(L.parts&&L.parts.length){const sum=L.parts.reduce((a,p)=>a+p.d,0)||1;P=L.parts.map(p=>pc(L.m*p.d/sum,{z:p.z||L.z,ty:p.ty||L.ty,st:p.st||L.st}))}else P=[pc(L.m,L)];
   if(L.iv){const all=L.reps*L.iv,est=P.reduce((a,p)=>a+p.sec,0)||1;P.forEach(p=>p.sec=all*p.sec/est)}else if(L.rest){const r=L.reps*L.rest/P.length;P.forEach(p=>p.sec+=r)}
   return P}
 function trTotals(secs){const T={m:0,sec:0,z:{},ty:{},st:{}};
-  (secs||[]).forEach(S=>String(S.x||"").split("\n").forEach(l=>trPieces(trParse(l)).forEach(p=>{T.m+=p.m;T.sec+=p.sec;T.z[p.z]=(T.z[p.z]||0)+p.m;T.ty[p.ty]=(T.ty[p.ty]||0)+p.m;T.st[p.st]=(T.st[p.st]||0)+p.m})));
+  (secs||[]).forEach(S=>trLines(S.x).forEach(e=>{if(e.hdr||!e.L)return;trPieces(e.L).forEach(q=>{const p={...q,m:q.m*e.k,sec:q.sec*e.k};T.m+=p.m;T.sec+=p.sec;T.z[p.z]=(T.z[p.z]||0)+p.m;T.ty[p.ty]=(T.ty[p.ty]||0)+p.m;T.st[p.st]=(T.st[p.st]||0)+p.m})}));
   T.m=Math.round(T.m);return T}
-const trSecM=S=>Math.round(String(S.x||"").split("\n").reduce((a,l)=>a+trPieces(trParse(l)).reduce((b,p)=>b+p.m,0),0));
+const trSecM=S=>Math.round(trLines(S.x).reduce((a,e)=>a+(e.hdr||!e.L?0:trPieces(e.L).reduce((b,p)=>b+p.m,0)*e.k),0));
 const trZp=z=>{const c=TZC[z||""];return`<span class="trz" style="background:${c[0]};color:${c[1]}"${z?` title="${TZN[z]}"`:""}>${z||"–"}</span>`};
 function trBar(zm,tot){if(!tot)return`<div class="trbar"></div>`;return`<div class="trbar">${TZ.concat([""]).filter(z=>zm[z]).map(z=>`<i style="width:${zm[z]/tot*100}%;background:${TZC[z][2]}" title="${z||"No zone"} ${trNum(zm[z])} m"></i>`).join("")}</div>`}
 /* data */
@@ -1664,11 +1686,16 @@ function trPicker(ctx){const P=ui.trPick;if(!P||P.ctx!==ctx)return"";const sel=n
 const trNewSecs=()=>[{n:"Warm-up",x:""},{n:"Pre-set",x:""},{n:"Main set",x:""},{n:"Cool-down",x:""}];
 function trFind(id){for(const k in TR.w){const s=TR.w[k].s.find(x=>x.id===id);if(s)return{k,s}}return null}
 /* views */
-function trLineHtml(raw){const L=trParse(raw);if(!L)return"";
-  if(L.note)return`<div class="trl note"><span>${esc(L.raw.replace(/^#\s*/,""))}</span><span class="hint">${L.custom?"note · no metres":"note"}</span></div>`;
-  const main=`<div class="trl${L.warn||L.parts&&L.parts.some(p=>p.bad)?" warn":""}"><span>${esc(L.raw.split(/(?<!\d):\s*(?=\d)|\(/)[0].trim()||L.raw)}${L.warn?` <b class="trw">⚠ ${esc(L.warn)}</b>`:""}${L.custom?` <span class="hint">· custom</span>`:""}</span><span class="trm">${L.iv?"@"+trSec(L.iv):""}</span><span>${L.parts?"":trZp(L.z)}</span><span class="trm"><b>${trNum(L.m)}</b></span></div>`;
-  return main+(L.parts?L.parts.map(p=>`<div class="trl part"><span>${esc(p.raw.replace(/\b(rec|reg|en ?[123]|sp ?[123]|aec ?[12]?|aep|anc|anp)\b/ig,"").replace(TZWS,"").replace(/\s+/g," ").trim())}${!p.st&&L.st?` <span class="hint">· ${esc(L.st)}</span>`:""}</span><span></span><span>${trZp(p.z||L.z)}</span><span class="trm">${p.d*L.reps}</span></div>`).join(""):"")}
-function trPreview(S){return String(S.x||"").split("\n").map(trLineHtml).join("")||`<div class="hint" style="padding:4px 0">Type one set per line.</div>`}
+const trGrpTxt=L=>`${L.reps} round${L.reps>1?"s":""} × (${L.items.filter(x=>x.m).map(x=>trNum(x.m)).join(" + ")})`;
+function trLineHtml(raw,k,inBlk,pre){const L=pre||trParse(raw);if(!L)return"";k=k||1;const ind=inBlk?' style="padding-left:14px;border-left:3px solid var(--line)"':"";
+  if(L.grp){const zs=[...new Set(trPieces(L).map(p=>p.z).filter(Boolean))];
+    return`<div class="trl${L.warn?" warn":""}"${ind}><span>${esc(L.raw)} <span class="hint">· ${esc(trGrpTxt(L))}${k>1?" · ×"+k:""}</span>${L.warn?` <b class="trw">⚠ ${esc(L.warn)}</b>`:""}</span><span></span><span>${zs.length===1?trZp(zs[0]):""}</span><span class="trm"><b>${trNum(L.m*k)}</b></span></div>`+
+      L.items.map(x=>x.note?"":`<div class="trl part"${ind}><span>${esc(x.raw)}${x.grp?` <span class="hint">· ${esc(trGrpTxt(x))}</span>`:""}</span><span class="trm">${x.iv?"@"+trSec(x.iv):""}</span><span>${x.grp||x.parts?"":trZp(x.z)}</span><span class="trm">${trNum(x.m*L.reps*k)}</span></div>`).join("")}
+  if(k>1&&!L.note){const h=trLineHtml(raw,1,inBlk,L);return h.replace(/<span class="trm"><b>[\d,]+<\/b><\/span><\/div>/,`<span class="trm"><b>${trNum(L.m*k)}</b><small class="hint"> ${trNum(L.m)}×${k}</small></span></div>`).replace(/(<div class="trl part"[^>]*>(?:(?!<\/div>).)*<span class="trm">)(\d[\d,]*)(<\/span><\/div>)/g,(a,b,c,d)=>b+trNum(+c.replace(/,/g,"")*k)+d)}
+  if(L.note)return`<div class="trl note"${ind}><span>${esc(L.raw.replace(/^#\s*/,""))}</span><span class="hint">${L.custom?"note · no metres":"note"}</span></div>`;
+  const main=`<div class="trl${L.warn||L.parts&&L.parts.some(p=>p.bad)?" warn":""}"${ind}><span>${esc(L.raw.split(/(?<!\d):\s*(?=\d)|\(/)[0].trim()||L.raw)}${L.warn?` <b class="trw">⚠ ${esc(L.warn)}</b>`:""}${L.custom?` <span class="hint">· custom</span>`:""}</span><span class="trm">${L.iv?"@"+trSec(L.iv):""}</span><span>${L.parts?"":trZp(L.z)}</span><span class="trm"><b>${trNum(L.m)}</b></span></div>`;
+  return main+(L.parts?L.parts.map(p=>`<div class="trl part"${ind}><span>${esc(p.raw.replace(/\b(rec|reg|en ?[123]|sp ?[123]|aec ?[12]?|aep|anc|anp)\b/ig,"").replace(TZWS,"").replace(/\s+/g," ").trim())}${!p.st&&L.st?` <span class="hint">· ${esc(L.st)}</span>`:""}</span><span></span><span>${trZp(p.z||L.z)}</span><span class="trm">${p.d*L.reps}</span></div>`).join(""):"")}
+function trPreview(S){return trLines(S.x).map(e=>e.hdr?`<div class="trl"><span><b>Repeat ${e.n}×</b> <span class="hint">· the lines below, until an empty line</span></span><span></span><span></span><span class="trm"><b>${trNum(e.m)}</b></span></div>`:e.L?trLineHtml(e.raw,e.k,e.inBlk,e.L):"").join("")||`<div class="hint" style="padding:4px 0">Type one set per line.</div>`}
 function trTotHtml(T){const z=TZ.concat([""]).filter(k=>T.z[k]);
   return`<div class="trk"><div><span>Total</span><b>${trNum(T.m)} m</b></div><div><span>Time (about)</span><b>${T.sec?Math.round(T.sec/60)+" min":"–"}</b></div></div>
   <div class="hint" style="margin:10px 0 4px">By training zone</div>${trBar(T.z,T.m)}
@@ -1678,6 +1705,7 @@ function trTotHtml(T){const z=TZ.concat([""]).filter(k=>T.z[k]);
 const trHelp=()=>{const Z=TZ,o=TZK==="olb";return`<details class="trhelp"><summary>How to type a set</summary><div>
  <p><code>8 x 100 Free @1:30 ${Z[3]}</code> · <code>400 Free easy</code> · <code>6 x 50 Kick Back @1:00 ${Z[1]}</code> · <code>3 x 200 Pull ${Z[2]} r20</code></p>
  <p>Parts inside one rep, split with <b>+</b> after a colon:<br><code>4 x 100 @2:00 : 15 Kick ${Z[6]} + 35 Easy + 15 Free ${Z[4]} + 35 Fly ${Z[2]}</code></p>
+ <p>Repeat a set: <code>2x(4x100 Free @1:25, 2x100 IM @1:45)</code> or <code>(4x100 Free, 2x100 IM)x2</code> or <code>3 rounds (4x50 Fly, 200 Easy)</code>. Sets inside sets work: <code>3x(2x(50 Kick, 50 Swim), 100 Easy)</code>.<br>Or on several lines: a line with only <code>2x</code> (or <code>x2</code>, <code>2 rounds</code>) repeats the lines under it <b>until an empty line</b>.</p>
  <p>Anything else counts if it has metres: <code>Relay games 300m ${Z[0]}</code>. A line with no metres, or starting with <b>#</b>, is a note.</p>
  <p class="hint">Zones (${TZS[TZK].nm}): ${Z.join(" ")} (easy = ${Z[0]}) · Type: Swim, Kick, Pull, Drill · Stroke: Free/FR, Back/BK, Breast/BR, Fly/FL, IM, Choice · @1:30 = interval · r20 = 20 s rest. A part without a zone or stroke uses the line's.</p></div></details>`};
 function trBuilder(ses){const B=ui.trB||(ui.trB={sec:2,reps:"4",dist:"100",st:"Free",ty:"swim",z:TZ[2],iv:"",note:"",parts:[]});if(B.z&&!TZ.includes(B.z))B.z=TZ[2];B.parts.forEach(p=>{if(p.z&&!TZ.includes(p.z))p.z=""});
@@ -1731,11 +1759,13 @@ function trainView(){if(!TR.idx){trIdx();return`<h2>Training</h2><p class="hint"
   </div><div class="trside"><div class="trcard"><b style="font-family:var(--display);font-size:16px">This week${ui.trG&&ui.trG!=="all"?" · "+esc(trWho(ui.trG)):""}</b><div style="margin-top:8px">${trTotHtml(WT)}</div><p class="hint" style="margin:8px 0 0">${S.length} session${S.length===1?"":"s"}. When several groups train, the week adds them all up; choose a group above to see one.</p></div></div></div>`}
 function trPrint(ses){const T=trTotals(ses.secs),w=window.open("","_blank");if(!w){CTX.toast("Allow pop-ups to print.",true);return}
   const d=new Date(ses.d+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
-  const ln=raw=>{const L=trParse(raw);if(!L)return"";if(L.note)return`<tr><td colspan="3" class="nt">${esc(L.raw.replace(/^#\s*/,""))}</td></tr>`;
+  const ln=e=>{if(e.hdr)return`<tr><td><b>Repeat ${e.n}×</b></td><td></td><td class="r"><b>${trNum(e.m)}</b></td></tr>`;const L=e.L,k=e.k||1;if(!L)return"";const pad=e.inBlk?' style="padding-left:14px"':"";
+    if(L.grp)return`<tr><td${pad}>${esc(L.raw)} <span style="color:#666">· ${esc(trGrpTxt(L))}</span></td><td></td><td class="r">${trNum(L.m*k)}</td></tr>`;
+    if(!L.note&&k>1)return`<tr><td${pad}>${esc(L.raw)}</td><td>${L.parts?"":`<span class="z" style="background:${TZC[L.z||""][0]};color:${TZC[L.z||""][1]}">${L.z||""}</span>`}</td><td class="r">${trNum(L.m*k)}</td></tr>`;if(L.note)return`<tr><td colspan="3" class="nt">${esc(L.raw.replace(/^#\s*/,""))}</td></tr>`;
     return`<tr><td>${esc(L.raw)}</td><td>${L.parts?"":`<span class="z" style="background:${TZC[L.z||""][0]};color:${TZC[L.z||""][1]}">${L.z||""}</span>`}</td><td class="r">${trNum(L.m)}</td></tr>`};
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc((ses.t||"Session")+" · "+ses.d)}</title><style>body{font:14px/1.45 Sarabun,system-ui,sans-serif;margin:16mm;color:#111}h1{font-size:22px;margin:0}.s{color:#555;margin:2px 0 14px}h2{font-size:15px;margin:14px 0 4px;border-bottom:1.5px solid #111;display:flex;justify-content:space-between}table{width:100%;border-collapse:collapse}td{padding:4px 2px;border-bottom:1px solid #ddd;vertical-align:top}.r{text-align:right;white-space:nowrap;width:60px}.z{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.nt{color:#555;font-style:italic}.tot{margin-top:16px;display:flex;gap:24px;flex-wrap:wrap;font-size:13px}.tot b{font-size:18px}@page{size:A4;margin:0}</style></head><body>
    <h1>${esc(ses.t||"Training session")}</h1><div class="s">${esc(d)}${ses.tm?" · "+esc(ses.tm):""} · ${esc(trWho(ses.g))} · ${esc(CLUB.short||"")}</div>
-   ${ses.secs.filter(S=>String(S.x||"").trim()).map(S=>`<h2><span>${esc(S.n)}</span><span>${trNum(trSecM(S))} m</span></h2><table>${String(S.x).split("\n").map(ln).join("")}</table>`).join("")}
+   ${ses.secs.filter(S=>String(S.x||"").trim()).map(S=>`<h2><span>${esc(S.n)}</span><span>${trNum(trSecM(S))} m</span></h2><table>${trLines(S.x).map(ln).join("")}</table>`).join("")}
    ${ses.note?`<p class="nt">${esc(ses.note)}</p>`:""}
    <div class="tot"><div>Total<br><b>${trNum(T.m)} m</b></div><div>Time<br><b>${T.sec?Math.round(T.sec/60)+" min":"–"}</b></div><div>${TZ.filter(z=>T.z[z]).map(z=>`${z} ${trNum(T.z[z])}`).join(" · ")}<br>${Object.keys(TTYN).filter(x=>T.ty[x]).map(x=>`${TTYN[x]} ${trNum(T.ty[x])}`).join(" · ")}</div></div>
    <script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
