@@ -950,6 +950,19 @@ td.mtact{width:168px;min-width:168px;white-space:nowrap}
 .cpg i.mt{color:#fff;font-weight:700;border-radius:50%;box-shadow:0 0 0 .5mm color-mix(in srgb,var(--ph,#fff) 45%,#fff)}
 .cpg i.past:not(.mt){color:#9aa5ba}
 .cpg i.td{outline:1.4px solid var(--ink);outline-offset:-.2mm;font-weight:700}
+.cpyear.L9{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3mm 6mm}.L9 .cpg i{font-size:9px;height:4.6mm;line-height:4.6mm}.L9 .cpg s{font-size:7.6px}.L9 .cpmh b{font-size:12.5px}
+.cpyear.L6{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4mm 6mm}.L6 .cpg{gap:.6mm}.L6 .cpg i{font-size:11.5px;height:7.4mm;line-height:7.4mm}.L6 .cpg s{font-size:9px}.L6 .cpmh{margin-bottom:1.2mm}.L6 .cpmh b{font-size:15px}.L6 .cpmh span{font-size:9px}
+.cpg i.mt{justify-self:center;aspect-ratio:1/1;width:auto}
+.L3 .cpg{gap:.8mm}.L3 .cpg i{font-size:13px;height:8.6mm;line-height:8.6mm}.L3 .cpg s{font-size:10px}.L3 .cpmh{margin-bottom:1.4mm}
+.cpyear.L3,.cpyear.L2,.cpyear.L1{grid-template-rows:auto;align-content:start;gap:5mm}.cpyear.L3{grid-template-columns:repeat(3,1fr)}.cpyear.L2{grid-template-columns:repeat(2,1fr)}.cpyear.L1{grid-template-columns:1fr}
+.L2 .cpg,.L1 .cpg{gap:.7mm}.L3 .cpmh b,.L2 .cpmh b,.L1 .cpmh b{font-size:17px}.L3 .cpmh span,.L2 .cpmh span,.L1 .cpmh span{font-size:10px}.L3 .cpg s,.L2 .cpg s,.L1 .cpg s{font-size:9.5px;padding-bottom:.6mm}
+.L2 .cpg i,.L1 .cpg i{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:.7mm 1mm;line-height:1.15;border:.25mm solid var(--line);border-radius:1.2mm;overflow:hidden}
+.L2 .cpg i:empty,.L1 .cpg i:empty{border:0}
+.L2 .cpg i{height:15mm;font-size:12px}.L1 .cpg i{height:16mm;font-size:13px}
+.L2 .cpg i.mt,.L1 .cpg i.mt{border-radius:1.2mm;box-shadow:none;border-color:transparent;aspect-ratio:auto;width:auto;justify-self:stretch}
+.cpg i small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:600 7.4px/1.2 var(--body);margin-top:.4mm;white-space:normal}.L2 .cpg i small,.L1 .cpg i small{font-size:8.6px;-webkit-line-clamp:4}
+.cpg i small.php{font-weight:700;color:color-mix(in srgb,var(--ph) 70%,#000);text-transform:uppercase;letter-spacing:.03em}
+.cpgp{display:inline-block;font:700 7.6px/1.5 var(--body);padding:0 1.6mm;margin:0 .6mm .3mm 0;border-radius:2mm;color:color-mix(in srgb,var(--gc) 80%,#000);background:color-mix(in srgb,var(--gc) 16%,#fff);border:.25mm solid color-mix(in srgb,var(--gc) 55%,#fff);vertical-align:1px;white-space:nowrap}
 .cpside{min-width:0;display:flex;flex-direction:column;overflow:hidden}
 .cph{font:700 11px var(--display);text-transform:uppercase;letter-spacing:.05em;border-bottom:1.4px solid var(--ink);padding-bottom:.4mm;margin-bottom:.8mm}
 table.cpl{width:100%;border-collapse:collapse}table.cpl td{padding:.75mm 1mm;border-bottom:1px solid #e6ebf4;vertical-align:top;font-size:9px;line-height:1.25}
@@ -971,7 +984,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.43 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.44 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1902,8 +1915,8 @@ function calPdfHtml(){calInit();const wp=calPdfPh(),GV=calGV(),PHS=wp?ui.phases.
   const rng=(a,b)=>a===b?D2(a):a.slice(0,7)===b.slice(0,7)?`${+a.slice(8)}–${D2(b)}`:`${D2(a)} – ${D2(b)}`;
   const PR={A:0,B:1,C:2},yl=dd(ys,ye)+1,pos=d=>dd(ys,d)/yl*100;
   const MS=calMonths(F0,T0),MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],whole=F0.endsWith("-01")&&T0===F0.slice(0,4)+"-12",
-    RL=whole?String(y):F0.slice(0,4)===T0.slice(0,4)?`${MN[+F0.slice(5)-1]}–${MN[+T0.slice(5)-1]} ${y}`:`${MN[+F0.slice(5)-1]} ${F0.slice(0,4)} – ${MN[+T0.slice(5)-1]} ${T0.slice(0,4)}`;
-  const gTag=m=>m.g&&m.g.length?` <span class="cpgt">· ${esc(m.g.map(calGN).filter(Boolean).join(", "))}</span>`:"";
+    RL=whole?String(y):F0===T0?`${["January","February","March","April","May","June","July","August","September","October","November","December"][+F0.slice(5)-1]} ${y}`:F0.slice(0,4)===T0.slice(0,4)?`${MN[+F0.slice(5)-1]}–${MN[+T0.slice(5)-1]} ${y}`:`${MN[+F0.slice(5)-1]} ${F0.slice(0,4)} – ${MN[+T0.slice(5)-1]} ${T0.slice(0,4)}`;
+  const gPill=id=>calGN(id)?`<span class="cpgp" style="--gc:${calGC(id)}">${esc(calGN(id))}</span>`:"",gTag=m=>m.g&&m.g.length?` ${m.g.map(gPill).join("")}`:"";
   const meets=ui.cmeets.filter(m=>m.b>=ys&&m.a<=ye&&visM(m)).slice().sort((a,b)=>a.a.localeCompare(b.a)||PR[a.pr]-PR[b.pr]);
   const phs=PHS.filter(p=>p.b>=ys&&p.a<=ye).slice().sort((a,b)=>a.a.localeCompare(b.a));
   const up=ui.cmeets.filter(m=>m.b>=today&&visM(m)).sort((a,b)=>a.a.localeCompare(b.a)),next=up[0],nextA=up.find(m=>m.pr==="A"),ph=PHS.find(p=>inR(today,p.a,p.b));
@@ -1921,9 +1934,12 @@ function calPdfHtml(){calInit();const wp=calPdfPh(),GV=calGV(),PHS=wp?ui.phases.
     ${meets.map(m=>`<b class="pr${m.pr}" style="left:${pos(m.a<ys?ys:m.a)}%">${m.pr}</b>`).join("")}${inYr?`<em style="left:${pos(today)}%"><span>today</span></em>`:""}</div>
     <div class="cpmon" style="display:block;position:relative;height:4mm">${MS.map(([Y,M])=>{const a=`${Y}-${String(M+1).padStart(2,"0")}-01`,b=iso(new Date(Date.UTC(Y,M+1,0)));return `<span style="position:absolute;left:${pos(a)}%;width:${pos(b)+100/yl-pos(a)}%;text-align:center">${MN[M]}${M===0&&!whole?" "+Y:""}</span>`}).join("")}</div>`;
   /* 12 small months */
+  /* v4.44: layout by number of months: 12 → 4×3, 7–9 → 3×3, 4–6 → 3×2, 3 → 3×1 (bigger days), 2 → 2×1 and 1 → one big month (both with meet names in the days) */
+  const NM=MS.length,LAY=NM>=10?"L12":NM>=7?"L9":NM>=4?"L6":"L"+NM,BIG_C=NM<=2;
   const month=([Y,m])=>{const first=new Date(Date.UTC(Y,m,1)),off=(first.getUTCDay()+6)%7,nd=new Date(Date.UTC(Y,m+1,0)).getUTCDate();let c="";for(let i=0;i<off;i++)c+="<i></i>";
     for(let d=1;d<=nd;d++){const s=`${Y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,p=PHS.find(x=>inR(s,x.a,x.b)),mt=ui.cmeets.filter(x=>inR(s,x.a,x.b)&&visM(x)).sort((a,b)=>PR[a.pr]-PR[b.pr])[0];
-      c+=`<i class="${mt?"mt pr"+mt.pr:p?"cpph":""}${s===today?" td":""}${s<today&&inYr?" past":""}"${p?` style="--ph:${PH_COL[p.c]}"`:""}>${d}</i>`}
+      const nms=BIG_C?ui.cmeets.filter(x=>inR(s,x.a,x.b)&&visM(x)&&(x.a===s||d===1||new Date(Date.UTC(Y,m,d)).getUTCDay()===1)).sort((a,b)=>PR[a.pr]-PR[b.pr]).map(x=>esc(x.n)).join(" · "):"";
+      c+=`<i class="${mt?"mt pr"+mt.pr:p?"cpph":""}${s===today?" td":""}${s<today&&inYr?" past":""}"${p?` style="--ph:${PH_COL[p.c]}"`:""}>${BIG_C?`<b>${d}</b>${nms?`<small>${nms}</small>`:p&&(d===1||s===p.a)?`<small class="php">${esc(p.n)}</small>`:""}`:d}</i>`}
     const n=meets.filter(x=>x.a.slice(0,7)===`${Y}-${String(m+1).padStart(2,"0")}`).length;
     return `<div class="cpm"><div class="cpmh"><b>${first.toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"})}${whole||F0.slice(0,4)===T0.slice(0,4)?"":" "+Y}</b>${n?`<span>${n} meet${n>1?"s":""}</span>`:""}</div><div class="cpg">${"MTWTFSS".split("").map(x=>`<s>${x}</s>`).join("")}${c}</div></div>`};
   /* meet list */
@@ -1935,9 +1951,9 @@ function calPdfHtml(){calInit();const wp=calPdfPh(),GV=calGV(),PHS=wp?ui.phases.
    <div class="cphead"><div><div class="cpt">${wp?"Season plan":"Meet calendar"} ${RL}${GV?" · "+esc(calGN(GV)):""}</div><div class="cpst">${wp?"Training phases and meets":"Competitions for the season"}</div></div><div class="cpclub"><b>${esc(nm)}</b>${nmEn?`<span>${esc(nmEn)}</span>`:""}<span>Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
    <div class="cpk">${k.map(([a,b],i)=>`<div class="cpkc k${i}"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
    ${strip}
-   <div class="cpbody"><div class="cpyear">${MS.map(month).join("")}</div>
+   <div class="cpbody"><div class="cpyear ${LAY}">${MS.map(month).join("")}</div>
     <div class="cpside"><div class="cph">Meets ${RL}</div>${meets.length?`<table class="cpl${dense}"><tbody>${ml}</tbody></table>`:`<p class="cpq">No meets on the calendar for ${RL} yet.</p>`}
-     ${phs.length?`<div class="cph" style="margin-top:3mm">Training phases</div><table class="cpl cpp"><tbody>${phs.map(p=>`<tr${p.b<today?' class="past"':""}><td><i class="cpdot" style="background:${PH_COL[p.c]}"></i>${esc(p.n)}${p.g&&!GV?` <span class="cpgt">· ${esc(calGN(p.g))}</span>`:""}</td><td class="cpd">${rng(p.a,p.b)}</td><td class="cpw">${(n=>n<7?n+" days":Math.round(n/7)+" wk")(dd(p.a,p.b)+1)}</td></tr>`).join("")}</tbody></table>`:""}</div></div>
+     ${phs.length?`<div class="cph" style="margin-top:3mm">Training phases</div><table class="cpl cpp"><tbody>${phs.map(p=>`<tr${p.b<today?' class="past"':""}><td><i class="cpdot" style="background:${PH_COL[p.c]}"></i>${esc(p.n)}${p.g&&!GV?" "+gPill(p.g):""}</td><td class="cpd">${rng(p.a,p.b)}</td><td class="cpw">${(n=>n<7?n+" days":Math.round(n/7)+" wk")(dd(p.a,p.b)+1)}</td></tr>`).join("")}</tbody></table>`:""}</div></div>
    <div class="cpfoot"><span class="cpkey">${phs.length?[...new Set(phs.map(p=>p.c))].map(c=>`<span><i style="background:${PH_COL[c]}"></i>${PHN[c]}</span>`).join(""):""}<span><b class="cpb prA">A</b>main meet</span><span><b class="cpb prB">B</b>important</span><span><b class="cpb prC">C</b>practice meet</span><span><i class="cptd"></i>today</span></span><span>Swim Meets Thailand · coach app</span></div></div>`}
 document.getElementById("view").addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#calPdfBtn"))return;const old=document.title;
   let box=document.getElementById("calPdf");if(!box){box=document.createElement("div");box.id="calPdf";document.body.appendChild(box)}box.innerHTML=calPdfHtml();
