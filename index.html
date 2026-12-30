@@ -1538,7 +1538,7 @@ const canEdit=()=>state.isStaff&&!state.demo&&!!db;
 const PFIELDS=["nameEn","nameTh","prefix","gender","birthYear","club","clubCode","nation"];
 let mergeQ="",editMsg="",confirmDelSw=false,hideNote={};
 /* v269: how parents ask SMT to hide a profile */
-const HIDE_ASK=`<span class="hidask">ผู้ปกครองต้องการซ่อนโปรไฟล์ของบุตรหลาน? Parents: want your child's profile hidden? ติดต่อ / contact <a href="https://line.me/R/ti/p/@893hqbpe" target="_blank" rel="noopener">LINE @893hqbpe</a> · Facebook: Swim Meets Thailand</span>`;
+const HIDE_ASK=`<span class="hidask" style="display:block;line-height:1.6">ผู้ปกครองหรือนักกีฬาต้องการซ่อนข้อมูล<br>Parents or swimmers prefer to hide the info<br>ติดต่อ (Contact) <a href="https://line.me/R/ti/p/@893hqbpe" target="_blank" rel="noopener">LINE @893hqbpe</a> / Facebook : Swim Meets Thailand</span>`;
 /* every club in the app with its most common club code and number of swimmers */
 function clubCatalog(){const m=new Map();state.swimmers.forEach(o=>{if(!o.club)return;const c=m.get(o.club)||{name:o.club,n:0,codes:new Map()};c.n++;if(o.clubCode)c.codes.set(o.clubCode,(c.codes.get(o.clubCode)||0)+1);m.set(o.club,c)});
   return[...m.values()].map(c=>({name:c.name,n:c.n,code:[...c.codes].sort((a,b)=>b[1]-a[1])[0]?.[0]||""})).sort((a,b)=>__thC.compare(a.name,b.name))}
