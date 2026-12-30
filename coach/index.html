@@ -905,6 +905,11 @@ td.mtact{width:168px;min-width:168px;white-space:nowrap}
 /* v4.34 unofficial note + ranking places */
 .unoff{border:1px solid #c9d6ee;background:#f2f6fd;color:#23345e;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.55;margin:0 0 14px}.unoff a{color:#1d4fb8;font-weight:600}.unoff .en{color:#5a6886;font-size:12px}
 .unoff.sm{display:inline-block;padding:3px 10px;font-size:12px;margin:0 0 8px}
+.tgbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.tgl{padding:9px 0;border-top:1px solid var(--line)}.tgl:first-of-type{border-top:0}
+.tgh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.tgh b{font-size:14px;line-height:1.4}.tgh .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;white-space:nowrap}
+.tgb{display:block;height:7px;border-radius:4px;background:var(--line);margin:6px 0 4px;overflow:hidden}.tgb i{display:block;height:100%;background:var(--teal,#0b7285);border-radius:4px}.tgl.ok .tgb i{background:var(--good,#2f9e44)}
+.tgs{font-size:12.5px}
 .pill.qrk{background:#e3ecfb;color:#1d4fb8}.pill.qnx{background:#eef0f3;color:#4b5563}.qbx.rk{background:#e3ecfb;color:#163f99}.qbx.nx{background:#eef0f3;color:#374151}
 /* v3.99 certificates */
 .certprev{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px;text-align:center}.certprev img{width:100%;max-width:520px;border-radius:6px;box-shadow:0 4px 18px rgba(20,33,61,.18)}
@@ -965,7 +970,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.37 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.39 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1069,7 +1074,7 @@ function swimmerView(){
   ${s.evs.map(x=>`<tr class="click" data-ch="${x.k}"${x.k===ui.chart?' style="background:var(--teal-soft)"':''}><td>${evShort(x.k)}${x.pb.relay?' <span class="badge">relay lead-off</span>':''}</td><td class="num t pbc">${fmt(x.pb.t)}</td>
    <td class="num">${x.imp==null?'<span class="hint">–</span>':x.imp>0?`<span class="up">−${(x.imp*100).toFixed(1)}%</span>`:`<span class="down">+${(-x.imp*100).toFixed(1)}%</span>`}</td><td class="num">${natTxt(s,x.k)}</td><td class="hide-sm en">${shortDate(x.pb.d)}</td></tr>`).join("")}
   </tbody></table></div></div>
-  <div style="min-width:0"><h3>Progress · ${e?evLabel(e):""}</h3>${e?chart(e,s):""}
+  <div style="min-width:0"><h3>Progress · ${e?evLabel(e):""}</h3>${e?chart(e,s):""}${tgtBox(s,e)}
   </div></div>${swimsBlock(s,e)}${swTimesToBeat(s)}${swInsights(s)}${swTargets(s)}`;
 }
 /* v4.12: one point per meet: the fastest swim at that meet (heat or final), placed on the day it was swum; the other swims at that meet go in the tooltip. Swims with no meet id fall back to one point per day. */
@@ -1250,15 +1255,32 @@ const BIG={n:"April Championship 2027",a:"2027-04-04",b:"2027-04-09",qFrom:"2026
 /* the qualifying time for one swimmer and event: by gender, age (age in the list's year) and pool; the slowest level that fits */
 function tagStd(s,k){const T=D.tag;if(!T||!T.t.length)return null;const age=(T.ay||+BIG.a.slice(0,4))-s.by;let b=null;
   T.t.forEach(x=>{if(x[4]!==(ui.course||1)||x[1]!==k||(x[0]!==s.g&&x[0]!=="X"))return;if(x[5]>=0&&age<x[5])return;if(x[6]>=0&&age>x[6])return;if(!b||x[3]>b[3])b=x});return b}
-function qualRows(){
-  return sw.flatMap(s=>s.evs.map(e=>{const l=e.list.filter(r=>r.d>=BIG.qFrom&&r.d<=BIG.qTo);if(!l.length)return null;
+function qualRows(){return sw.flatMap(s=>s.evs.map(e=>qualOne(s,e))).filter(Boolean)}
+/* one swimmer and event against the Nationals list (v4.38: shared by Goals and the swimmer's Targets box) */
+function qualOne(s,e){if(D.tag&&D.tag.from)BIG.qFrom=D.tag.from;if(D.tag&&D.tag.to)BIG.qTo=D.tag.to;
+  {const l=e.list.filter(r=>r.d>=BIG.qFrom&&r.d<=BIG.qTo);if(!l.length)return null;
     const th=tagStd(s,e.k);if(!th)return null;const q=th[3],best=l.reduce((a,r)=>r.t<a.t?r:a);
     const G=(D.tagR||{})[s.g+"|"+e.k+"|"+(ui.course||1)+"|"+th[5]+"|"+th[6]],sid=(D.sw[s.i]||{}).id;
     const thaiS=/^(THA|TH|THAI|THAILAND|ไทย)?$/.test(String(s.nt||"").trim().toUpperCase());
     /* v4.35: foreign swimmers are not in the Thai ranking; they may also swim if their time is at or under the Thai cut-off (extra places) */
     const ok=best.t<=q,frn=!ok&&!thaiS&&!!G&&G.spots>0&&best.t<=G.lastT,rin=!ok&&(frn||(thaiS&&!!G&&G.ins.has(sid))),nx=!ok&&!rin&&thaiS&&!!G&&G.next.includes(sid);
-    return{s,e,q,lv:th[2],best,ok,gap:best.t-q,pct:(best.t-q)/q,G,pos:G&&!frn?G.pos.get(sid):null,frn,rin,nx,gapIn:G&&G.lastT>0&&isFinite(G.lastT)?best.t-G.lastT:null}}).filter(Boolean));
+    return{s,e,q,lv:th[2],best,ok,gap:best.t-q,pct:(best.t-q)/q,G,pos:G&&!frn?G.pos.get(sid):null,frn,rin,nx,gapIn:G&&G.lastT>0&&isFinite(G.lastT)?best.t-G.lastT:null}}
 }
+/* v4.38: Targets box under the progress chart (coach and parent app): Nationals, World Champs, age group record, national record */
+function tgtBox(s,e){if(!e)return"";const L=[],pb=e.pb.t,dd=d=>d?shortDate(d):"";
+  const line=(title,sub,best,target,extra)=>{const ok=best!=null&&best<=target,pc=best?Math.min(100,target/best*100):0;
+    L.push(`<div class="tgl${ok?" ok":""}"><div class="tgh"><b>${title}</b><span class="mono">${best!=null?fmt(best):"–"} → ${fmt(target)}</span></div>${sub?`<div class="hint">${sub}</div>`:""}
+      <span class="tgb"><i style="width:${(best!=null?Math.max(3,pc):0).toFixed(1)}%"></i></span><div class="tgs">${extra||(best==null?'<span class="hint">No swim in the qualifying period yet</span>':ok?'<b style="color:var(--good)">✓ Done</b>':`${((best-target)/100).toFixed(2)} s to go · ${pc.toFixed(1)}% of the way`)}</div></div>`)};
+  const th=tagStd(s,e.k);
+  if(th){const Q=qualOne(s,e),q=th[3],nm=esc(D.tag.n||"Thailand Age Group Championships");
+    const st=!Q?null:Q.ok?'<b style="color:var(--good)">✓ Qualified</b>':Q.rin?`<b style="color:#1d4fb8">In by ranking (for now)</b> · ${Q.frn?"under the cut-off "+(isFinite(Q.G.lastT)?fmt(Q.G.lastT):""):"#"+Q.pos+" of "+Q.G.fs+" places"} · ${((Q.best.t-q)/100).toFixed(2)} s to the qualifying time`:Q.nx?`Next in line #${Q.G.pos.get((D.sw[s.i]||{}).id)} · ${((Q.best.t-q)/100).toFixed(2)} s to go · ${(q/Q.best.t*100).toFixed(1)}% of the way`:null;
+    line(`${nm} · ${esc(th[2]||"")}`,`Qualifying time · age ${(D.tag.ay||+BIG.a.slice(0,4))-s.by} in ${D.tag.ay||BIG.a.slice(0,4)} · swims ${dd(BIG.qFrom)} – ${dd(BIG.qTo)}`,Q?Q.best.t:null,q,st)}
+  if(D.std&&D.std.t.length){const sb=stdBest(e),yr=esc((String(D.std.n||"").match(/([A-Z][a-z]+)\s+(20\d\d)/)||[]).slice(1).join(" "));
+    [["B","World Championships B"],["A","World Championships A"]].forEach(([lv,n])=>{const t=stdOf(s,e.k,lv);if(t)line(n+(yr?" · "+yr:""),`swims ${dd(D.std.from)} – ${dd(D.std.to)}`,sb,t)})}
+  const ar=recOf(s,e.k,"AG");if(ar)line(`Age group record ${ar[1]}`,`${esc(ar[5]||"")}${ar[6]?" · "+dd(ar[6]):""}`,pb,ar[4]);
+  const nr=recOf(s,e.k,"NR");if(nr)line("National record",`${esc(nr[5]||"")}${nr[6]?" · "+dd(nr[6]):""}`,pb,nr[4]);
+  if(!L.length)return"";
+  return `<div class="tgbox"><h3 style="margin:0 0 6px">Targets · ${evShort(e.k)}</h3>${L.join("")}<p class="hint" style="margin:6px 0 4px">Records use the personal best; qualifying times use swims in their period.</p>${D.tag&&tagStd(s,e.k)?unoff(1):""}</div>`}
 function qualView(){
   if(D.tag.from)BIG.qFrom=D.tag.from;if(D.tag.to)BIG.qTo=D.tag.to;
   if(!D.tag.t.some(x=>x[4]===(ui.course||1)))return`<div class="lock" style="border-style:solid;border-color:var(--line)"><b style="color:var(--ink);font-family:var(--display)">These qualifying times are for ${(ui.course||1)===1?"25":"50"} m pool swims.</b><br>Switch to the ${(ui.course||1)===1?"25":"50"} m pool at the top to see who has qualified.</div>`;
@@ -1563,7 +1585,9 @@ function calendarView(){calInit();trIdx();
   <div class="row legend">${Object.entries({Base:"base",Build:"build",Specific:"specific",Taper:"taper",Championship:"race",Rest:"rest"}).map(([n,c])=>`<span><i style="background:${PH_COL[c]}"></i>${n}</span>`).join("")}<span><b class="ymeet prA" style="position:static">A</b> main meet</span><span><b class="ymeet prB" style="position:static">B</b> important</span><span><b class="ymeet prC" style="position:static">C</b> practice meet</span></div>
   <div class="row" style="justify-content:space-between;margin-top:16px"><h3 style="margin:0">${mName}</h3><div class="row" style="margin:0"><button class="chip" data-cmv="-1" style="cursor:pointer">‹ Prev</button><button class="chip" data-cmv="0" style="cursor:pointer">Today</button><button class="chip" data-cmv="1" style="cursor:pointer">Next ›</button></div></div>
   <div class="tw">${grid}</div>
-  <div class="grid2" style="margin-top:18px"><div style="min-width:0"><h3 style="margin-top:0">Meets</h3><div class="tw"><table><tbody>${ui.cmeets.slice().sort((a,b)=>a.a.localeCompare(b.a)).filter(m=>m.a.startsWith(String(y))).map(m=>`<tr${m.b<today?' style="opacity:.6"':""}><td style="white-space:nowrap" class="en cmd">${shortDate(m.a)}${m.b!==m.a?"–<wbr>"+shortDate(m.b):""}</td><td><b class="ymeet pr${m.pr}" style="position:static">${m.pr}</b> ${esc(m.n)}${m.ex?' <span class="badge">example</span>':""}${orgBadge(m)}</td><td class="num" style="white-space:nowrap">${m.b<today?'<span class="hint">raced</span>':(k=>ui.mAsk===k?`<span class="hint">Remove?</span> <button class="sick" data-mdel="${k}">Yes</button> <button class="sick" data-mno="1" style="color:var(--muted)">No</button>`:`<button class="sick" data-mask="${k}" style="color:var(--muted)">Remove</button>`)(ui.cmeets.indexOf(m))}</td></tr>`).join("")}</tbody></table></div>
+  <div class="grid2" style="margin-top:18px"><div style="min-width:0"><h3 style="margin-top:0">Meets</h3><div class="tw"><table><tbody>${ui.cmeets.slice().sort((a,b)=>a.a.localeCompare(b.a)).filter(m=>m.a.startsWith(String(y))).map(m=>`<tr${m.b<today?' style="opacity:.6"':""}><td style="white-space:nowrap" class="en cmd">${shortDate(m.a)}${m.b!==m.a?"–<wbr>"+shortDate(m.b):""}</td><td><b class="ymeet pr${m.pr}" style="position:static">${m.pr}</b> ${esc(m.n)}${m.ex?' <span class="badge">example</span>':""}${orgBadge(m)}</td><td class="num" style="white-space:nowrap">${(k=>(m.b<today?'<span class="hint">raced</span> ':"")+(ui.mAsk===k?`<span class="hint">Remove?</span> <button class="sick" data-mdel="${k}">Yes</button> <button class="sick" data-mno="1" style="color:var(--muted)">No</button>`:`<button class="sick" data-madj="${k}"${ui.mAdj===k?' style="color:var(--teal)"':""}>Adjust</button>${m.b<today?"":` <button class="sick" data-mask="${k}" style="color:var(--muted)">Remove</button>`}`))(ui.cmeets.indexOf(m))}</td></tr>${(k=>{if(ui.mAdj!==k)return"";const own=!SMT_LIST.some(x=>x.n===m.n&&x.a===m.a);
+     return `<tr><td colspan="3" style="background:var(--teal-soft)"><form class="addm" id="adjMeet" data-k="${k}" style="margin:0">${own?`<div class="row" style="margin:0"><input id="ajN" value="${esc(m.n)}" required aria-label="Meet name" style="flex:1 1 180px"><label class="hint">From <input id="ajA" type="date" value="${m.a}" required></label><label class="hint">To <input id="ajB" type="date" value="${m.b}"></label></div>`:`<div class="hint">Name and dates come from the SMT meet list. You can change the priority.</div>`}
+       <div class="row" style="margin:0"><span class="hint">Priority</span><select id="ajP" aria-label="Priority">${["A","B","C"].map(p=>`<option value="${p}"${m.pr===p?" selected":""}>${p} ${{A:"main",B:"important",C:"practice"}[p]}</option>`).join("")}</select><button class="chip teal" style="cursor:pointer;padding:6px 14px">Save</button><button type="button" class="sick" data-madj="${k}" style="color:var(--muted)">Cancel</button></div></form></td></tr>`})(ui.cmeets.indexOf(m))}`).join("")}</tbody></table></div>
      ${(()=>{const have=new Set(ui.cmeets.map(m=>m.n+"|"+m.a)),list=SMT_LIST.map((m,i)=>({m,i})).filter(({m})=>!have.has(m.n+"|"+m.a)&&m.b>=iso(new Date()));const sel=ui.amSel??(list[0]?String(list[0].i):"custom"),cus=sel==="custom",pick=cus?null:SMT_LIST[+sel];
     return `<form class="addm" id="addMeet"><label class="hint" for="amS">Add a meet</label><select id="amS" style="width:100%">${list.length?`<optgroup label="SMT meet list">${list.map(({m,i})=>`<option value="${i}"${String(i)===sel?" selected":""}>${shortDate(m.a)}${m.b!==m.a?"–"+shortDate(m.b):""} · ${esc(m.n)}${m.ex?" (example)":""}${m.org?" · "+m.org:""}${m.nc?" · not certified":""}</option>`).join("")}</optgroup>`:""}<option value="custom"${cus?" selected":""}>Other meet (type it in)…</option></select>
      ${cus?`<div class="row" style="margin:0"><input id="amN" placeholder="Meet name" required style="flex:1 1 180px"><label class="hint">From <input id="amA" type="date" required></label><label class="hint">To <input id="amB" type="date"></label></div>`:`<div class="hint">${pick?`${esc(pick.city||"")}${pick.city?" · ":""}${pick.c===2?"25 m":"50 m"} pool${pick.org?` · ${orgBadge(pick)} entries through ${pick.org}`:` · ${orgBadge(pick)}${pick.dl?" · entries close "+shortDate(pick.dl):""}`}`:""}</div>`}
@@ -2403,8 +2427,9 @@ const s=e.target.closest('[data-seg]');if(s){ui[s.dataset.seg]=s.dataset.v;if(s.
   if(e.target.closest('#emptyMng')){ui.tab="team";ui.mng=true;render();return}
   const cy=e.target.closest('[data-cy]');if(cy){ui.cy+=+cy.dataset.cy;ui.cm=0;render();return}
   const cmv=e.target.closest('[data-cmv]');if(cmv){const v=+cmv.dataset.cmv;if(!v){const t=new Date();ui.cy=t.getFullYear();ui.cm=t.getMonth()}else{ui.cm+=v;if(ui.cm<0){ui.cm=11;ui.cy--}if(ui.cm>11){ui.cm=0;ui.cy++}}render();return}
-  const mk=e.target.closest('[data-mask]');if(mk){ui.mAsk=+mk.dataset.mask;render();return}if(e.target.closest('[data-mno]')){ui.mAsk=null;render();return}
-  const md=e.target.closest('[data-mdel]');if(md){ui.cmeets.splice(+md.dataset.mdel,1);ui.mAsk=null;ui.amSel=null;render();return}
+  const mj=e.target.closest('[data-madj]');if(mj){const k=+mj.dataset.madj;ui.mAdj=ui.mAdj===k?null:k;ui.mAsk=null;render();return}
+  const mk=e.target.closest('[data-mask]');if(mk){ui.mAdj=null;ui.mAsk=+mk.dataset.mask;render();return}if(e.target.closest('[data-mno]')){ui.mAsk=null;render();return}
+  const md=e.target.closest('[data-mdel]');if(md){ui.cmeets.splice(+md.dataset.mdel,1);ui.mAsk=null;ui.mAdj=null;ui.amSel=null;render();return}
   const dp=e.target.closest('[data-delph]');if(dp){ui.phases.splice(+dp.dataset.delph,1);render();return}
   const ee=e.target.closest('[data-ee]');if(ee){ui.ee=+ee.dataset.ee;render();return}
   const ed=e.target.closest('[data-ed]');if(ed){ui.ed=+ed.dataset.ed;render();return}
@@ -2414,6 +2439,9 @@ const s=e.target.closest('[data-seg]');if(s){ui[s.dataset.seg]=s.dataset.v;if(s.
   const r=e.target.closest('[data-sw]');if(r){ui.from=ui.tab==="team"?null:ui.tab;ui.sel=+r.dataset.sw;ui.chart=r.dataset.k||(ui.tab==="event"?ui.ev:null);ui.tab="team";render();window.scrollTo({top:0})}
 });
 view.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='adjMeet'){const m=ui.cmeets[+f.dataset.k];if(!m)return;const n=f.querySelector('#ajN');
+    if(n){const a=f.querySelector('#ajA').value,b=f.querySelector('#ajB').value||a,nm=n.value.trim();if(!nm||!a)return;m.n=nm;m.a=a;m.b=b<a?a:b}
+    m.pr=f.querySelector('#ajP').value;ui.mAdj=null;const d=new Date(m.a);ui.cy=d.getFullYear();ui.cm=d.getMonth();render()}
   if(f.id==='addMeet'){const s=f.querySelector('#amS').value,pr=f.querySelector('#amP').value;let m;
     if(s==='custom'){const a=f.querySelector('#amA').value,b=f.querySelector('#amB').value||a;m={n:f.querySelector('#amN').value.trim(),a,b:b<a?a:b,pr}}else{const p=SMT_LIST[+s];m={n:p.n,a:p.a,b:p.b,pr,ex:p.ex,org:p.org||"",...(p.nc?{nc:true}:p.org?{}:{tasa:true})}}
     ui.cmeets.push(m);ui.amSel=null;const d=new Date(m.a);ui.cy=d.getFullYear();ui.cm=d.getMonth();render()}
