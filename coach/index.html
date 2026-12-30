@@ -965,7 +965,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.36 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.37 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -4043,6 +4043,35 @@ function feeCalc(m,P){const F=(m&&m.fees)||{},late=F.late||{},isLate=d=>!!(late.
 function feeFromDoc(m,x){const y=+String(m.ageDate||m.start||"").slice(0,4)||new Date().getFullYear(),ED={};(x.names||[]).forEach(n=>ED[n.id]=n.ed||{});
   return{names:(x.names||[]).map(n=>({id:n.id,age:n.age||(n.by?y-n.by:0),d:n.d||"0",ev:Object.keys((x.ent||{})[n.id]||{}).map(no=>[no,ED[n.id][no]||"0"])})),
     rel:Object.entries(x.rel||{}).flatMap(([no,L])=>(L||[]).filter(t=>t&&(t.legs||[]).some(Boolean)).map(t=>[no,t.d||"0"]))}}
+/* v4.37: club profiles as Excel, logos as pictures in the cells (ExcelJS; admin only) */
+function xlLib(){return window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("The Excel tool didn't load. Check the internet and try again."));document.head.appendChild(sc)})}
+function logoPng(src,S){return new Promise(ok=>{if(!src||!/^(data:image\/|https:\/\/)/.test(src)){ok(null);return}const im=new Image();im.crossOrigin="anonymous";
+  im.onload=()=>{try{const cv=document.createElement("canvas");cv.width=cv.height=S;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,S,S);const r=Math.min(S/im.naturalWidth,S/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;g.imageSmoothingQuality="high";g.drawImage(im,(S-w)/2,(S-h)/2,w,h);ok(cv.toDataURL("image/png"))}catch(e){ok(null)}};
+  im.onerror=()=>ok(null);im.src=src})}
+async function cpXlsx(clubs,users,counts,cps){await xlLib();const DAY=dayLocal();
+  const wb=new ExcelJS.Workbook();wb.creator="Swim Meets Thailand";wb.created=new Date();
+  const F={name:"Arial",size:10},HF={name:"Arial",size:10,bold:true,color:{argb:"FFFFFFFF"}},HFill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0B5563"}};
+  const head=(ws,cols)=>{ws.columns=cols.map(([h,w])=>({header:h,width:w}));const r=ws.getRow(1);r.height=22;r.eachCell(c=>{c.font=HF;c.fill=HFill;c.alignment={vertical:"middle",wrapText:true}});ws.views=[{state:"frozen",ySplit:1,xSplit:ws===wsC?3:0}];ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}}};
+  const wsC=wb.addWorksheet("Clubs");
+  head(wsC,[["Logo",9],["Club (Thai)",30],["Club (English)",30],["Code",9],["Province",16],["Pool",26],["Website",28],["Main contact",24],["Role",14],["Phone",14],["LINE",16],["Email",28],["Contacts",9],["Tax invoice",10],["Invoice name",28],["Tax ID",16],["Invoice address",40],["Swimmers",10],["Coach logins",11],["Slots now",10],["Profile",14],["Change waiting",13],["Last updated",13]]);
+  const L=clubs.map((c,i)=>({c,n:counts[i]})).sort((a,b)=>String(a.c.nameEn||a.c.name||"").localeCompare(String(b.c.nameEn||b.c.name||"")));
+  const wsP=wb.addWorksheet("Contacts");head(wsP,[["Club (Thai)",30],["Club (English)",30],["Code",9],["Name",26],["Role",16],["Main",7],["Phone",14],["LINE",16],["Email",30]]);
+  let row=2,nLogo=0;
+  for(const {c,n} of L){const p=c.prof?cpNorm(c.prof):null,cs=p?p.contacts.filter(x=>x.name||x.phone||x.email||x.line):[],m=cs.find(x=>x.main)||cs[0]||{};
+    const coaches=users.filter(u=>u.clubId===c.id&&u.role!=="admin"&&u.role!=="parent").length,wait=cps.some(x=>x.clubId===c.id);
+    const r=wsC.addRow(["",(p&&p.th)||c.name||"",(p&&p.en)||c.nameEn||"",(p&&p.code)||c.short||"",p?p.prov:"",p?p.pool:"",p?p.web:"",m.name||"",m.role||"",m.phone||"",m.line||"",m.email||"",cs.length||"",p?(p.tax?"Yes":"No"):"",p&&p.tax?p.inv.name:"",p&&p.tax?p.inv.tid:"",p&&p.tax?p.inv.addr:"",typeof n==="number"?n:"",coaches,c.plan==="free"?"free":slotsOn(c,DAY),p?"Filled in":"Not filled in",wait?"Yes":"",p&&p.at?new Date(p.at):""]);
+    r.height=40;r.eachCell({includeEmpty:true},(cl,k)=>{cl.font=F;cl.alignment={vertical:"middle",wrapText:k===17}});
+    if(p&&p.at)r.getCell(23).numFmt="d mmm yyyy";if(!p)r.getCell(21).font={...F,color:{argb:"FFB00020"}};
+    if(p&&p.web&&/^https?:\/\//.test(p.web))r.getCell(7).value={text:p.web,hyperlink:p.web};
+    const png=p&&p.logo?await logoPng(p.logo,96):null;
+    if(png){const id=wb.addImage({base64:png,extension:"png"});wsC.addImage(id,{tl:{col:0.12,row:row-1+0.08},ext:{width:48,height:48},editAs:"oneCell"});nLogo++}
+    cs.forEach(x=>{const q=wsP.addRow([(p&&p.th)||c.name||"",(p&&p.en)||c.nameEn||"",(p&&p.code)||c.short||"",x.name||"",x.role||"",x.main?"Yes":"",x.phone||"",x.line||"",x.email||""]);q.eachCell({includeEmpty:true},cl=>cl.font=F)});
+    row++}
+  [wsC,wsP].forEach(ws=>ws.eachRow((r,i)=>{if(i>1)r.eachCell({includeEmpty:true},c=>{c.border={bottom:{style:"thin",color:{argb:"FFDDDDDD"}}}})}));
+  wsC.getColumn(18).numFmt="0";
+  const ab=await wb.xlsx.writeBuffer(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ab],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  a.download="SMT_club_profiles_"+DAY+".xlsx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast(`Club profiles: ${L.length} club${L.length===1?"":"s"}, ${nLogo} logo${nLogo===1?"":"s"}.`)}
 async function adminPage(){
   setLoad("Loading admin…");show("#scrAdmin");
   fixParentLinks().then(n=>{if(n)toast(`${n} parent link${n>1?"s":""} moved to the SMT swimmer.`)});
@@ -4158,6 +4187,9 @@ async function adminPage(){
         <b style="font-family:var(--display);font-size:16px;display:block;margin-top:12px">Preview as a parent</b>
         <p class="hint" style="margin:0">See exactly what a parent sees for one swimmer (Swimmers and Goals, no coach insights). Read-only.</p>
         <div class="row" style="margin:6px 0 0;align-items:center"><input type="text" id="ppName" placeholder="Type part of a swimmer's name (Thai or English)" style="min-width:280px" autocomplete="off"><button class="chip teal" data-ppfind="1" style="cursor:pointer;padding:7px 14px">Find</button></div><div id="ppList" style="margin-top:6px"></div></div>`;
+      h+=`<div class="addm" style="margin:0 0 14px"><b style="font-family:var(--display);font-size:16px">Club profiles</b>
+        <p class="hint" style="margin:0">Every club in the coach app in one Excel file: logo, names, code, province, pool, website, contacts, tax invoice details, swimmers, coaches and slots. Has coaches' phone numbers and emails: admin only, don't share it.</p>
+        <div class="row" style="margin:6px 0 0"><button class="chip teal" data-cpxl="1" style="cursor:pointer;padding:7px 14px">⬇ Club profiles (Excel)</button></div></div>`;
       h+=`<div class="addm" style="margin:0 0 14px"><b style="font-family:var(--display);font-size:16px">Birth dates &amp; citizen IDs for team entry files</b>
         <p class="hint" style="margin:0">1 · Download the team lists. 2 · In the SMT staff app: Admin → “SMT Coach app → birth dates &amp; citizen IDs”, load the list, it makes a private file. 3 · Load that file here. Each club only ever sees its own swimmers. Delete the private file afterwards.</p>
         <div class="row" style="margin:6px 0 0"><button class="chip teal" data-tlist="1" style="cursor:pointer;padding:7px 14px">⬇ Team lists for staff app</button><label class="chip" style="cursor:pointer;padding:7px 14px">⬆ Load birth dates &amp; IDs<input type="file" id="cpLoad" accept=".json" style="display:none"></label></div></div>`;
@@ -4234,7 +4266,7 @@ async function adminPage(){
     if(A.tab==="req"){h+=cpReqs(clubs,cps)+await reqTab(clubs,preqs,creqs)}
     if(A.tab==="transfers"){h+=`<div class="tw"><table><thead><tr><th>Swimmer</th><th>From</th><th>To</th><th>Reason</th><th></th></tr></thead><tbody>${trs.sort((a,b)=>(a.status==="open"?0:1)-(b.status==="open"?0:1)).map(t=>`<tr><td><b>${escH(t.swimmerName||t.swimmerId)}</b></td><td>${escH(t.fromClubName||t.fromClub||"")}</td><td>${escH(t.toClubName||t.toClub)}</td><td class="en">${escH(t.reason||"")}${t.note?" · "+escH(t.note):""}</td>
         <td class="num" style="white-space:nowrap">${t.status==="open"?`<button class="chip teal" data-aok="${escH(t.id)}" style="cursor:pointer">Approve (move swimmer)</button> <button class="chip" data-ano="${escH(t.id)}" style="cursor:pointer">Decline</button>`:`<span class="pill ${t.status==="approved"?"pill-green":"pill-blue"}">${escH(t.status)}</span>`}</td></tr>`).join("")||`<tr><td class="hint" colspan="5">No transfer requests.</td></tr>`}</tbody></table></div>`}
-    el.innerHTML=h;A.clubs=clubs;A.trs=trs;A.mts=mts;cfPriceShow();if(A.pq&&A.tab==="clubs")pqDraw()}
+    el.innerHTML=h;A.clubs=clubs;A.users=users;A.counts=counts;A.trs=trs;A.mts=mts;cfPriceShow();if(A.pq&&A.tab==="clubs")pqDraw()}
     catch(err){el.innerHTML=`<div class="lock" style="color:var(--red)">${escH(friendly(err))}</div>`}}
   $("#adminUser").innerHTML=`<span class="hint">${escH(USER.email||"")}</span> <button class="chip" data-logout="1" style="cursor:pointer">Log out</button>`;
   const el=$("#adminView");
@@ -4257,6 +4289,8 @@ async function adminPage(){
         /* new swimmers go into the file once; a coach editing one later sends it again (v3.99) */
         const ids=new Set(nw.map(n=>n.id));for(const [cid,P] of sentBy){for(const id of Object.keys(P))if(ids.has(id))P[id]={...P[id],sent:Date.now()};await DB.setData(cid,"people",{m:P}).catch(()=>{})}
         toast(`File made: ${ac.length} correction${ac.length===1?"":"s"}, ${nw.length} new swimmer${nw.length===1?"":"s"}. Load it in the staff app, then delete it.`);draw()}catch(err){toast(friendly(err),true);t.disabled=false}}
+    else if(t.dataset.cpxl){if(!PROFILE||PROFILE.role!=="admin")return;t.disabled=true;const t0=t.textContent;t.textContent="Making the Excel file…";
+      try{await cpXlsx(A.clubs||[],A.users||[],A.counts||[],A.cps||[])}catch(err){toast("Couldn't make the Excel file: "+friendly(err),true)}t.disabled=false;t.textContent=t0}
     else if(t.dataset.tlist){t.disabled=true;try{const rows=[];for(const c of A.clubs){const L=await DB.roster(c.id);L.forEach(r=>rows.push([r.id,c.id]))}
         const csv="\ufeffSMTID,CLUB\r\n"+rows.map(r=>r.join(",")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="SMT_team_lists_"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
         toast(`Team lists: ${rows.length} swimmers in ${A.clubs.length} club${A.clubs.length===1?"":"s"}.`)}catch(err){toast(friendly(err),true)}t.disabled=false}
