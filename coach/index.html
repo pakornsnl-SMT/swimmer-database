@@ -598,7 +598,7 @@ table.ttb .t{font:500 15px var(--mono)}
 .grpbtn{cursor:pointer;margin-left:auto;font:600 14px var(--body)!important;padding:7px 16px!important;border:1.5px solid var(--teal)!important;color:var(--teal)!important;background:var(--surface)!important;border-radius:999px}.grpbtn[aria-expanded="true"]{background:var(--teal)!important;color:#fff!important}
 .grped{margin:12px 0 16px;border-left:4px solid var(--teal)}
 .grplist{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}.grprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.grpdot{width:22px;height:22px;border-radius:50%;background:var(--gc);border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;flex:none}
+.grpdot{width:22px;height:22px;border-radius:50%;background:var(--gc);border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;flex:none}.grppal{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px 34px;padding:8px;border:1px solid var(--line);border-radius:10px;max-width:360px}.grppal .grpdot.on{outline:2px solid var(--ink);outline-offset:2px}
 .grpname{width:220px;max-width:60vw;font-weight:600}.grpn{min-width:84px}.grpbt{display:inline-flex;gap:6px}
 .grpadd{margin:4px 0 0}.grpadd input{width:220px;max-width:60vw}.grpbulk{margin:4px 0 6px}
 table.grpt select{min-width:150px}
@@ -971,7 +971,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.41 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.42 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -2922,7 +2922,9 @@ document.getElementById("view").addEventListener("click",e=>{if(ui.tab!=="relay"
 
 
 /* ---------- Training groups (v3.62): the club's own groups (Beginner, Squad…), one per swimmer, private to the club ---------- */
-var GRP_COL=["#1d4fb8","#1f9d57","#c85a12","#c8102e","#6a3fb5","#0b7f8f"],grpT=null;
+/* v4.42: 18 colours; the first 6 stay in the same order so groups keep their colour */
+var GRP_COL=["#1d4fb8","#1f9d57","#c85a12","#c8102e","#6a3fb5","#0b7f8f","#e0559a","#d4a017","#0ea5e9","#84cc16","#a0522d","#64748b","#14213d","#f97316","#9d174d","#059669","#7c3aed","#111827"],
+GRP_CN=["Blue","Green","Orange","Red","Purple","Teal","Pink","Gold","Sky blue","Lime","Brown","Grey","Navy","Light orange","Wine","Emerald","Violet","Black"],grpT=null;
 function grpData(){const g=CTX.saved.groups;if(!g||!Array.isArray(g.list))CTX.saved.groups={list:[],of:{}};CTX.saved.groups.of=CTX.saved.groups.of||{};return CTX.saved.groups}
 function grpId(x){return x==null?null:x.id!=null?x.id:(D.sw[x.i]||{}).id}
 function grpOfS(x){const G=grpData(),id=G.of[grpId(x)];return id?G.list.find(g=>g.id===id)||null:null}
@@ -2938,7 +2940,7 @@ function grpEditor(){const G=grpData(),opts=cur=>`<option value="">No group</opt
   let h=`<div class="relaycard grped"><div class="row" style="justify-content:space-between;margin:0 0 4px"><b style="font-family:var(--display);font-size:18px">Training groups</b><button type="button" class="chip teal" data-grpclose="1" style="cursor:pointer;padding:6px 16px">Done</button></div>
    <p class="hint" style="margin:0 0 10px">Your own groups. Only your club sees them. Each swimmer is in one group, and you can move them any time. Then choose a group at the top of Swimmers, Team, Ranking, Relay builder and Meets.</p>`;
   if(!G.list.length)h+=`<button type="button" class="chip teal" data-grppreset="1" style="cursor:pointer;padding:7px 14px;margin:0 0 10px">Start with Beginner · Stroke development · Squad · Elite</button>`;
-  h+=`<div class="grplist">${G.list.map((g,k)=>`<div class="grprow"><button type="button" class="grpdot" style="--gc:${grpCol(g)}" data-grpcol="${k}" title="Change colour" aria-label="Change colour of ${esc(g.name)}"></button><input class="grpname" data-grpname="${k}" value="${esc(g.name)}" maxlength="30" aria-label="Group name"><span class="hint grpn">${grpCount(g.id)} swimmer${grpCount(g.id)===1?"":"s"}</span><span class="grpbt">${k?`<button type="button" class="sick" data-grpup="${k}" aria-label="Move ${esc(g.name)} up">↑</button>`:""}<button type="button" class="sick" data-grpdel="${k}">Delete</button></span></div>`).join("")}</div>
+  h+=`<div class="grplist">${G.list.map((g,k)=>`<div class="grprow"><button type="button" class="grpdot" style="--gc:${grpCol(g)}" data-grpcol="${k}" title="Choose a colour" aria-label="Choose a colour for ${esc(g.name)}" aria-expanded="${ui.grpPick===k}"></button><input class="grpname" data-grpname="${k}" value="${esc(g.name)}" maxlength="30" aria-label="Group name"><span class="hint grpn">${grpCount(g.id)} swimmer${grpCount(g.id)===1?"":"s"}</span><span class="grpbt">${k?`<button type="button" class="sick" data-grpup="${k}" aria-label="Move ${esc(g.name)} up">↑</button>`:""}<button type="button" class="sick" data-grpdel="${k}">Delete</button></span></div>${ui.grpPick===k?`<div class="grppal" role="group" aria-label="Colours">${GRP_COL.map((c,i)=>`<button type="button" class="grpdot${(+g.c||0)%GRP_COL.length===i?" on":""}" style="--gc:${c}" data-grpset="${k}|${i}" title="${GRP_CN[i]}" aria-label="${GRP_CN[i]}"></button>`).join("")}</div>`:""}`).join("")}</div>
    <div class="row grpadd"><input id="grpNew" placeholder="New group name" maxlength="30" aria-label="New group name"><button type="button" class="chip" data-grpadd="1" style="cursor:pointer;padding:6px 14px">+ Add group</button></div>`;
   if(G.list.length){const L=D.sw.map((x,i)=>({x,i,g:grpOfS(x)})).sort((a,b)=>(a.g?G.list.indexOf(a.g):99)-(b.g?G.list.indexOf(b.g):99)||a.x.th.localeCompare(b.x.th,"th"));
     h+=`<h4 style="margin:14px 0 4px">Put swimmers in groups</h4><div class="grpbulk row"><span class="hint">Tick swimmers, then</span><select id="grpTo" aria-label="Move ticked swimmers to">${opts(G.list[0].id)}</select><button type="button" class="chip" data-grpmove="1" style="cursor:pointer">Move ticked</button></div>
@@ -2947,11 +2949,12 @@ function grpEditor(){const G=grpData(),opts=cur=>`<option value="">No group</opt
 function grpAdd(name){const G=grpData();name=String(name||"").trim().slice(0,30);if(!name)return false;if(G.list.some(g=>g.name.toLowerCase()===name.toLowerCase())){CTX.toast(`There is already a group called “${name}”.`,true);return false}
   const used=new Set(G.list.map(g=>+g.c));let c=0;while(used.has(c)&&c<GRP_COL.length)c++;G.list.push({id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,c:c%GRP_COL.length});return true}
 (()=>{const V=document.getElementById("view");
-V.addEventListener("click",e=>{const t=e.target.closest("[data-grpopen],[data-grpclose],[data-grppreset],[data-grpcol],[data-grpup],[data-grpdel],[data-grpadd],[data-grpmove]");if(!t)return;const G=grpData(),d=t.dataset;
+V.addEventListener("click",e=>{const t=e.target.closest("[data-grpopen],[data-grpclose],[data-grppreset],[data-grpcol],[data-grpset],[data-grpup],[data-grpdel],[data-grpadd],[data-grpmove]");if(!t)return;const G=grpData(),d=t.dataset;
   if(d.grpopen){ui.grpEd=!ui.grpEd;render();if(ui.grpEd)setTimeout(()=>{const b=document.querySelector(".grped");if(b)b.scrollIntoView({behavior:"smooth",block:"start"})},30);return}
   if(d.grpclose){ui.grpEd=false;render();return}
   if(d.grppreset){["Beginner","Stroke development","Squad","Elite"].forEach(grpAdd);grpSave();render();return}
-  if(d.grpcol){const g=G.list[+d.grpcol];g.c=((+g.c||0)+1)%GRP_COL.length;grpSave();render();return}
+  if(d.grpcol){const k=+d.grpcol;ui.grpPick=ui.grpPick===k?null:k;render();return}
+  if(d.grpset){const[k,c]=d.grpset.split("|").map(Number),g=G.list[k];if(g){g.c=c;grpSave()}ui.grpPick=null;render();return}
   if(d.grpup){const k=+d.grpup;[G.list[k-1],G.list[k]]=[G.list[k],G.list[k-1]];grpSave();render();return}
   if(d.grpdel){const g=G.list[+d.grpdel],n=grpCount(g.id);if(n&&!confirm(`Delete the group “${g.name}”? Its ${n} swimmer${n>1?"s":""} will have no group. Nothing else changes.`))return;G.list.splice(+d.grpdel,1);if(ui.grp===g.id)ui.grp="all";grpSave();render();CTX.toast(`Group “${g.name}” deleted.`);return}
   if(d.grpadd){const i=document.getElementById("grpNew");if(grpAdd(i&&i.value)){grpSave();render();const j=document.getElementById("grpNew");if(j)j.focus()}return}
