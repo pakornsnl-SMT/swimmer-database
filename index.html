@@ -1431,11 +1431,15 @@ function renderProfile(){
     else if(state.demo)ui.sel=state.swimmers.slice().sort((a,b)=>__thC.compare(a.name,b.name))[0].id;
     else{destroy("prof");ui.sel=null;
       const lm=meetList()[0];
-      el.innerHTML=`<div class="empty" style="padding:44px 16px"><h2 style="margin:0 0 8px;color:var(--fg)">Find a swimmer</h2><p style="margin:0 auto;max-width:440px">Type a name in English or Thai, or a club, in the search box above to see results, personal bests and progress.</p>${lm?`<p class="hint" style="margin-top:14px">Latest meet: ${esc(lm.meet||"")} · ${esc(lm.period||"")}</p>`:""}</div>`;
+      el.innerHTML=`<div class="empty" style="padding:44px 16px"><h2 style="margin:0 0 8px;color:var(--fg)">Find a swimmer</h2><p style="margin:0 auto;max-width:440px">Type a name in English or Thai, or a club, in the search box above to see results, personal bests and progress.</p>${lm?`<p class="hint" style="margin-top:14px">Latest meet: ${esc(lm.meet||"")} · ${esc(lm.period||"")}</p>`:""}<p class="hint" style="margin-top:10px">${HIDE_ASK}</p></div>`;
       return}
   }
   const s=swimmerById(ui.sel),evs=eventsOf(s.id);
   if(!state.demo&&recent[0]!==s.id)rememberSwimmer(s.id);
+  /* v267: profile hidden at the parent's request: visitors see the name and club only (staff see everything) */
+  if(s.hp&&!canEdit()){destroy("prof");const g=s.gender==="F"?"Female":s.gender==="M"?"Male":"";
+    el.innerHTML=`<div class="idcard"><div class="idmain"><span class="lane">${esc(initials(s.name))}</span><div style="min-width:0"><div class="tags">${g?`<span class="tag">${g}</span>`:""}</div><h2>${esc(s.name)}</h2>${altName(s)?`<div class="th">${esc(altName(s))}</div>`:""}</div></div><dl class="facts">${s.club?`<div><dt>Club</dt><dd>${esc(s.club)}</dd></div>`:""}</dl></div>
+    <div class="empty hidprof"><div style="font-size:30px;line-height:1">🔒</div><h2 style="margin:8px 0 6px;color:var(--fg)">โปรไฟล์นี้ถูกซ่อนตามคำขอของผู้ปกครอง</h2><p style="margin:0 auto;max-width:520px">This profile is hidden at the parent's request. Personal bests, results history, charts and the Portfolio PDF are not shown. Meet results still appear in rankings and records.</p></div>`;return}
   const keys=[...evs.keys()].filter(k=>summary(evs.get(k))).sort((a,b)=>{const[sa,da,ca]=a.split("|"),[sb,db,cb]=b.split("|");return ca.localeCompare(cb)||STROKES.indexOf(sa)-STROKES.indexOf(sb)||da-db});
   if(!keys.includes(ui.ev))ui.ev=keys.slice().sort((a,b)=>evs.get(b).length-evs.get(a).length)[0]||null;
   let h=ui.editing===s.id?editHtml(s):idCard(s);
@@ -1490,7 +1494,7 @@ function idCard(s){
   const es=entryStats(real);
   const g=s.gender==="F"?"Female":s.gender==="M"?"Male":"";
   const fact=(k,v,sub)=>v?`<div><dt>${k}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`:"";
-  return`<div class="idcard"><div class="idmain"><span class="lane">${esc(initials(s.name))}</span><div style="min-width:0"><div class="tags">${s.prefix?`<span class="tag">${esc(s.prefix)}</span>`:""}${g?`<span class="tag">${g}</span>`:""}${s.nation?`<span class="tag">${esc(s.nation)}</span>`:""}${inactiveTag(s)}</div><h2>${esc(s.name)}</h2>${altName(s)?`<div class="th">${esc(altName(s))}</div>`:""}<div class="cardacts"><button class="ghost editbtn" type="button" data-portfolio="${esc(s.id)}">Portfolio PDF</button>${canEdit()?`<button class="ghost editbtn" data-edit="profile">✎ Edit swimmer</button>`:""}</div></div></div>
+  return`<div class="idcard"><div class="idmain"><span class="lane">${esc(initials(s.name))}</span><div style="min-width:0"><div class="tags">${s.prefix?`<span class="tag">${esc(s.prefix)}</span>`:""}${g?`<span class="tag">${g}</span>`:""}${s.nation?`<span class="tag">${esc(s.nation)}</span>`:""}${inactiveTag(s)}${s.hp&&canEdit()?`<span class="tag inactive" title="Visitors see only the name and club">🔒 Hidden from public</span>`:""}</div><h2>${esc(s.name)}</h2>${altName(s)?`<div class="th">${esc(altName(s))}</div>`:""}<div class="cardacts"><button class="ghost editbtn" type="button" data-portfolio="${esc(s.id)}">Portfolio PDF</button>${canEdit()?`<button class="ghost editbtn" data-edit="profile">✎ Edit swimmer</button><button class="ghost editbtn" type="button" data-hidesw="${esc(s.id)}" title="${s.hp?"Visitors will see the full profile again":"At the parent's request: visitors see only the name and club"}">${s.hp?"🔓 Show to public":"🔒 Hide from public"}</button>`:""}</div>${canEdit()&&hideNote.id===s.id?`<div class="hint" style="margin-top:6px">${esc(hideNote.t)}</div>`:""}${!canEdit()&&!state.demo?`<div class="hint" style="margin-top:6px;font-size:12px">${HIDE_ASK}</div>`:""}</div></div>
     <dl class="facts">
       ${fact("Born",s.birthYear?String(s.birthYear):"",s.birthYear?`age ${yr-s.birthYear} in ${yr}`:"")}
       ${state.isStaff&&priv.has(s.id)?fact("Citizen ID / passport",`<span class="mono">${esc(fmtCid(priv.get(s.id).cid))||"—"}</span>`,`${priv.get(s.id).dob?"born "+fmtDob(priv.get(s.id).dob)+" · ":""}only you can see this`):""}
@@ -1532,7 +1536,9 @@ async function moveToStaffArea(uid){
 /* ---------- Staff editing ---------- */
 const canEdit=()=>state.isStaff&&!state.demo&&!!db;
 const PFIELDS=["nameEn","nameTh","prefix","gender","birthYear","club","clubCode","nation"];
-let mergeQ="",editMsg="",confirmDelSw=false;
+let mergeQ="",editMsg="",confirmDelSw=false,hideNote={};
+/* v269: how parents ask SMT to hide a profile */
+const HIDE_ASK=`<span class="hidask">ผู้ปกครองต้องการซ่อนโปรไฟล์ของบุตรหลาน? Parents: want your child's profile hidden? ติดต่อ / contact <a href="https://line.me/R/ti/p/@893hqbpe" target="_blank" rel="noopener">LINE @893hqbpe</a> · Facebook: Swim Meets Thailand</span>`;
 /* every club in the app with its most common club code and number of swimmers */
 function clubCatalog(){const m=new Map();state.swimmers.forEach(o=>{if(!o.club)return;const c=m.get(o.club)||{name:o.club,n:0,codes:new Map()};c.n++;if(o.clubCode)c.codes.set(o.clubCode,(c.codes.get(o.clubCode)||0)+1);m.set(o.club,c)});
   return[...m.values()].map(c=>({name:c.name,n:c.n,code:[...c.codes].sort((a,b)=>b[1]-a[1])[0]?.[0]||""})).sort((a,b)=>__thC.compare(a.name,b.name))}
@@ -2305,7 +2311,7 @@ function renderCompare(){
   fillSelect($("#cYear"),[["","All years"],...years.map(y=>[y,String(y)])],ui.cYear);
   ui.cClub=teamVal(ui.cClub);$("#cClub").innerHTML=teamOptionsHtml(ui.cClub);if($("#cClub").value!==ui.cClub)ui.cClub="";
 
-  const okSw=s=>s&&(!ui.cGender||s.gender===ui.cGender)&&(!ui.cYear||+s.birthYear===+ui.cYear);
+  const okSw=s=>s&&(!s.hp||canEdit())&&(!ui.cGender||s.gender===ui.cGender)&&(!ui.cYear||+s.birthYear===+ui.cYear);
   const inEv=state.results.filter(r=>{if(!valid(r)||r.stroke!==ui.cStroke||+r.distance!==+ui.cDist||r.course!==ui.cCourse)return false;const s=swimmerById(r.swimmerId);return okSw(s)&&teamOk(ui.cClub,s,r)});
   const ids=[...new Set(inEv.map(r=>r.swimmerId))];
   const grp=new Map();inEv.forEach(r=>{(grp.get(r.swimmerId)||grp.set(r.swimmerId,[]).get(r.swimmerId)).push(r)});
@@ -5554,7 +5560,10 @@ $("#rkXlsx").onclick=()=>downloadRankingsXlsx(ui.kTop,$("#rkXlsxMsg"));
 try{const n=+localStorage.getItem("smt-ktop");ui.kTop=[10,20,50,100].includes(n)?n:100}catch(e){ui.kTop=100}
 $("#kTop").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;ui.kTop=+b.dataset.n;try{localStorage.setItem("smt-ktop",ui.kTop)}catch(_){}renderRankings()};
 $("#rrXlsx").onclick=()=>downloadRankingsXlsx(+$("#rrTop").value,$("#rrMsg"));
-document.addEventListener("click",e=>{const b=e.target.closest("[data-portfolio]");if(!b)return;const s=swimmerById(b.dataset.portfolio);if(!s)return;
+document.addEventListener("click",async e=>{const hb=e.target.closest("[data-hidesw]");if(!hb||!canEdit()||!db)return;const s=swimmerById(hb.dataset.hidesw);if(!s)return;const on=!s.hp;hb.disabled=true;
+  try{await db.collection("swimmers").doc(s.id).update({hp:on?1:0,updatedAt:new Date().toISOString()});const d=rawById().get(s.id);if(d)d.hp=on?1:0;s.hp=on?1:0;
+    hideNote={id:s.id,t:on?"Hidden from the public. Press Publish public data to update the website.":"Shown to the public again. Press Publish public data to update the website."};renderProfile()}catch(err){hideNote={id:s.id,t:permErr(err)};renderProfile()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-portfolio]");if(!b)return;const s=swimmerById(b.dataset.portfolio);if(!s)return;if(s.hp&&!canEdit())return;
   const yrs=resOf(s.id).filter(valid).map(r=>+r.date.slice(0,4));if(!yrs.length)return;
   openReport(()=>buildPortfolio(s,{from:Math.min(...yrs),to:Math.max(...yrs),history:true}),`Portfolio_${fileSafe(s.nameEn||s.nameTh)}_${today()}.pdf`)});
 
@@ -5831,14 +5840,14 @@ async function saveFile(filename,blob){
 }
 /* ---- Public website data: everything visitors may see, nothing private ---- */
 function publicSnapshot(){
-  const KEEP=["nameEn","nameTh","prefix","gender","birthYear","club","clubCode","nation","clubNation","lastMeet"];
+  const KEEP=["nameEn","nameTh","prefix","gender","birthYear","club","clubCode","nation","clubNation","lastMeet","hp"];
   /* results still in the old long format are packed here; their meets are added to the list so nothing is lost */
   const live=meetsById;meetsById=new Map([...live].map(([k,v])=>[k,{...v,tm:(v.tm||[]).slice()}]));
   try{
     state.raw.forEach(d=>Object.values(d.results||{}).forEach(r=>{const id=meetIdOf(r);let m=meetsById.get(id);
       if(!m){m={n:r.meet||"",s:r.meetStart||r.date||"",e:r.meetEnd||r.meetStart||r.date||"",t:r.teamType||"C",tm:[]};meetsById.set(id,m)}
       if(r.team&&!m.tm.some(x=>x[0]===r.team&&(x[1]||"")===(r.teamCode||"")))m.tm.push([r.team,r.teamCode||""])}));
-    var swimmers=state.raw.map(d=>{const o={id:d.id};KEEP.forEach(k=>{if(d[k]!=null&&d[k]!=="")o[k]=d[k]});
+    var swimmers=state.raw.map(d=>{const o={id:d.id};KEEP.forEach(k=>{if(d[k]!=null&&d[k]!=="")o[k]=d[k]});if(!o.hp)delete o.hp;else o.hp=1;
       const old=d.results&&Object.keys(d.results).length?encMap(d.results):null;o.rs=old?{...(d.rs||{}),...old}:(d.rs||{});if(d.del&&d.del.length){const D=new Set(d.del);o.rs=Object.fromEntries(Object.entries(o.rs).filter(([k])=>!D.has(k)))}delete o.del;if(d.rl&&Object.keys(d.rl).length)o.rl=d.rl;else delete o.rl;return o});
     var meets=Object.fromEntries(meetsById);
   }finally{meetsById=live}
