@@ -3243,7 +3243,9 @@ function lenexResultRows(xmlText){
         BIRTHDATE:A(a,"birthdate"),NATION:A(a,"nation"),LICENSE:A(a,"license"),GENDER:A(a,"gender")};
       for(const res of a.querySelectorAll("RESULTS > RESULT")){const e=ev.get(A(res,"eventid"));if(!e)continue;
         put({...cl,...who,...common(res,e),STROKE:STK[e.stroke]||e.stroke,DISTANCE:e.distance,RELAYCOUNT:1,REACTIONTIME:rt(A(res,"reactiontime"))})}}
-    for(const rel of club.querySelectorAll("RELAYS > RELAY"))for(const res of rel.querySelectorAll("RESULTS > RESULT")){const e=ev.get(A(res,"eventid"));if(!e)continue;relays++;
+    for(const rel of club.querySelectorAll("RELAYS > RELAY"))for(const res of rel.querySelectorAll("RESULTS > RESULT")){const e=ev.get(A(res,"eventid"));if(!e)continue;
+      /* v266: a relay team with no swimmers listed (e.g. withdrawn, WDR) has no one to give the swim to: skip it, or it shows as a swimmer with no name */
+      if(![...res.querySelectorAll("RELAYPOSITIONS > RELAYPOSITION")].some(x=>byId.get(A(x,"athleteid"))||doc.querySelector(`ATHLETE[athleteid="${A(x,"athleteid")}"]`)))continue;relays++;
       const first=[...res.querySelectorAll("RELAYPOSITIONS > RELAYPOSITION")].find(x=>A(x,"number")==="1");
       const a=first&&(byId.get(A(first,"athleteid"))||doc.querySelector(`ATHLETE[athleteid="${A(first,"athleteid")}"]`));
       put({...cl,...common(res,e),STROKE:(STK[e.stroke]||e.stroke)+" relay",DISTANCE:e.distance,RELAYCOUNT:e.legs,GENDER:e.gender,
