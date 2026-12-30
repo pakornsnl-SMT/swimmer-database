@@ -956,7 +956,7 @@ table.cpl{width:100%;border-collapse:collapse}table.cpl td{padding:.75mm 1mm;bor
 table.cpl tr.past td{color:#8c97ab}table.cpl tr.past .cpb{opacity:.55}
 table.cpl tr.nx td{background:#eef3fd}table.cpl tr.nx .cpn{font-weight:700}
 .cpd{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}.cpw{white-space:nowrap;text-align:right}
-.cpn{width:100%}.cps{font-size:7.8px;color:var(--muted);margin-top:.2mm}
+.cpn{width:100%}.cpgt{font-weight:400;color:var(--muted);font-size:.92em}.cps{font-size:7.8px;color:var(--muted);margin-top:.2mm}
 .cpb{display:inline-grid;place-items:center;width:3.8mm;height:3.8mm;border-radius:50%;color:#fff;font:700 7.5px var(--display)}
 table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{display:none}
 .cpdot{display:inline-block;width:2.4mm;height:2.4mm;border-radius:50%;margin-right:1.2mm;vertical-align:-.2mm}
@@ -971,7 +971,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.42 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.43 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1605,7 +1605,8 @@ function calendarView(){calInit();trIdx();const GV=calGV(),hasG=grpData().list.l
   return `<h2>Season calendar</h2><p class="hint" style="margin-top:0">Plan training phases and see every meet on one calendar. Past meets come from SMT; meets marked "example" are made up for this preview.</p>
   ${hasG?`<div class="row" style="margin:0 0 8px">${grpSel()}<span class="hint">${GV?"This group's meets and phases, plus those for all swimmers.":"Everything. Days with phases for different groups show thin stripes."}</span></div>`:""}
   <div class="kpis"><div class="kpi"><b>${next?dn+" days":"–"}</b><span>${next?"to "+esc(next.n):"no meet planned"}</span></div><div class="kpi"><b>${ph?esc(ph.n):"–"}</b><span>training phase today</span></div><div class="kpi"><b>${up.filter(m=>m.pr==="A").length}</b><span>A meets ahead</span></div><div class="kpi"><b>${ui.cmeets.filter(m=>m.real&&visM(m)&&m.a.startsWith(String(y))).length}</b><span>meets raced in ${y}</span></div></div>
-  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Season ${y}</h3><div class="row" style="margin:0"><button class="chip" data-cy="-1" style="cursor:pointer">‹ ${y-1}</button><button class="chip" data-cy="1" style="cursor:pointer">${y+1} ›</button><label class="hint" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer" title="Untick for a parent version with meets only"><input type="checkbox" id="calPdfPh"${calPdfPh()?" checked":""}> Show training phases</label><button class="chip teal" id="calPdfBtn" type="button" style="cursor:pointer;font:600 13px var(--display);padding:5px 14px">⬇ Download PDF</button></div></div>${!calPdfPh()||ui.phases.some(p=>p.b>=ys&&p.a<=ye)?"":`<p class="hint" style="margin:4px 0 0;text-align:right">Tip: add training phases below and they show in colour on the PDF too.</p>`}
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Season ${y}</h3><div class="row" style="margin:0"><button class="chip" data-cy="-1" style="cursor:pointer">‹ ${y-1}</button><button class="chip" data-cy="1" style="cursor:pointer">${y+1} ›</button><label class="hint" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer" title="Untick for a parent version with meets only"><input type="checkbox" id="calPdfPh"${calPdfPh()?" checked":""}> Show training phases</label>${(()=>{const y=ui.cy,[F,T]=calPdfRange(),MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],opts=v=>{let o="";for(let Y=y-1;Y<=y+1;Y++)for(let M=1;M<=12;M++){const k=`${Y}-${String(M).padStart(2,"0")}`;o+=`<option value="${k}"${k===v?" selected":""}>${MN[M-1]} ${Y}</option>`}return o};
+    return `<label class="hint" style="display:inline-flex;align-items:center;gap:4px" title="Months on the PDF (up to 12)">PDF <select id="cpF" aria-label="PDF from month">${opts(F)}</select> to <select id="cpT" aria-label="PDF to month">${opts(T)}</select></label>`})()}<button class="chip teal" id="calPdfBtn" type="button" style="cursor:pointer;font:600 13px var(--display);padding:5px 14px">⬇ Download PDF</button></div></div>${!calPdfPh()||ui.phases.some(p=>p.b>=ys&&p.a<=ye)?"":`<p class="hint" style="margin:4px 0 0;text-align:right">Tip: add training phases below and they show in colour on the PDF too.</p>`}
   ${strip}
   <div class="row legend">${Object.entries({Base:"base",Build:"build",Specific:"specific",Taper:"taper",Championship:"race",Rest:"rest"}).map(([n,c])=>`<span><i style="background:${PH_COL[c]}"></i>${n}</span>`).join("")}<span><b class="ymeet prA" style="position:static">A</b> main meet</span><span><b class="ymeet prB" style="position:static">B</b> important</span><span><b class="ymeet prC" style="position:static">C</b> practice meet</span></div>
   <div class="row" style="justify-content:space-between;margin-top:16px"><h3 style="margin:0">${mName}</h3><div class="row" style="margin:0"><button class="chip" data-cmv="-1" style="cursor:pointer">‹ Prev</button><button class="chip" data-cmv="0" style="cursor:pointer">Today</button><button class="chip" data-cmv="1" style="cursor:pointer">Next ›</button></div></div>
@@ -1885,13 +1886,24 @@ document.getElementById("view").addEventListener("click",async e=>{if(ui.tab==="
   if(d.trbpx!=null){ui.trB.parts.splice(+d.trbpx,1);ui.trBo=true;render();return}
   if(d.trbadd){const B=ui.trB,S=f.s.secs[B.sec]||f.s.secs[0];if(!(+B.dist>0)){CTX.toast("Type the distance first.",true);return}S.x=(String(S.x||"").replace(/\s+$/,"")+(S.x&&S.x.trim()?"\n":"")+trBText());B.parts=[];B.note="";ui.trBo=true;trSave(f.k);render();return}});
 /* ---------- v3.99 Season plan PDF: one landscape A4 page for the pool wall or for parents (no swimmer data on it) ---------- */
+function calMonths(F,T){const out=[];let[Y,M]=F.split("-").map(Number);M--;const[ty,tm]=T.split("-").map(Number);while((Y<ty||(Y===ty&&M<=tm-1))&&out.length<12){out.push([Y,M]);M++;if(M>11){M=0;Y++}}return out}
+function calPdfRange(){const y=ui.cy;let F=ui.cpF||`${y}-01`,T=ui.cpT||`${y}-12`;if(T<F)[F,T]=[T,F];const L=calMonths(F,T);const l=L[L.length-1];return[F,`${l[0]}-${String(l[1]+1).padStart(2,"0")}`]}
 function calPdfPh(){if(ui.cpPh==null){let v=null;try{v=localStorage.getItem("smt.calPdfPh")}catch(e){}ui.cpPh=v!=="0"}return ui.cpPh}
-document.getElementById("view").addEventListener("change",e=>{if(e.target.id!=="calPdfPh")return;ui.cpPh=e.target.checked;try{localStorage.setItem("smt.calPdfPh",ui.cpPh?"1":"0")}catch(err){}render()});
+document.getElementById("view").addEventListener("change",e=>{if(e.target.id==="cpF"||e.target.id==="cpT"){
+    /* keep the range 1–12 months: move the other end when needed */
+    const add=(k,n)=>{let[Y,M]=k.split("-").map(Number);M+=n;while(M>12){M-=12;Y++}while(M<1){M+=12;Y--}return `${Y}-${String(M).padStart(2,"0")}`};
+    let F=ui.cpF||`${ui.cy}-01`,T=ui.cpT||`${ui.cy}-12`;if(e.target.id==="cpF"){F=e.target.value;if(T<F||T>add(F,11))T=add(F,11)}else{T=e.target.value;if(T<F||F<add(T,-11))F=add(T,-11)}
+    ui.cpF=F;ui.cpT=T;render();return}
+  if(e.target.id!=="calPdfPh")return;ui.cpPh=e.target.checked;try{localStorage.setItem("smt.calPdfPh",ui.cpPh?"1":"0")}catch(err){}render()});
 function calPdfHtml(){calInit();const wp=calPdfPh(),GV=calGV(),PHS=wp?ui.phases.filter(p=>GV?visP(p)&&(p.g===GV||!ui.phases.some(q=>q.g===GV&&q.a<=p.b&&q.b>=p.a)):!p.g):[];
-  const y=ui.cy,ys=`${y}-01-01`,ye=`${y}-12-31`,today=iso(new Date()),dd=(a,b)=>Math.round((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/864e5);
+  /* v4.43: the PDF covers a chosen range of months (default: the whole season year), up to 12 */
+  const [F0,T0]=calPdfRange(),y=+F0.slice(0,4),ys=F0+"-01",ye=(()=>{const[a,b]=T0.split("-").map(Number);return iso(new Date(Date.UTC(a,b,0)))})(),today=iso(new Date()),dd=(a,b)=>Math.round((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/864e5);
   const D2=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
   const rng=(a,b)=>a===b?D2(a):a.slice(0,7)===b.slice(0,7)?`${+a.slice(8)}–${D2(b)}`:`${D2(a)} – ${D2(b)}`;
   const PR={A:0,B:1,C:2},yl=dd(ys,ye)+1,pos=d=>dd(ys,d)/yl*100;
+  const MS=calMonths(F0,T0),MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],whole=F0.endsWith("-01")&&T0===F0.slice(0,4)+"-12",
+    RL=whole?String(y):F0.slice(0,4)===T0.slice(0,4)?`${MN[+F0.slice(5)-1]}–${MN[+T0.slice(5)-1]} ${y}`:`${MN[+F0.slice(5)-1]} ${F0.slice(0,4)} – ${MN[+T0.slice(5)-1]} ${T0.slice(0,4)}`;
+  const gTag=m=>m.g&&m.g.length?` <span class="cpgt">· ${esc(m.g.map(calGN).filter(Boolean).join(", "))}</span>`:"";
   const meets=ui.cmeets.filter(m=>m.b>=ys&&m.a<=ye&&visM(m)).slice().sort((a,b)=>a.a.localeCompare(b.a)||PR[a.pr]-PR[b.pr]);
   const phs=PHS.filter(p=>p.b>=ys&&p.a<=ye).slice().sort((a,b)=>a.a.localeCompare(b.a));
   const up=ui.cmeets.filter(m=>m.b>=today&&visM(m)).sort((a,b)=>a.a.localeCompare(b.a)),next=up[0],nextA=up.find(m=>m.pr==="A"),ph=PHS.find(p=>inR(today,p.a,p.b));
@@ -1902,34 +1914,34 @@ function calPdfHtml(){calInit();const wp=calPdfPh(),GV=calGV(),PHS=wp?ui.phases.
   const k=[[next?`${dd(today,next.a)} days`:"–",next?`to ${esc(next.n)}`:"no meet planned"],
     [nextA?`${Math.max(0,Math.ceil(dd(today,nextA.a)/7))} weeks`:"–",nextA?`to the main (A) meet: ${esc(nextA.n)}`:"no A meet planned yet"],
     wp?[ph?esc(ph.n):"–",ph?`training phase today, until ${D2(ph.b)}`:"training phase today"]:(()=>{const L=up.map(m=>({m,dl:info(m).dl})).filter(x=>x.dl&&x.dl>=today).sort((a,b)=>a.dl.localeCompare(b.dl));return L[0]?[D2(L[0].dl),`entries close for ${esc(L[0].m.n)}`]:["–","no entry deadline coming up"]})(),
-    [String(meets.length),`meets in ${y} · ${meets.filter(m=>m.pr==="A").length} A · ${meets.filter(m=>m.pr==="B").length} B · ${meets.filter(m=>m.pr==="C").length} C`]];
+    [String(meets.length),`meets in ${RL} · ${meets.filter(m=>m.pr==="A").length} A · ${meets.filter(m=>m.pr==="B").length} B · ${meets.filter(m=>m.pr==="C").length} C`]];
   /* season strip */
   const strip=`<div class="cpstrip">${phs.map(p=>{const a=Math.max(0,pos(p.a)),b=Math.min(100,pos(p.b)+100/yl);return `<i style="left:${a}%;width:${b-a}%;background:${PH_COL[p.c]}">${b-a>6?`<span>${esc(p.n)}</span>`:""}</i>`}).join("")}
-    ${"x".repeat(11).split("").map((_,i)=>`<u style="left:${pos(`${y}-${String(i+2).padStart(2,"0")}-01`)}%"></u>`).join("")}
+    ${MS.slice(1).map(([Y,M])=>`<u style="left:${pos(`${Y}-${String(M+1).padStart(2,"0")}-01`)}%"></u>`).join("")}
     ${meets.map(m=>`<b class="pr${m.pr}" style="left:${pos(m.a<ys?ys:m.a)}%">${m.pr}</b>`).join("")}${inYr?`<em style="left:${pos(today)}%"><span>today</span></em>`:""}</div>
-    <div class="cpmon">${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map(c=>`<span>${c}</span>`).join("")}</div>`;
+    <div class="cpmon" style="display:block;position:relative;height:4mm">${MS.map(([Y,M])=>{const a=`${Y}-${String(M+1).padStart(2,"0")}-01`,b=iso(new Date(Date.UTC(Y,M+1,0)));return `<span style="position:absolute;left:${pos(a)}%;width:${pos(b)+100/yl-pos(a)}%;text-align:center">${MN[M]}${M===0&&!whole?" "+Y:""}</span>`}).join("")}</div>`;
   /* 12 small months */
-  const month=m=>{const first=new Date(Date.UTC(y,m,1)),off=(first.getUTCDay()+6)%7,nd=new Date(Date.UTC(y,m+1,0)).getUTCDate();let c="";for(let i=0;i<off;i++)c+="<i></i>";
-    for(let d=1;d<=nd;d++){const s=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,p=PHS.find(x=>inR(s,x.a,x.b)),mt=ui.cmeets.filter(x=>inR(s,x.a,x.b)).sort((a,b)=>PR[a.pr]-PR[b.pr])[0];
+  const month=([Y,m])=>{const first=new Date(Date.UTC(Y,m,1)),off=(first.getUTCDay()+6)%7,nd=new Date(Date.UTC(Y,m+1,0)).getUTCDate();let c="";for(let i=0;i<off;i++)c+="<i></i>";
+    for(let d=1;d<=nd;d++){const s=`${Y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,p=PHS.find(x=>inR(s,x.a,x.b)),mt=ui.cmeets.filter(x=>inR(s,x.a,x.b)&&visM(x)).sort((a,b)=>PR[a.pr]-PR[b.pr])[0];
       c+=`<i class="${mt?"mt pr"+mt.pr:p?"cpph":""}${s===today?" td":""}${s<today&&inYr?" past":""}"${p?` style="--ph:${PH_COL[p.c]}"`:""}>${d}</i>`}
-    const n=meets.filter(x=>x.a.slice(5,7)===String(m+1).padStart(2,"0")).length;
-    return `<div class="cpm"><div class="cpmh"><b>${first.toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"})}</b>${n?`<span>${n} meet${n>1?"s":""}</span>`:""}</div><div class="cpg">${"MTWTFSS".split("").map(x=>`<s>${x}</s>`).join("")}${c}</div></div>`};
+    const n=meets.filter(x=>x.a.slice(0,7)===`${Y}-${String(m+1).padStart(2,"0")}`).length;
+    return `<div class="cpm"><div class="cpmh"><b>${first.toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"})}${whole||F0.slice(0,4)===T0.slice(0,4)?"":" "+Y}</b>${n?`<span>${n} meet${n>1?"s":""}</span>`:""}</div><div class="cpg">${"MTWTFSS".split("").map(x=>`<s>${x}</s>`).join("")}${c}</div></div>`};
   /* meet list */
   const ml=meets.map(m=>{const x=info(m),sub=m.b>=today?[x.city,x.c?(x.c===2?"25 m pool":"50 m pool"):"",x.dl&&x.dl>=today?`entries close ${D2(x.dl)}`:"",m.org?`entries through ${m.org}`:""].filter(Boolean).join(" · "):"";
-    return `<tr class="${m.b<today?"past":""}${next&&m===next?" nx":""}"><td class="cpd">${rng(m.a,m.b)}</td><td><b class="cpb pr${m.pr}">${m.pr}</b></td><td class="cpn">${esc(m.n)}${m.ex?' <span class="cpq">(example)</span>':""}${sub?`<div class="cps">${esc(sub)}</div>`:""}</td><td class="cpw">${when(m)}</td></tr>`}).join("");
+    return `<tr class="${m.b<today?"past":""}${next&&m===next?" nx":""}"><td class="cpd">${rng(m.a,m.b)}</td><td><b class="cpb pr${m.pr}">${m.pr}</b></td><td class="cpn">${esc(m.n)}${gTag(m)}${m.ex?' <span class="cpq">(example)</span>':""}${sub?`<div class="cps">${esc(sub)}</div>`:""}</td><td class="cpw">${when(m)}</td></tr>`}).join("");
   const dense=meets.length>16?" dense":"";
   const nm=CLUB.name||CLUB.short,nmEn=CLUB.nameEn&&CLUB.nameEn!==nm?CLUB.nameEn:"";
   return `<div class="cpdoc">
-   <div class="cphead"><div><div class="cpt">${wp?"Season plan":"Meet calendar"} ${y}${GV?" · "+esc(calGN(GV)):""}</div><div class="cpst">${wp?"Training phases and meets":"Competitions for the season"}</div></div><div class="cpclub"><b>${esc(nm)}</b>${nmEn?`<span>${esc(nmEn)}</span>`:""}<span>Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
+   <div class="cphead"><div><div class="cpt">${wp?"Season plan":"Meet calendar"} ${RL}${GV?" · "+esc(calGN(GV)):""}</div><div class="cpst">${wp?"Training phases and meets":"Competitions for the season"}</div></div><div class="cpclub"><b>${esc(nm)}</b>${nmEn?`<span>${esc(nmEn)}</span>`:""}<span>Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
    <div class="cpk">${k.map(([a,b],i)=>`<div class="cpkc k${i}"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
    ${strip}
-   <div class="cpbody"><div class="cpyear">${[0,1,2,3,4,5,6,7,8,9,10,11].map(month).join("")}</div>
-    <div class="cpside"><div class="cph">Meets ${y}</div>${meets.length?`<table class="cpl${dense}"><tbody>${ml}</tbody></table>`:`<p class="cpq">No meets on the calendar for ${y} yet.</p>`}
-     ${phs.length?`<div class="cph" style="margin-top:3mm">Training phases</div><table class="cpl cpp"><tbody>${phs.map(p=>`<tr${p.b<today?' class="past"':""}><td><i class="cpdot" style="background:${PH_COL[p.c]}"></i>${esc(p.n)}</td><td class="cpd">${rng(p.a,p.b)}</td><td class="cpw">${(n=>n<7?n+" days":Math.round(n/7)+" wk")(dd(p.a,p.b)+1)}</td></tr>`).join("")}</tbody></table>`:""}</div></div>
+   <div class="cpbody"><div class="cpyear">${MS.map(month).join("")}</div>
+    <div class="cpside"><div class="cph">Meets ${RL}</div>${meets.length?`<table class="cpl${dense}"><tbody>${ml}</tbody></table>`:`<p class="cpq">No meets on the calendar for ${RL} yet.</p>`}
+     ${phs.length?`<div class="cph" style="margin-top:3mm">Training phases</div><table class="cpl cpp"><tbody>${phs.map(p=>`<tr${p.b<today?' class="past"':""}><td><i class="cpdot" style="background:${PH_COL[p.c]}"></i>${esc(p.n)}${p.g&&!GV?` <span class="cpgt">· ${esc(calGN(p.g))}</span>`:""}</td><td class="cpd">${rng(p.a,p.b)}</td><td class="cpw">${(n=>n<7?n+" days":Math.round(n/7)+" wk")(dd(p.a,p.b)+1)}</td></tr>`).join("")}</tbody></table>`:""}</div></div>
    <div class="cpfoot"><span class="cpkey">${phs.length?[...new Set(phs.map(p=>p.c))].map(c=>`<span><i style="background:${PH_COL[c]}"></i>${PHN[c]}</span>`).join(""):""}<span><b class="cpb prA">A</b>main meet</span><span><b class="cpb prB">B</b>important</span><span><b class="cpb prC">C</b>practice meet</span><span><i class="cptd"></i>today</span></span><span>Swim Meets Thailand · coach app</span></div></div>`}
 document.getElementById("view").addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#calPdfBtn"))return;const old=document.title;
   let box=document.getElementById("calPdf");if(!box){box=document.createElement("div");box.id="calPdf";document.body.appendChild(box)}box.innerHTML=calPdfHtml();
-  document.title=(CLUB.short+(calPdfPh()?" - Season plan ":" - Meet calendar ")+ui.cy).replace(/[\\/:*?"<>|]+/g," ");document.body.classList.add("calprint");
+  document.title=(CLUB.short+(calPdfPh()?" - Season plan ":" - Meet calendar ")+calPdfRange().join(" to ")).replace(/[\\/:*?"<>|]+/g," ");document.body.classList.add("calprint");
   const pg=document.createElement("style");pg.id="calPage";pg.textContent="@page{size:A4 landscape;margin:8mm}";document.head.appendChild(pg);
   const done=()=>{document.body.classList.remove("calprint");document.title=old;pg.remove();box.innerHTML="";window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>window.print(),80))});
@@ -2453,7 +2465,7 @@ const s=e.target.closest('[data-seg]');if(s){ui[s.dataset.seg]=s.dataset.v;if(s.
   const ry=e.target.closest('[data-relyes]');if(ry){const id=ry.dataset.relyes;ui.relAsk=null;mngDo(id,"Releasing…",async()=>{await CTX.releaseSwimmer(id);CTX.toast("Released. Any club can add this swimmer now.")});return}
   if(e.target.closest('[data-relno]')){const k=mngKeep();ui.relAsk=null;render();mngPut(k);return}
   if(e.target.closest('#emptyMng')){ui.tab="team";ui.mng=true;render();return}
-  const cy=e.target.closest('[data-cy]');if(cy){ui.cy+=+cy.dataset.cy;ui.cm=0;render();return}
+  const cy=e.target.closest('[data-cy]');if(cy){ui.cy+=+cy.dataset.cy;ui.cm=0;ui.cpF=ui.cpT=null;render();return}
   const cmv=e.target.closest('[data-cmv]');if(cmv){const v=+cmv.dataset.cmv;if(!v){const t=new Date();ui.cy=t.getFullYear();ui.cm=t.getMonth()}else{ui.cm+=v;if(ui.cm<0){ui.cm=11;ui.cy--}if(ui.cm>11){ui.cm=0;ui.cy++}}render();return}
   const mj=e.target.closest('[data-madj]');if(mj){const k=+mj.dataset.madj;ui.mAdj=ui.mAdj===k?null:k;ui.mAsk=null;render();return}
   const mk=e.target.closest('[data-mask]');if(mk){ui.mAdj=null;ui.mAsk=+mk.dataset.mask;render();return}if(e.target.closest('[data-mno]')){ui.mAsk=null;render();return}
