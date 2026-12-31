@@ -978,6 +978,10 @@ table.cpl tr.nx td{background:#eef3fd}table.cpl tr.nx .cpn{font-weight:700}
 .cpd{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}.cpw{white-space:nowrap;text-align:right}
 .cpn{width:100%}.cpgt{font-weight:400;color:var(--muted);font-size:.92em}.cps{font-size:7.8px;color:var(--muted);margin-top:.2mm}
 .cpb{display:inline-grid;place-items:center;width:3.8mm;height:3.8mm;border-radius:50%;color:#fff;font:700 7.5px var(--display)}
+table.cpl td.cpd{display:table-cell}
+table.cpl.big td{padding:2.1mm 1.2mm;font-size:12.5px;line-height:1.3}table.cpl.big .cps{font-size:10px;margin-top:.6mm}table.cpl.big .cpb{transform:scale(1.15)}
+table.cpl.mid td{padding:1.1mm 1.1mm;font-size:10.2px;line-height:1.28}table.cpl.mid .cps{font-size:8.6px;margin-top:.4mm}
+.cpl .cpgp{font-size:.8em}
 table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{display:none}
 .cpdot{display:inline-block;width:2.4mm;height:2.4mm;border-radius:50%;margin-right:1.2mm;vertical-align:-.2mm}
 .cpq{color:var(--muted);font-style:italic}
@@ -991,7 +995,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.46 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.47 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1979,7 +1983,8 @@ function calPdfHtml(){calInit();const wp=calPdfPh(),GV=calGV(),PHS=wp?ui.phases.
   /* meet list */
   const ml=meets.map(m=>{const x=info(m),sub=m.b>=today?[x.city,x.c?(x.c===2?"25 m pool":"50 m pool"):"",x.dl&&x.dl>=today?`entries close ${D2(x.dl)}`:"",m.org?`entries through ${m.org}`:""].filter(Boolean).join(" · "):"";
     return `<tr class="${m.b<today?"past":""}${next&&m===next?" nx":""}"><td class="cpd">${rng(m.a,m.b)}</td><td><b class="cpb pr${m.pr}">${m.pr}</b></td><td class="cpn">${esc(m.n)}${gTag(m)}${m.ex?' <span class="cpq">(example)</span>':""}${sub?`<div class="cps">${esc(sub)}</div>`:""}${m.rm?`<div class="cps cprm">${rmLinks(m.rm,1)}</div>`:""}</td><td class="cpw">${when(m)}</td></tr>`}).join("");
-  const dense=meets.length>16?" dense":"";
+  /* v4.47: bigger text when the list is short, so it fills the space */
+  const dense=meets.length>16?" dense":meets.length<=9?" big":meets.length<=13?" mid":"";
   const nm=CLUB.name||CLUB.short,nmEn=CLUB.nameEn&&CLUB.nameEn!==nm?CLUB.nameEn:"";
   return `<div class="cpdoc">
    <div class="cphead"><div><div class="cpt">${wp?"Season plan":"Meet calendar"} ${RL}${GV?" · "+esc(calGN(GV)):""}</div><div class="cpst">${wp?"Training phases and meets":"Competitions for the season"}</div></div><div class="cpclub"><b>${esc(nm)}</b>${nmEn?`<span>${esc(nmEn)}</span>`:""}<span>Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
