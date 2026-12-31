@@ -995,7 +995,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.51 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.52 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -4209,6 +4209,22 @@ async function cpXlsx(clubs,users,counts,cps){await xlLib();const DAY=dayLocal()
   const ab=await wb.xlsx.writeBuffer(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ab],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   a.download="SMT_club_profiles_"+DAY+".xlsx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   toast(`Club profiles: ${L.length} club${L.length===1?"":"s"}, ${nLogo} logo${nLogo===1?"":"s"}.`)}
+/* v4.52: who is this login? Checks coach accounts, parents and requests (admin only) */
+async function findLogin(q,A){const ql=q.toLowerCase(),isUid=!q.includes("@"),mt=x=>x&&((x.id&&x.id===q)||(x.uid&&x.uid===q)||(x.email&&String(x.email).toLowerCase()===ql));
+  const clubs=A.clubs||[],cn=id=>escH((clubs.find(c=>c.id===id)||{}).name||id||""),dt=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+  const L=[];let uid=isUid?q:null,email=isUid?"":q;
+  const u=(A.users||[]).find(mt);if(u){uid=u.id;email=u.email||email;L.push(u.role==="admin"?'<span class="pill pill-gold">Admin</span> SMT staff: sees everything':`<span class="pill pill-blue">Coach</span> ${cn(u.clubId)}`)}
+  let P=[];try{P=await DB.listParents()}catch(e){}const pa=P.find(mt);
+  if(pa){uid=pa.id;email=pa.email||email;const K=Object.entries(pa.kids||{});L.push(K.length?`<span class="pill pill-green">Parent</span> of ${K.map(([,k])=>`${escH(k.th||k.en||"?")}${k.clubName||k.club?` <span class="hint">(${escH(k.clubName||cn(k.club))})</span>`:""}`).join(", ")}`:'<span class="pill">Parent</span> no swimmers linked now')}
+  const pw=(A.preqs||[]).filter(mt),cw=(A.creqs||[]).filter(mt);if(!uid&&(pw[0]||cw[0]))uid=(pw[0]||cw[0]).uid;
+  let pr=pw,cr=cw[0]||null;if(uid){try{pr=await DB.myParentReqs(uid)}catch(e){}try{cr=await DB.myCoachReq(uid)||cr}catch(e){}}
+  if(!email)email=(cr&&cr.email)||((pr||[])[0]||{}).email||"";
+  const st=x=>x.status==="waiting"?'<b style="color:var(--gold,#b8860b)">waiting for you</b> (see Requests)':x.status==="ok"||x.status==="approved"||x.status==="accepted"?"approved":x.status==="no"||x.status==="declined"||x.status==="rejected"?'<span style="color:var(--bad)">declined</span>':escH(x.status||"");
+  (pr||[]).forEach(r=>L.push(`Asked to be <b>parent</b> of ${escH(r.kidTh||r.kidEn||"?")} <span class="hint">(${escH(r.clubName||cn(r.club))})</span> on ${dt(r.at)} · ${st(r)}`));
+  if(cr)L.push(`Asked to be a <b>coach</b>${cr.clubText?` of "${escH(cr.clubText)}"`:""}${cr.name?` · ${escH(cr.name)}`:""} on ${dt(cr.at)} · ${st(cr)}`);
+  const head=`<div class="hint" style="margin-top:4px">${email?escH(email):""}${uid?` · UID <span style="font-family:var(--mono)">${escH(uid)}</span>`:""}</div>`;
+  if(!L.length)return head+`<p style="margin:6px 0 0"><span class="pill">No access</span> Not a coach, admin or parent, and no request found. They signed in only and can't see any club data.${isUid?"":` <span class="hint">To check older declined requests too, search with their User UID.</span>`}</p>`;
+  return head+`<ul style="margin:6px 0 0;padding-left:18px">${L.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`}
 async function adminPage(){
   setLoad("Loading admin…");show("#scrAdmin");
   fixParentLinks().then(n=>{if(n)toast(`${n} parent link${n>1?"s":""} moved to the SMT swimmer.`)});
@@ -4311,7 +4327,10 @@ async function adminPage(){
     const open=trs.filter(t=>t.status==="open");
     const nCorr=cors.filter(x=>x.status==="open").length,nExp=cors.filter(x=>x.status==="accepted"&&!x.exported).length;
     const abadge=v=>v==="corr"?(nCorr?`<span class="abadge" title="${nCorr} correction${nCorr>1?"s":""} waiting for you">${nCorr}</span>`:nExp?`<span class="abadge soft" title="${nExp} accepted, not yet sent to the staff app">${nExp}</span>`:""):v==="req"&&(preqs.length+creqs.length+cps.length)?`<span class="abadge" title="${preqs.length} parent, ${creqs.length} coach and ${cps.length} club profile request${preqs.length+creqs.length+cps.length>1?"s":""} waiting">${preqs.length+creqs.length+cps.length}</span>`:v==="transfers"&&open.length?`<span class="abadge" title="${open.length} transfer request${open.length>1?"s":""} waiting">${open.length}</span>`:"";
-    let h=`<div class="row" style="margin-bottom:14px"><div class="seg">${[["clubs","Clubs"],["req","Requests"],["meets","Upcoming meets"],["corr","Corrections"],["coaches","Coach accounts"],["transfers","Transfer requests"]].map(([v,l])=>`<button data-at="${v}" aria-pressed="${A.tab===v}">${l}${abadge(v)}</button>`).join("")}</div></div>`;
+    let h=`<form id="findLogin" class="addm" style="margin:0 0 14px;gap:6px"><b style="font-family:var(--display);font-size:16px">Find a login</b>
+        <div class="row" style="margin:0"><input id="flQ" placeholder="Email or User UID from Firebase" value="${escH(A.flQ||"")}" style="flex:1 1 260px" autocomplete="off" aria-label="Email or User UID"><button class="chip teal" style="cursor:pointer;padding:7px 14px">Find</button></div>
+        <div id="flRes">${A.flRes||""}</div></form>
+      <div class="row" style="margin-bottom:14px"><div class="seg">${[["clubs","Clubs"],["req","Requests"],["meets","Upcoming meets"],["corr","Corrections"],["coaches","Coach accounts"],["transfers","Transfer requests"]].map(([v,l])=>`<button data-at="${v}" aria-pressed="${A.tab===v}">${l}${abadge(v)}</button>`).join("")}</div></div>`;
     if(A.tab==="clubs"){const e=A.edit?clubs.find(c=>c.id===A.edit)||{}:{};
       if(A.pq){const q=A.pq,msg=pqMsg(q);h+=`<div class="addm pqbox" style="margin:0 0 14px;border-color:var(--teal)"><div class="row" style="justify-content:space-between;margin:0"><b style="font-family:var(--display);font-size:17px">Parent QR · ${escH(q.clubName)}</b><button class="chip" data-pqclose="1" style="cursor:pointer">Close</button></div>
         <div class="pqin"><div id="pqImg" class="pqimg" aria-label="QR code"></div><div style="flex:1;min-width:240px"><p class="hint" style="margin:0">Post this once in the club's parent LINE group. Parents scan it, pick their child, type the birth date and make a login. You approve them in <b>Requests</b>. ${q.kids.length} swimmer${q.kids.length===1?"":"s"} on the list (updated now).</p>
@@ -4538,6 +4557,8 @@ async function adminPage(){
       if($("#fTeam"))v.fees=feeRead(mf.fees);if(v.org)Object.assign(v,{events:[],cap:0,lx:null,lxFile:"",file:"",src:"",hyFile:"",lim:{meet:0,day:0,relay:0},ntMin:0});
       const sl=v.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40),id=A.medit||(a+"-"+(sl||Date.now().toString(36)));
       try{await DB.saveMeet(id,v);await DB.recount(id).catch(()=>{});DB.publishMeets().catch(e=>console.error("meet list",e));toast(A.medit?"Meet saved.":"Meet added. Coaches will see it in their Calendar.");A.medit=null;A.mform=null;draw()}catch(err){toast(friendly(err),true)}}
+    if(f.id==="findLogin"){const q=$("#flQ").value.trim();A.flQ=q;const out=$("#flRes");if(!q){out.innerHTML="";A.flRes="";return}out.innerHTML='<p class="hint">Looking…</p>';
+      A.flRes=await findLogin(q,A);out.innerHTML=A.flRes;return}
     if(f.id==="userForm"){const uid=$("#ufUid").value.trim();if(uid.length<20){toast("That doesn't look like a full User UID. Copy it from Firebase → Authentication → Users.",true);return}
       const role=$("#ufRole").value,v={role,email:$("#ufEmail").value.trim()};if(role==="coach")v.clubId=$("#ufClub").value;
       try{await DB.setUser(uid,v);toast("Saved. The coach can log in now.");draw()}catch(err){toast(friendly(err),true)}}};
