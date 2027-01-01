@@ -939,9 +939,11 @@ td.mtact{width:168px;min-width:168px;white-space:nowrap}
 #calPdf{--ink:#14213d;--muted:#5a6886;--line:#d9e0ee;--bg:#f4f6fb;--surface:#fff;--teal:#1d4fb8;--blue:#3b7be0;--red:#b3182d;--gold:#dc3545;--green:#1f9d57;--silver:#8792a6;color:#14213d;background:#fff;font:400 9.5px var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #calPdf *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
 .cpdoc{width:281mm;height:193mm;display:flex;flex-direction:column;gap:2.6mm;overflow:hidden}
-.cphead{display:flex;justify-content:space-between;align-items:flex-end;background:var(--teal);color:#fff;padding:3.2mm 5mm;border-radius:2mm;position:relative}
+.cphead{display:flex;justify-content:space-between;align-items:center;background:var(--teal);color:#fff;padding:3.2mm 5mm;border-radius:2mm;position:relative}
 .cpt{font:700 22px var(--display);letter-spacing:.02em;text-transform:uppercase;line-height:1}.cpst{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:1mm}
-.cpclub{text-align:right;display:flex;flex-direction:column;line-height:1.25}.cpclub b{font:700 15px var(--display)}.cpclub span{font-size:9px;opacity:.88}
+.cpclubw{display:flex;align-items:center;gap:4mm}.cpclub{text-align:right;display:flex;flex-direction:column;line-height:1.2;max-width:120mm}
+.cplogo{width:17mm;height:17mm;border-radius:3mm;background:#fff;object-fit:contain;padding:1mm;box-shadow:0 0 0 .6mm rgba(255,255,255,.55);flex:0 0 auto}
+.cpini{display:flex;align-items:center;justify-content:center;font:800 15px var(--display);color:#1d4fb8;letter-spacing:.02em;text-transform:uppercase;padding:0}.cpclub b{font:800 24px/1.05 var(--display);letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.15)}.cpclub .cpen{font-size:11px;opacity:.95;font-weight:600;margin-top:.6mm}.cpclub span{font-size:9px;opacity:.88}
 .cpk{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}
 .cpkc{border:1px solid var(--line);border-top:1mm solid var(--teal);border-radius:1.6mm;padding:1.6mm 3mm;display:flex;flex-direction:column;min-width:0}
 .cpkc.k1{border-top-color:var(--red)}.cpkc.k2{border-top-color:var(--green)}.cpkc.k3{border-top-color:var(--silver)}
@@ -1002,7 +1004,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.60 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.61 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -2007,7 +2009,7 @@ function calPdfHtml(){calInit();const wp=calPdfPh(),GV=calGV(),PHS=wp?ui.phases.
   const dense=" big";
   const nm=CLUB.name||CLUB.short,nmEn=CLUB.nameEn&&CLUB.nameEn!==nm?CLUB.nameEn:"";
   return `<div class="cpdoc">
-   <div class="cphead"><div><div class="cpt">${wp?"Season plan":"Meet calendar"} ${RL}${GV?" · "+esc(calGN(GV)):""}</div><div class="cpst">${wp?"Training phases and meets":"Competitions for the season"}</div></div><div class="cpclub"><b>${esc(nm)}</b>${nmEn?`<span>${esc(nmEn)}</span>`:""}<span>Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>
+   <div class="cphead"><div><div class="cpt">${wp?"Season plan":"Meet calendar"} ${RL}${GV?" · "+esc(calGN(GV)):""}</div><div class="cpst">${wp?"Training phases and meets":"Competitions for the season"}</div></div><div class="cpclubw"><div class="cpclub"><b>${esc(nm)}</b>${nmEn?`<span class="cpen">${esc(nmEn)}</span>`:""}<span>Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div>${(()=>{const lg=(CTX.prof&&CTX.prof.logo)||"";return /^data:image\/(png|jpe?g|webp|gif);base64,/.test(lg)||/^https:\/\//.test(lg)?`<img class="cplogo" src="${lg}" alt="">`:`<span class="cplogo cpini">${esc(String(CLUB.short||nm).slice(0,4))}</span>`})()}</div></div>
    <div class="cpk">${k.map(([a,b],i)=>`<div class="cpkc k${i}"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
    ${strip}
    <div class="cpbody"><div class="cpyear ${LAY}">${MS.map(month).join("")}</div>
