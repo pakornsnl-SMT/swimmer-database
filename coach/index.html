@@ -706,7 +706,7 @@ tr.sprow{display:none}
 .ssnote{margin-top:8px;font-size:14px;background:#fff1d6;border:2px solid #f0a020;color:#5a3a00;border-radius:10px;padding:8px 12px;display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.35}
 .ssgo{font:inherit;font-weight:700;background:#f08c00;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap}.ssgo:hover{background:#d97706}
 .hdrctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.buysl{font-size:13px;margin-top:6px;color:var(--muted)}.buysl a{color:var(--teal);font-weight:700}
+.buysl{display:inline-flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.4;margin-top:6px;padding:8px 14px;border:2px solid var(--teal);border-radius:10px;background:var(--teal-soft,#e6f4f4);color:var(--ink,#14213d)}.buysl b{font-size:16px}.buysl a{color:var(--teal);font-weight:700}
 .seasw[hidden]{display:none}.seasw{display:flex;align-items:center;gap:6px}.seasw>span{font:700 12px var(--display,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.ssnote[hidden]{display:none}
 .mrm{font-size:12.5px;margin-top:2px;line-height:1.35;white-space:normal}.mrm a{color:var(--teal);font-weight:600;text-decoration:none}.cprm{color:#14213d!important;font-style:italic}.cplk{color:#1d4fb8!important;text-decoration:none;font-weight:700}
 .spt{cursor:help;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-underline-offset:3px;border-radius:3px}.spt:hover,.spt:focus{background:var(--teal-soft,rgba(0,0,0,.06));outline:none}
@@ -1001,7 +1001,7 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.57 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.58 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
@@ -1078,7 +1078,7 @@ const setHdr=()=>{const yrs=[...new Set([CTX.curY||YEAR,...(CTX.years||[]),YEAR]
   const n=document.getElementById('seasonNote'),cy=CTX.curY||YEAR;
   if(n){if(YEAR!==cy){n.hidden=false;n.innerHTML=`<span style="font-size:18px">📅</span><span>${CTX.autoPrev?`<b>${cy} has no swims yet</b>, so the app shows <b>season ${YEAR}</b>.`:`You're looking at <b>season ${YEAR}</b>.`} Change it with the <b>Season</b> buttons at the top.</span><button type="button" class="ssgo" data-season="${cy}">Switch to ${cy}</button>`}else n.hidden=true}};setHdr();
 /* v4.57: how to buy or renew coach slots */
-const BUYSL=`<div class="buysl">Need more slots? ติดต่อ (Contact) <a href="https://line.me/R/ti/p/@893hqbpe" target="_blank" rel="noopener">LINE @893hqbpe</a> / Facebook : Swim Meets Thailand</div>`;
+const BUYSL=`<div class="buysl"><b>Need more slots?</b><span>ติดต่อ (Contact) <a href="https://line.me/R/ti/p/@893hqbpe" target="_blank" rel="noopener">LINE @893hqbpe</a></span><span>Facebook : Swim Meets Thailand</span></div>`;
 const goSeason=y=>{try{localStorage.setItem(CTX.skey||"smt-season",String(y))}catch(e){}location.reload()};
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="seasonSel")goSeason(+e.target.value)});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-season]");if(b&&+b.dataset.season!==YEAR)goSeason(+b.dataset.season)});
