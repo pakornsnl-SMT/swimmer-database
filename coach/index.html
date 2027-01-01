@@ -702,6 +702,8 @@ table.swims td:has(.laps){white-space:normal}table.swims td:nth-child(3):not(.nu
 .lap.lapx{background:#fff4e0;border-color:#e0a84a;color:#8a5a00}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lap.lapx{background:#3a2a10;color:#e0b84a}}:root[data-theme="dark"] .lap.lapx{background:#3a2a10;color:#e0b84a}
 tr.sprow{display:none}
+.ssel{font:inherit;font-weight:700;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:0 4px;cursor:pointer}
+.ssnote{margin-top:6px;font-size:13px;background:#fff7e0;border:1px solid #f0d78a;color:#5a4500;border-radius:8px;padding:5px 10px;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.ssnote[hidden]{display:none}
 .mrm{font-size:12.5px;margin-top:2px;line-height:1.35;white-space:normal}.mrm a{color:var(--teal);font-weight:600;text-decoration:none}.cprm{color:#14213d!important;font-style:italic}.cplk{color:#1d4fb8!important;text-decoration:none;font-weight:700}
 .spt{cursor:help;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-underline-offset:3px;border-radius:3px}.spt:hover,.spt:focus{background:var(--teal-soft,rgba(0,0,0,.06));outline:none}
 #spTip{position:fixed;z-index:200;background:#fffbe6;color:#1b1f23;border:1px solid #e2d48a;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:7px 9px;font:12px/1.35 var(--body);max-height:calc(100vh - 12px);overflow:auto;min-width:190px;text-align:left}
@@ -995,11 +997,11 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.53 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.54 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
-    <div class="hdrid"><img id="clubLogo" class="hdrlogo" alt="" hidden><div><h1 id="clubName"></h1><div class="sub">Coach view · <span id="hdrCount"></span></div></div></div>
+    <div class="hdrid"><img id="clubLogo" class="hdrlogo" alt="" hidden><div><h1 id="clubName"></h1><div class="sub">Coach view · <span id="hdrCount"></span></div><div id="seasonNote" class="ssnote" hidden></div></div></div>
     <div class="seg" id="poolSw" aria-label="Pool length"><button data-c="1" aria-pressed="true">50 m pool</button><button data-c="2" aria-pressed="false">25 m pool</button></div>
     <div class="pkg" id="pkgChips"></div><div class="pkg" id="userBar" style="margin-left:0"></div>
   </header>
@@ -1064,7 +1066,14 @@ function buildSw(C){return D.sw.map((s,i)=>{
   return{i,nat:Object.fromEntries(Object.entries(s.nat||{}).filter(([k])=>k.startsWith(C+"|")).map(([k,v])=>[k.slice(2),v])),th:s.th||s.en,en:s.en,g:s.g,by:s.by,nt:s.nt,age:YEAR-s.by,last:s.last,evs,best,rl:(s.rl||[]).filter(x=>x.c===C),pbs:evs.filter(e=>e.newPB).length,meets:new Set(s.rs.map(r=>r[0])).size};
 });}
 let sw=buildSw(1);
-const setHdr=()=>{document.getElementById('hdrCount').textContent=D.sw.length+" swimmers · season "+YEAR};setHdr();
+/* v4.54: season picker in the header; changing it reloads the app with that season (remembered on this device) */
+const setHdr=()=>{const yrs=[...new Set([CTX.curY||YEAR,...(CTX.years||[]),YEAR])].sort((a,b)=>b-a);
+  document.getElementById('hdrCount').innerHTML=`${D.sw.length} swimmers · season <select id="seasonSel" class="ssel" aria-label="Season">${yrs.map(y=>`<option value="${y}"${y===YEAR?" selected":""}>${y}</option>`).join("")}</select>`;
+  const n=document.getElementById('seasonNote'),cy=CTX.curY||YEAR;
+  if(n){if(YEAR!==cy){n.hidden=false;n.innerHTML=`${CTX.autoPrev?`${cy} has no swims yet, so you're seeing <b>season ${YEAR}</b>.`:`You're looking at <b>season ${YEAR}</b>.`} <button type="button" class="chip" data-season="${cy}" style="cursor:pointer">Switch to ${cy}</button>`}else n.hidden=true}};setHdr();
+const goSeason=y=>{try{localStorage.setItem(CTX.skey||"smt-season",String(y))}catch(e){}location.reload()};
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="seasonSel")goSeason(+e.target.value)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-season]");if(b)goSeason(+b.dataset.season)});
 const ui={agp:(CTX.saved.settings||{}).agp,agEdges:(CTX.saved.settings||{}).agEdges,course:1,tab:"power",g:"all",q:"",sel:null,ev:"1-50",eg:"M",ea:"all",rg:"M",ra:"open",rt:"medley",rn:"2",rent:{},rout:new Set(),rfix:{},chart:null,ent:{}};
 const view=document.getElementById('view');
 function evLabel(e){return e.ds+" "+SN[e.st]}
@@ -4029,12 +4038,17 @@ async function coachPage(clubId,PV,PAR){
   const FREE=club.plan==="free",EMPTY_PUB={swimmers:[],meets:{},records:[],standards:[],byId:new Map()};
   const [ro,pub,cal,set,tr,meets,ppl,tdy,grp]=PV?await(async()=>{const P=await loadPublic();if(PAR&&P.ln)pvIds=[...new Set(pvIds.map(i=>P.ln[i]||i))];return[pvIds.map(id=>({id})),P,null,null,[],[],null,null,null]})():await Promise.all([DB.roster(clubId),FREE?Promise.resolve(EMPTY_PUB):loadPublic(),DB.getData(clubId,"calendar"),DB.getData(clubId,"settings"),DB.myTransfers(clubId).catch(()=>[]),DB.listMeets().catch(e=>{console.error(e);setTimeout(()=>toast("Couldn't load the SMT meet list: "+friendly(e)+" ("+(e&&e.code||"")+")",true),1500);return[]}),DB.getData(clubId,"people").catch(()=>null),DB.getData(clubId,"today").catch(()=>null),DB.getData(clubId,"groups").catch(()=>null)]);
   setLoad("Working out rankings…");await new Promise(r=>setTimeout(r,0));
-  const year=new Date().getFullYear(),today=dayLocal();
+  /* v4.54: the season shown: the coach's choice on this device, else this year; if this year has no swims yet, last year */
+  const curY=new Date().getFullYear(),today=dayLocal(),skey="smt-season-"+(PV?"pv":club.id);let pick=null;try{pick=+localStorage.getItem(skey)||null}catch(e){}
+  let year=pick&&pick<=curY&&pick>=curY-8?pick:curY,autoPrev=false;
   PEOPLE=(ppl&&ppl.m)||{};let ids=ro.map(r=>r.id);let LINK=null;
   if(!PV&&!FREE&&ids.some(i=>i[0]==="n"&&PEOPLE[i]&&PEOPLE[i].isNew)){setLoad("Checking new swimmers…");try{LINK=await autoLink(pub,ids,{id:club.id,name:club.name||club.id},meets,{calendar:cal,settings:set,today:tdy,groups:grp},today);ids=LINK.ids}catch(e){console.error("autoLink",e)}}
-  const D=buildData(pub,ids,year);
+  let D=buildData(pub,ids,year);
+  const swY=new Set();D.sw.forEach(s=>(s.rs||[]).forEach(r=>{if(r&&r[1])swY.add(+String(r[1]).slice(0,4))}));
+  if(!pick&&!swY.has(curY)&&swY.has(curY-1)){year=curY-1;autoPrev=true;D=buildData(pub,ids,year)}
+  const years=[...swY].filter(y=>y>=curY-5&&y<=curY);
   const CLUB={id:club.id,name:club.name||club.id,nameEn:club.nameEn||"",resultsName:club.resultsName||"",short:club.short||club.name||club.id,pkg:club.pkg||"",limit:FREE?0:slotsOn(club,today),expires:FREE?"":lastEnd(club),free:FREE,buys:FREE?[]:clubBuys(club),soon:FREE?[]:endingSoon(club,today,30),over:0};CLUB.over=FREE?0:Math.max(0,ids.length-CLUB.limit);
-  const CTX={feeCalc,feeOn,baht,year,saved:{calendar:cal,settings:set,today:tdy,groups:grp},myTransfers:tr,meets:meets.map(m=>({org:orgOf(m),nc:!orgOf(m)&&!!m.nc,tasa:!orgOf(m)&&!m.nc,n:m.name||m.n,a:m.start||m.a,b:m.end||m.b||m.start||m.a,city:m.city||"",c:m.course==="SCM"?2:1,dl:m.deadline||"",pr:m.priority||"B"})).filter(m=>m.n&&m.a).filter(m=>m.b>=new Date().toISOString().slice(0,10)).sort((x,y)=>x.a.localeCompare(y.a)),
+  const CTX={feeCalc,feeOn,baht,year,curY,autoPrev,years,skey,saved:{calendar:cal,settings:set,today:tdy,groups:grp},myTransfers:tr,meets:meets.map(m=>({org:orgOf(m),nc:!orgOf(m)&&!!m.nc,tasa:!orgOf(m)&&!m.nc,n:m.name||m.n,a:m.start||m.a,b:m.end||m.b||m.start||m.a,city:m.city||"",c:m.course==="SCM"?2:1,dl:m.deadline||"",pr:m.priority||"B"})).filter(m=>m.n&&m.a).filter(m=>m.b>=new Date().toISOString().slice(0,10)).sort((x,y)=>x.a.localeCompare(y.a)),
     expired:!FREE&&(clubBuys(club).length?!CLUB.limit:!!(CLUB.expires&&CLUB.expires<today)),toast,
     addSwimmer:async id=>{if(CLUB.limit&&ids.length>=CLUB.limit)return{full:true};const r=await DB.addToRoster(id,CLUB);if(r.ok){ids=ids.concat(id);APP.reload(buildData(pub,ids,year))}return r},
     releaseSwimmer:async id=>{await DB.release(id);ids=ids.filter(x=>x!==id);if(id[0]==="n"&&PEOPLE[id]){delete PEOPLE[id];await DB.setData(CLUB.id,"people",{m:PEOPLE}).catch(()=>{})}APP.reload(buildData(pub,ids,year))},
