@@ -703,7 +703,9 @@ table.swims td:has(.laps){white-space:normal}table.swims td:nth-child(3):not(.nu
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lap.lapx{background:#3a2a10;color:#e0b84a}}:root[data-theme="dark"] .lap.lapx{background:#3a2a10;color:#e0b84a}
 tr.sprow{display:none}
 .ssel{font:inherit;font-weight:700;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:0 4px;cursor:pointer}
-.ssnote{margin-top:6px;font-size:13px;background:#fff7e0;border:1px solid #f0d78a;color:#5a4500;border-radius:8px;padding:5px 10px;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.ssnote[hidden]{display:none}
+.ssnote{margin-top:8px;font-size:14px;background:#fff1d6;border:2px solid #f0a020;color:#5a3a00;border-radius:10px;padding:8px 12px;display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.35}
+.ssgo{font:inherit;font-weight:700;background:#f08c00;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap}.ssgo:hover{background:#d97706}
+.seasw[hidden]{display:none}.seasw{display:flex;align-items:center;gap:6px}.seasw>span{font:700 12px var(--display,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.ssnote[hidden]{display:none}
 .mrm{font-size:12.5px;margin-top:2px;line-height:1.35;white-space:normal}.mrm a{color:var(--teal);font-weight:600;text-decoration:none}.cprm{color:#14213d!important;font-style:italic}.cplk{color:#1d4fb8!important;text-decoration:none;font-weight:700}
 .spt{cursor:help;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-underline-offset:3px;border-radius:3px}.spt:hover,.spt:focus{background:var(--teal-soft,rgba(0,0,0,.06));outline:none}
 #spTip{position:fixed;z-index:200;background:#fffbe6;color:#1b1f23;border:1px solid #e2d48a;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:7px 9px;font:12px/1.35 var(--body);max-height:calc(100vh - 12px);overflow:auto;min-width:190px;text-align:left}
@@ -997,11 +999,12 @@ table.cpl.dense td{padding:.45mm .8mm;font-size:8.2px}table.cpl.dense .cps{displ
   <button class="go" type="submit">Log in</button><button type="button" class="xgoogle" id="lgGoogle"><b aria-hidden="true">G</b> Continue with Google</button><button class="lnk2" type="button" id="lgForgot">Forgot password?</button><div id="loginMsg" class="hint" role="status" style="min-height:1.5em"></div>
   <p class="hint" id="lgCoachLine" style="margin:6px 0 0">New coach? <button class="lnk2" type="button" id="lgNewCoach" style="font-weight:700">Create your login</button> · SMT links it to your club.</p><p class="hint" id="lgParLine" style="margin:0">Parent? Scan the QR code from your club, or <button class="lnk2" type="button" id="lgParent">log in as a parent</button>.</p></form></div>
 <div id="scrX" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><div id="xView" class="login xview"></div></div>
-<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.54 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
+<div id="scrAdmin" class="wrap" hidden><div class="stripe" aria-hidden="true"></div><header><div><h1>SMT Coach · Admin</h1><div class="sub">Clubs, upcoming meets, coach accounts and transfer requests · coach app v4.55 · <span id="rdCount" title="Database reads made by this browser today. Firebase's free limit is 50,000 reads a day for everyone together."></span></div></div><div class="pkg" id="adminUser"></div></header><main id="adminView" class="panel"></main></div>
 <div id="scrApp" class="wrap" hidden>
   <div class="stripe" aria-hidden="true"></div>
   <header>
     <div class="hdrid"><img id="clubLogo" class="hdrlogo" alt="" hidden><div><h1 id="clubName"></h1><div class="sub">Coach view · <span id="hdrCount"></span></div><div id="seasonNote" class="ssnote" hidden></div></div></div>
+    <div class="seasw"><span>Season</span><div class="seg" id="seasonSw" role="group" aria-label="Season"></div></div>
     <div class="seg" id="poolSw" aria-label="Pool length"><button data-c="1" aria-pressed="true">50 m pool</button><button data-c="2" aria-pressed="false">25 m pool</button></div>
     <div class="pkg" id="pkgChips"></div><div class="pkg" id="userBar" style="margin-left:0"></div>
   </header>
@@ -1068,12 +1071,13 @@ function buildSw(C){return D.sw.map((s,i)=>{
 let sw=buildSw(1);
 /* v4.54: season picker in the header; changing it reloads the app with that season (remembered on this device) */
 const setHdr=()=>{const yrs=[...new Set([CTX.curY||YEAR,...(CTX.years||[]),YEAR])].sort((a,b)=>b-a);
-  document.getElementById('hdrCount').innerHTML=`${D.sw.length} swimmers · season <select id="seasonSel" class="ssel" aria-label="Season">${yrs.map(y=>`<option value="${y}"${y===YEAR?" selected":""}>${y}</option>`).join("")}</select>`;
+  document.getElementById('hdrCount').textContent=`${D.sw.length} swimmers · season ${YEAR}`;
+  const sw=document.getElementById('seasonSw');if(sw)sw.innerHTML=yrs.map(y=>`<button type="button" data-season="${y}" aria-pressed="${y===YEAR}">${y}</button>`).join("");
   const n=document.getElementById('seasonNote'),cy=CTX.curY||YEAR;
-  if(n){if(YEAR!==cy){n.hidden=false;n.innerHTML=`${CTX.autoPrev?`${cy} has no swims yet, so you're seeing <b>season ${YEAR}</b>.`:`You're looking at <b>season ${YEAR}</b>.`} <button type="button" class="chip" data-season="${cy}" style="cursor:pointer">Switch to ${cy}</button>`}else n.hidden=true}};setHdr();
+  if(n){if(YEAR!==cy){n.hidden=false;n.innerHTML=`<span style="font-size:18px">📅</span><span>${CTX.autoPrev?`<b>${cy} has no swims yet</b>, so the app shows <b>season ${YEAR}</b>.`:`You're looking at <b>season ${YEAR}</b>.`} Change it with the <b>Season</b> buttons at the top.</span><button type="button" class="ssgo" data-season="${cy}">Switch to ${cy}</button>`}else n.hidden=true}};setHdr();
 const goSeason=y=>{try{localStorage.setItem(CTX.skey||"smt-season",String(y))}catch(e){}location.reload()};
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="seasonSel")goSeason(+e.target.value)});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-season]");if(b)goSeason(+b.dataset.season)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-season]");if(b&&+b.dataset.season!==YEAR)goSeason(+b.dataset.season)});
 const ui={agp:(CTX.saved.settings||{}).agp,agEdges:(CTX.saved.settings||{}).agEdges,course:1,tab:"power",g:"all",q:"",sel:null,ev:"1-50",eg:"M",ea:"all",rg:"M",ra:"open",rt:"medley",rn:"2",rent:{},rout:new Set(),rfix:{},chart:null,ent:{}};
 const view=document.getElementById('view');
 function evLabel(e){return e.ds+" "+SN[e.st]}
@@ -4106,7 +4110,7 @@ async function coachPage(clubId,PV,PAR){
   if(PV){const st=document.createElement("style");st.textContent='#tabs button[data-t="entries"],.mngbar{display:none!important}'+(PAR?'#tabs button:not([data-t="team"]):not([data-t="goals"]):not([data-t="cert"]):not([data-t="meets"]),.insbox{display:none!important}':'');document.head.appendChild(st)}
   if(PAR){const sb=document.querySelector("#scrApp header .sub");if(sb)sb.firstChild.textContent="Parent view · ";const tb=document.querySelector('#tabs button[data-t="team"]');if(tb)tb.click();if(PAR.ids.length===1)setTimeout(()=>{const r=document.querySelector('#view tr[data-sw]');if(r)r.click()},60)}
   /* free account: meet places only (number of swimmers per meet); the other tools are for paying clubs */
-  document.querySelectorAll("#tabs button").forEach(b=>b.hidden=FREE&&b.dataset.t!=="entries");const ps=$("#poolSw");if(ps)ps.hidden=FREE;if(FREE){const tb=document.querySelector('#tabs button[data-t="entries"]');if(tb)tb.click()}
+  document.querySelectorAll("#tabs button").forEach(b=>b.hidden=FREE&&b.dataset.t!=="entries");const ps=$("#poolSw");if(ps)ps.hidden=FREE;const ssw=document.querySelector(".seasw");if(ssw)ssw.hidden=FREE;if(FREE){const tb=document.querySelector('#tabs button[data-t="entries"]');if(tb)tb.click()}
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{rankIndex()}catch(e){}});
 }
 
